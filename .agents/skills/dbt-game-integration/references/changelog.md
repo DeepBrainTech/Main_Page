@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 — 2026-12-02
+
+- Documented the achievement notification endpoint, signed claims, delivery retries, per-game adapters, and end-to-end checks.
+- Updated compatibility for Freefall Chess and Knightours Chess.
+
 ## 0.4.0 — 2026-11-06
 
 - Made Freefall Chess the primary worked example, verified against its local frontend/backend and Main_Page source.

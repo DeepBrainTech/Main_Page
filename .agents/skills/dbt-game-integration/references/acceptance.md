@@ -43,6 +43,10 @@ For local service setup and the Freefall Chess browser smoke flow, follow [local
 - Expired delivery credentials can be reissued without another charge where the selected delivery contract supports it.
 - Platform recharge crediting waits for verified payment processing, not a browser redirect.
 
+## Optional achievement notifications
+
+- Run the [achievement notification checks](achievement-notifications.md#acceptance) against the game server and portal with a linked test account.
+
 ## Completion report
 
 Report checks actually executed, local test limitations (for example SQLite does not prove PostgreSQL locking), missing deployment configuration, and cross-service cases still pending. Registration alone is not end-to-end acceptance.

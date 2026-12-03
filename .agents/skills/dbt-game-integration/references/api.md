@@ -100,7 +100,7 @@ The game server determines the requested users from authorized leaderboard resul
 
 ## Existing game-specific features
 
-Portal leaderboard and achievement reads, achievement-event ingestion, QuantumGo flower transfers, and game-owned inventory delivery have additional game-specific contracts. They are not automatically available to a new game. Read [compatibility](compatibility.md) and arrange an explicit extension instead of guessing those schemas.
+For signed game-server events that create notifications, see the [achievement notification contract](achievement-notifications.md). Leaderboard reads, achievement reads, QuantumGo flower transfers, and game-owned inventory delivery also have game-specific contracts. Consult [compatibility](compatibility.md) for available adapters.
 
 ## Errors and retry rules
 

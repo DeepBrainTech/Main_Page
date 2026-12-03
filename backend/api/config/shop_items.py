@@ -14,7 +14,45 @@ from __future__ import annotations
 from typing import Any
 
 
+
+_NUMBER_BLAST_POWER_UPS = {
+    "hint": ("Hint", 300, 1300),
+    "shuffle": ("Refresh", 400, 1700),
+    "freeze": ("Freeze", 600, 2500),
+    "erase": ("Undo", 400, 1700),
+}
+_NUMBER_BLAST_MODES = {
+    "time-attack": ("Time Attack", 1900, {"hint": 3, "shuffle": 2, "freeze": 1}),
+    "campaign": ("Number Campaign", 1400, {"hint": 3, "shuffle": 2}),
+    "word-hunt": ("Word Hunt", 1400, {"hint": 3, "erase": 2}),
+}
+
+
+def _number_blast_shop_items() -> dict[str, dict[str, Any]]:
+    def item(name: str, price: int, mode: str, quantities: dict[str, int]) -> dict[str, Any]:
+        return {
+            "name": name,
+            "games": ["number-blast"],
+            "cost": {"coins": price, "diamonds": 0, "flowers": 0},
+            "grants": {f"{mode}:{key}": count for key, count in quantities.items()},
+        }
+
+    catalog = {}
+    for mode, (label, utility_price, quantities) in _NUMBER_BLAST_MODES.items():
+        prefix = f"number-blast_{mode}_"
+        for key in quantities:
+            name, single, pack = _NUMBER_BLAST_POWER_UPS[key]
+            catalog[prefix + key] = item(name, single, mode, {key: 1})
+            catalog[prefix + key + "_pack5"] = item(f"{name} Pack", pack, mode, {key: 5})
+        catalog[prefix + "utility_pack"] = item(f"{label} Utility Pack", utility_price, mode, quantities)
+    return catalog
+
+
+NUMBER_BLAST_SHOP_ITEMS = _number_blast_shop_items()
+
+
 SHOP_ITEMS: dict[str, dict[str, Any]] = {
+    **NUMBER_BLAST_SHOP_ITEMS,
     "online_chess_analysis_access": {
         "name": "Online Chess Advanced Analysis Access",
         "games": ["online-chess"],

@@ -37,7 +37,7 @@ Use the shared `useGameLauncher` path so authentication failures and launch sema
 - Catalog items: add to `config/shop_items.py` with game applicability and portal-owned prices. The portal owns asset balances, charges, and purchase records. Game-specific usable item stock belongs in the game's database. Game delivery needs signed receipts, idempotent game-side persistence, and recoverable acknowledgment; the existing dispatcher only supports the two explicit prefixes, so generalize it before onboarding more games. Balance quotes are available to games registered in the supported game catalog and do not require a catalog item or delivery rule.
 - Paid authorizations: add target validation in `lib/commerce_targets.py` and a `GameProduct` in `config/game_commerce.py`. Confirm target ownership is checked in the game backend.
 - Avatars: the bounded server-signed avatar lookup is shared for registered games.
-- Leaderboards/achievements: implement explicit adapters/configuration after agreeing the game's API; current support is Freefall Chess-specific. Do not register a game and claim these are enabled.
+- Leaderboards and achievements use game-specific adapters. Agree on the target game's contract and follow [achievement notifications](achievement-notifications.md) when the portal should notify players.
 - Flower transfers: existing QuantumGo behavior is a specialized protocol. Scope new support separately.
 
 These paths are relative to `backend/api/` unless a frontend path is given. Shared routes already cover token issuance, refresh, configured level rewards, and configured paid products; ordinary new registration does not need duplicate routes for those capabilities.
