@@ -6,7 +6,8 @@
     "intro": "{game} · {category}",
     "introOverrides": {
       "chessmater": "{game} turns classic chess movement into fun strategy puzzles.",
-      "chess-tourmaster": "{game} turns the knight's L-shaped jump into fun puzzle tours."
+      "chess-tourmaster": "{game} turns the knight's L-shaped jump into fun puzzle tours.",
+      "number-blast": "{game} makes learning fun with colorful number puzzles and word challenges!"
     },
     "preview": "Preview",
     "howToPlay": "How to play?",
@@ -40,20 +41,28 @@
     "achievementsEmpty": "Achievements for this game are coming soon.",
     "leaderboard": "Leaderboard",
     "leaderboardModeLabel": "Leaderboard mode",
-    "leaderboardModes": { "classic": "Classic Tour", "math_tour": "Math Tour" },
+    "leaderboardModes": {
+      "classic": "Classic Tour",
+      "math_tour": "Math Tour",
+      "time-attack": "Time Attack",
+      "campaign": "Number Campaign",
+      "word-hunt": "Word Hunt"
+    },
     "leaderboardCompleted": "Top 100 players by completed levels",
     "leaderboardLevels": "{count, plural, one {# level} other {# levels}}",
+    "leaderboardScore": "{score, number} pts",
     "leaderboardRank": "Rank {rank}",
     "leaderboardYou": "You",
     "leaderboardPlayer": "Player {rank}",
     "leaderboardLoading": "Loading leaderboard…",
     "leaderboardError": "The leaderboard could not be loaded. Please try again.",
     "leaderboardNoEntries": "No scores yet. Complete your first level to join the leaderboard!",
+    "leaderboardNoScores": "No scores yet. Play a Time Attack round to join the leaderboard!",
     "leaderboardEmpty": "Rankings for this game are not available yet. Check back soon!",
     "descriptions": {
       "chessmater": "Guide chess pieces through colorful levels using the movement rules of rooks, bishops, knights, queens, kings, and pawns. Explore blocked tiles, teleporters, transformation tiles, bombs, and limited moves. Plan your route and use the right piece to complete each objective.",
       "sudoku": "Explore number puzzles and use logic to find the missing values. View screenshots and video tutorials below before starting.",
-      "number-blast": "Discover Number Blast and explore its number-based challenges. View screenshots and video tutorials below to learn how to play.",
+      "number-blast": "There are three ways to play. In Time Attack, you're racing the clock. Number Campaign is a series of number puzzles that get harder as you go. Word Hunt hides words in a letter grid for you to track down. Every mode asks you to spot patterns fast, whether they're in numbers or in letters. If a level has you stuck, a power-up can get you moving again.",
       "intercontinental-chess": "Discover Intercontinental Chess. Explore the game through screenshots and video tutorials, then start playing.",
       "mathchess": "Explore Math Chess and its combination of numbers and chess. View screenshots and video tutorials below to get started.",
       "quantumgo": "Discover Quantum Go, a variation on Go with uncertain outcomes. Explore the screenshots and video tutorials to learn its rules.",
@@ -67,6 +76,8 @@
       "dash-dot-simulator": "Explore the Dash & Dot Simulator. View screenshots and video tutorials below to learn how to get started."
     },
     "achievementNames": {
+      "timeAttackScore": { "0": "Quick Start", "1": "Fast Thinker", "2": "Quick Calculator", "3": "Move Master", "4": "Time Attack Champion" },
+      "wordHuntClears": { "0": "First Steps", "1": "Word Explorer", "2": "Persistent Explorer", "3": "Word Expert", "4": "Footprints Everywhere" },
       "mathClears": { "0": "Number Explorer", "1": "Score Builder", "2": "Puzzle Analyst", "3": "Math Strategist", "4": "Master of Math" },
       "classicStars": { "0": "Classic Star I", "1": "Classic Star II", "2": "Classic Star III", "3": "Classic Star IV", "4": "Classic Star V" },
       "mathStars": { "0": "Math Star I", "1": "Math Star II", "2": "Math Star III", "3": "Math Star IV", "4": "Math Star V" },
@@ -76,6 +87,10 @@
       "moves": { "0": "First Steps", "1": "Board Wanderer", "2": "Persistent Explorer", "3": "Thousand-Step Journey", "4": "Footprints Everywhere" }
     },
     "achievementRules": {
+      "timeAttackScore": "Score at least {count} points in one Time Attack round",
+      "campaignClears": "Clear level {count} in Number Campaign",
+      "wordHuntClears": "Clear level {count} in Word Hunt",
+      "independentClears": "{count, plural, one {Clear 1 level without power-ups.} other {Clear # different levels without power-ups.}}",
       "classicClears": "Clear {count} levels in Classic Tour",
       "mathClears": "Clear {count} levels in Math Tour",
       "classicStars": "Earn 3 stars in {count} Classic Tour levels",
@@ -159,7 +174,7 @@
       "quantumGo": "Quantum Go",
       "fogChess": "FogChess",
       "onlineChess": "Online Chess",
-      "numberBlast": "Number Blast",
+      "numberBlast": "NumBlast",
       "sudoku": "Sudoku",
       "mentalMath": "Mental Math"
     },
@@ -511,7 +526,7 @@
     "sudoku": "Sudoku",
     "nokingchess": "No King Chess",
     "soccerChess": "Soccer Chess",
-    "numberBlast": "Number Blast",
+    "numberBlast": "NumBlast",
     "startFogChess": "FogChess",
     "quantumGo": "Quantum Go",
     "chessMater": "Freefall Chess",

@@ -32,7 +32,20 @@ TOURMASTER_TARGETS = {
     "moves": TOURMASTER_THREE_STAR_TARGETS,
 }
 TOURMASTER_LEVEL_MODES = (("classic", "classic"), ("math_tour", "math"))
+NUMBER_BLAST_TARGETS = {
+    "records": (20, 40, 60, 80, 100),
+    "levels": (1, 10, 25, 50, 100),
+    "moves": (1, 10, 25, 50, 100),
+    "noHints": (1, 5, 15, 30, 50),
+}
+NUMBER_BLAST_METRICS = {
+    "records": "timeAttackScore",
+    "levels": "campaignClears",
+    "moves": "wordHuntClears",
+    "noHints": "independentClears",
+}
 ACHIEVEMENT_NOTIFICATION_MESSAGES = {
+    "number-blast": "You unlocked a Number Blast achievement.",
     "chessmater": "You unlocked a Freefall Chess achievement.",
     "chess-tourmaster": "You unlocked a Knightours Chess achievement.",
 }
@@ -83,14 +96,25 @@ def get_game_achievements(api_slug: str, user: User) -> dict:
         if api_slug == "chess-tourmaster":
             return {"gameKey": api_slug, "targets": TOURMASTER_TARGETS,
                     "values": _get_level_progress(base, token, TOURMASTER_LEVEL_MODES)}
-        response = requests.get(f"{base}/achievements", headers={"Authorization": f"Bearer {token}"},
+        path = "/api/achievements" if api_slug == "number-blast" else "/achievements"
+        response = requests.get(f"{base}{path}", headers={"Authorization": f"Bearer {token}"},
                                 timeout=(3.05, 8), allow_redirects=False)
         if response.status_code != 200:
             raise ValueError("upstream_status")
         payload = response.json()
         values = payload.get("values") if isinstance(payload, dict) else None
-        if payload.get("gameKey") != "chessmater" or not isinstance(values, dict):
+        if not isinstance(values, dict) or payload.get("gameKey") != api_slug:
             raise ValueError("invalid_achievement_progress")
+        if api_slug == "number-blast":
+            for metric, limit in (("timeAttackScore", 2147483647), ("campaignClears", 100),
+                                  ("wordHuntClears", 100), ("independentClears", 200)):
+                value = values.get(metric)
+                if type(value) is not int or not 0 <= value <= limit:
+                    raise ValueError("invalid_achievement_progress")
+            if values["independentClears"] > values["campaignClears"] + values["wordHuntClears"]:
+                raise ValueError("invalid_achievement_progress")
+            return {"gameKey": api_slug, "targets": NUMBER_BLAST_TARGETS,
+                    "values": {metric: values[metric] for metric in NUMBER_BLAST_METRICS.values()}}
         for group in TARGETS:
             value = values.get(group)
             if type(value) is not int or not 0 <= value <= (9007199254740991 if group == "moves" else 105):
@@ -178,6 +202,9 @@ def sync_game_achievements(db: Session, api_slug: str, user: User) -> dict:
             for group, count in zip(TOURMASTER_NOTIFICATION_GROUPS[mode],
                                     (values[f"{prefix}Clears"], values[f"{prefix}Stars"]))
         }
+        versions = {}
+    elif api_slug == "number-blast":
+        counts = {group: values[metric] for group, metric in NUMBER_BLAST_METRICS.items()}
         versions = {}
     else:
         counts = values

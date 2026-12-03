@@ -118,6 +118,29 @@ class GameAchievementTests(CommerceFixture):
             'chessmater:achievement:v2:1:noHints:0': False,
         })
 
+    def test_number_blast_sync_reads_game_progress_and_notifies_each_tier_once(self):
+        values = {"timeAttackScore": 65, "campaignClears": 9, "wordHuntClears": 10, "independentClears": 5}
+        payload = {"gameKey": "number-blast", "values": values}
+        with patch.dict('os.environ', {"NUMBER_BLAST_JWT_SECRET": "isolated-number-blast-secret",
+                                      "NUMBER_BLAST_API_URL": "https://numblast.example.test"}), \
+                patch('services.game_achievements.requests.get') as upstream, \
+                patch('services.game_achievements.schedule_notification_event') as publish:
+            upstream.return_value = Mock(status_code=200, json=lambda: payload)
+            for _ in range(2):
+                progress = sync_game_achievements(self.db, "number-blast", self.user)
+                self.assertEqual(progress["values"], values)
+                self.assertEqual(progress["targets"]["records"], (20, 40, 60, 80, 100))
+            self.assertEqual(upstream.call_args.args, ("https://numblast.example.test/api/achievements",))
+            publish.assert_called_once_with(self.db, 1)
+            values["independentClears"] = 20
+            with self.assertRaises(HTTPException) as error:
+                get_game_achievements("number-blast", self.user)
+            self.assertEqual(error.exception.status_code, 502)
+        rows = self.db.query(UserNotification).all()
+        self.assertEqual({(row.notification_metadata["group"], row.notification_metadata["target"]) for row in rows},
+                         {("records", 20), ("records", 40), ("records", 60), ("levels", 1),
+                          ("moves", 1), ("moves", 10), ("noHints", 1), ("noHints", 5)})
+
     def test_delivery_retries_create_one_notification_with_badge_metadata(self):
         with patch('services.game_achievements.schedule_notification_event') as publish:
             for _ in range(3):

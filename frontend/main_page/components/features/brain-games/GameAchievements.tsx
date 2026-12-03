@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { GAME_ACHIEVEMENT_GROUPS, GAME_ACHIEVEMENT_LABELS, getAchievementNameKey } from "@/config/game-achievements";
+import { ACHIEVEMENT_RULE_TARGETS, GAME_ACHIEVEMENT_LABELS, getAchievementGroups, getAchievementNameKey } from "@/config/game-achievements";
 import { dashboardCardClass } from "@/components/features/dashboard/dashboardCardStyles";
 import type { GameAchievementProgress } from "@/types/gameAchievements";
 
@@ -16,13 +16,15 @@ function isAchievementUnlocked(value: number | undefined, target: number | undef
 export default function GameAchievements({ gameKey, progress }: GameAchievementsProps) {
   const t = useTranslations("gameDetails");
   const labels = GAME_ACHIEVEMENT_LABELS[gameKey];
+  const groups = getAchievementGroups(gameKey);
   const current = progress?.gameKey === gameKey ? progress : undefined;
   const values = current?.values;
+  const ruleTargets = current?.targets ?? ACHIEVEMENT_RULE_TARGETS[gameKey];
   const hasProgress = values !== undefined;
-  const totalAchievements = GAME_ACHIEVEMENT_GROUPS.reduce(
+  const totalAchievements = groups.reduce(
     (total, group) => total + group.icons.length, 0,
   );
-  const unlockedAchievements = current && labels ? GAME_ACHIEVEMENT_GROUPS.reduce(
+  const unlockedAchievements = current && labels ? groups.reduce(
     (total, group) => {
       const value = current.values[labels[group.key].descriptionKey];
       return total + current.targets[group.key].filter((target) => isAchievementUnlocked(value, target)).length;
@@ -51,14 +53,14 @@ export default function GameAchievements({ gameKey, progress }: GameAchievements
       </div>
       {labels ? (
         <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 min-[100rem]:grid-cols-4">
-          {GAME_ACHIEVEMENT_GROUPS.map((group) => {
+          {groups.map((group) => {
             const { descriptionKey } = labels[group.key];
             const value = values?.[descriptionKey];
             const nameKey = getAchievementNameKey(gameKey, group.key) ?? group.key;
             return (
               <ul key={group.key} className="space-y-6">
                 {group.icons.map((icon, index) => {
-                  const target = current?.targets[group.key][index];
+                  const target = ruleTargets?.[group.key][index];
                   const unlocked = isAchievementUnlocked(value, target);
                   return (
                     <li key={icon} data-achievement={`${group.key}-${index}`} data-unlocked={unlocked} className="flex min-h-12 items-center gap-3">

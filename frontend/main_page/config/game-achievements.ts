@@ -1,4 +1,4 @@
-import type { AchievementGroupKey, GameAchievementLabels } from "@/types/gameAchievements";
+import type { AchievementGroupKey, GameAchievementLabels, GameAchievementTargets } from "@/types/gameAchievements";
 
 /** Shared artwork is independent of each game's rules and progress. */
 export const GAME_ACHIEVEMENT_GROUPS = [
@@ -28,6 +28,12 @@ export const GAME_ACHIEVEMENT_LABELS: Readonly<Partial<Record<string, GameAchiev
     noHints: { descriptionKey: "classicStars" },
     moves: { descriptionKey: "mathStars" },
   },
+  "number-blast": {
+    levels: { nameKey: "levels", descriptionKey: "campaignClears" },
+    records: { descriptionKey: "timeAttackScore" },
+    noHints: { nameKey: "noHints", descriptionKey: "independentClears" },
+    moves: { descriptionKey: "wordHuntClears" },
+  },
   chessmater: {
     levels: { descriptionKey: "levels" },
     records: { descriptionKey: "records" },
@@ -35,6 +41,21 @@ export const GAME_ACHIEVEMENT_LABELS: Readonly<Partial<Record<string, GameAchiev
     moves: { descriptionKey: "moves" },
   },
 };
+
+/** Public rules remain visible while the player achievement request is unavailable. */
+export const ACHIEVEMENT_RULE_TARGETS: Readonly<Partial<Record<string, GameAchievementTargets>>> = {
+  "number-blast": {
+    records: [20, 40, 60, 80, 100],
+    levels: [1, 10, 25, 50, 100],
+    moves: [1, 10, 25, 50, 100],
+    noHints: [1, 5, 15, 30, 50],
+  },
+};
+
+export function getAchievementGroups(gameKey: string): ReadonlyArray<(typeof GAME_ACHIEVEMENT_GROUPS)[number]> {
+  const [levels, records, noHints, moves] = GAME_ACHIEVEMENT_GROUPS;
+  return gameKey === "number-blast" ? [records, levels, moves, noHints] : GAME_ACHIEVEMENT_GROUPS;
+}
 
 export function getAchievementNameKey(gameKey: string, groupKey: AchievementGroupKey) {
   const labels = GAME_ACHIEVEMENT_LABELS[gameKey]?.[groupKey];

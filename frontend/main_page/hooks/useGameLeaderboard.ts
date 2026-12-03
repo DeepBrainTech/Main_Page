@@ -5,7 +5,7 @@ import { fetchGameLeaderboard } from "@/services/gameLeaderboardApi";
 import type { GameLeaderboard, GameLeaderboardMode } from "@/types/gameLeaderboard";
 
 export function useGameLeaderboard(gameKey: string, mode?: GameLeaderboardMode) {
-  const supported = gameKey === "chessmater" || gameKey === "chess-tourmaster";
+  const supported = gameKey === "chessmater" || gameKey === "chess-tourmaster" || gameKey === "number-blast";
   const [attempt, setAttempt] = useState(0);
   const requestKey = `${gameKey}:${mode ?? ""}:${attempt}`;
   const [state, setState] = useState<{

@@ -1,6 +1,7 @@
-/** Levels, records, and noHints count distinct levels; moves counts cumulative legal moves. */
+/** Badge artwork slots shared across games. Each game defines the metrics for its slots. */
 export type AchievementGroupKey = "levels" | "records" | "noHints" | "moves";
-export type AchievementMetric = AchievementGroupKey | "classicClears" | "mathClears" | "classicStars" | "mathStars";
+export type AchievementMetric = AchievementGroupKey | "classicClears" | "mathClears" | "classicStars" | "mathStars"
+  | "timeAttackScore" | "campaignClears" | "wordHuntClears" | "independentClears";
 
 export interface AchievementLabels {
   descriptionKey: AchievementMetric;

@@ -11,7 +11,32 @@ from config.game_upstreams import GAME_API_BASES
 from models import User
 
 
+NUMBLAST_MODES = ("time-attack", "campaign", "word-hunt")
+
+
+def _parse_numblast_leaderboard(payload: dict, mode: str) -> dict:
+    rows = payload.get("leaderboard")
+    if not isinstance(rows, list) or len(rows) > 50:
+        raise ValueError("invalid_leaderboard")
+
+    metric = "score" if mode == "time-attack" else "completed_levels"
+    entries = []
+    for expected_rank, row in enumerate(rows, start=1):
+        if not isinstance(row, dict):
+            raise ValueError("invalid_entry")
+        rank, value = row.get("rank"), row.get("value")
+        username, is_me = row.get("username"), row.get("isMe")
+        if (type(rank) is not int or rank != expected_rank
+                or type(value) is not int or value < 0
+                or not isinstance(username, str) or type(is_me) is not bool
+                or (entries and value > entries[-1][metric])):
+            raise ValueError("invalid_entry")
+        entries.append({"rank": rank, "username": username, metric: value, "is_current_user": is_me})
+    return {"metric": metric, "entries": entries}
+
+
 def get_game_leaderboard(api_slug: str, user: User, mode: str | None = None) -> dict:
+    numblast = api_slug == "number-blast"
     source = GAME_API_BASES.get(api_slug)
     if source is None:
         raise HTTPException(status_code=404, detail="game_leaderboard_not_configured")
@@ -20,7 +45,13 @@ def get_game_leaderboard(api_slug: str, user: User, mode: str | None = None) -> 
     if tourmaster and mode not in (None, "classic", "math_tour"):
         raise HTTPException(status_code=422, detail="invalid_leaderboard_mode")
     page_size = 100
-    if tourmaster:
+    if numblast:
+        mode = "campaign" if mode is None else mode
+        if mode not in NUMBLAST_MODES:
+            raise HTTPException(status_code=422, detail="invalid_leaderboard_mode")
+        path = "/api/leaderboard"
+        params = {"mode": mode}
+    elif tourmaster:
         path = "/api/leaderboard"
         params = {"mode": mode or "classic", "limit": page_size}
     else:
@@ -48,6 +79,8 @@ def get_game_leaderboard(api_slug: str, user: User, mode: str | None = None) -> 
         payload = response.json()
         if not isinstance(payload, dict):
             raise ValueError("invalid_leaderboard")
+        if numblast:
+            return _parse_numblast_leaderboard(payload, mode)
         if tourmaster:
             rows = payload.get("data")
             if payload.get("success") is not True or not isinstance(rows, list) or len(rows) > page_size + 1:

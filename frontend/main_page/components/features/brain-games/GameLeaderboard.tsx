@@ -11,7 +11,10 @@ import FilterButton from "@/components/ui/FilterButton";
 import { dashboardCardClass } from "@/components/features/dashboard/dashboardCardStyles";
 import type { GameLeaderboardEntry, GameLeaderboardMode } from "@/types/gameLeaderboard";
 
-const tourModes: readonly GameLeaderboardMode[] = ["classic", "math_tour"];
+const modeOptions: Partial<Record<string, { options: readonly GameLeaderboardMode[]; initial: GameLeaderboardMode }>> = {
+  "chess-tourmaster": { options: ["classic", "math_tour"], initial: "classic" },
+  "number-blast": { options: ["time-attack", "campaign", "word-hunt"], initial: "campaign" },
+};
 
 const medalGeometry = [
   { width: "146.92%", height: "213.93%", left: "-23.1%", top: "-51.39%" },
@@ -39,7 +42,9 @@ function LeaderboardRow({ entry }: { entry: GameLeaderboardEntry }) {
       )}
       <span className="min-w-0 flex-1 truncate font-medium" title={entry.username || name}>{name}</span>
       <span className={`shrink-0 whitespace-nowrap font-bold tabular-nums ${entry.is_current_user ? "text-white" : "text-[#0075FF]"}`}>
-        {t("leaderboardLevels", { count: entry.completed_levels })}
+        {"score" in entry
+          ? t("leaderboardScore", { score: entry.score })
+          : t("leaderboardLevels", { count: entry.completed_levels })}
       </span>
     </li>
   );
@@ -47,8 +52,9 @@ function LeaderboardRow({ entry }: { entry: GameLeaderboardEntry }) {
 
 export default function GameLeaderboard({ gameKey }: { gameKey: string }) {
   const t = useTranslations("gameDetails");
-  const [mode, setMode] = useState<GameLeaderboardMode>("classic");
-  const activeMode = gameKey === "chess-tourmaster" ? mode : undefined;
+  const [mode, setMode] = useState<GameLeaderboardMode>();
+  const gameModes = modeOptions[gameKey];
+  const activeMode = mode && gameModes?.options.includes(mode) ? mode : gameModes?.initial;
   const { data, loading, error, supported, retry } = useGameLeaderboard(gameKey, activeMode);
   const scrollRef = useRef<HTMLDivElement>(null);
   useContainedWheelScroll(scrollRef, Boolean(data?.entries.length));
@@ -62,9 +68,9 @@ export default function GameLeaderboard({ gameKey }: { gameKey: string }) {
         </span>
         {t("leaderboard")}
       </h2>
-      {activeMode && (
+      {gameModes && (
         <div role="group" aria-label={t("leaderboardModeLabel")} className="mt-4 flex shrink-0 flex-wrap gap-2">
-          {tourModes.map((option) => (
+          {gameModes.options.map((option) => (
             <FilterButton key={option} selected={option === activeMode} onClick={() => setMode(option)}>
               {t(`leaderboardModes.${option}`)}
             </FilterButton>
@@ -79,14 +85,17 @@ export default function GameLeaderboard({ gameKey }: { gameKey: string }) {
           <button type="button" onClick={retry} className="mt-3 rounded-full bg-[#EDF4FC] px-5 py-2 font-medium focus-visible:outline-2 focus-visible:outline-offset-2">{t("retry")}</button>
         </div>
       ) : data?.entries.length ? (
-        <div ref={scrollRef} role="region" tabIndex={0} aria-label={t("leaderboardCompleted")}
+        <div ref={scrollRef} role="region" tabIndex={0}
+          aria-label={gameKey === "number-blast" && activeMode ? t(`leaderboardModes.${activeMode}`) : t("leaderboardCompleted")}
           data-scrolling={isScrolling} onScroll={handleScroll}
           className={`${styles.scrollArea} mt-5 min-h-0 max-h-[39.5rem] touch-pan-y overflow-y-auto overscroll-contain rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2`}>
           <ol className="space-y-2">
-            {data.entries.map((entry) => <LeaderboardRow key={entry.user_id} entry={entry} />)}
+            {data.entries.map((entry) => <LeaderboardRow key={entry.user_id ?? entry.rank} entry={entry} />)}
           </ol>
         </div>
-      ) : <p role="status" className="mt-5 text-sm leading-6 text-[#66758D]">{t("leaderboardNoEntries")}</p>}
+      ) : <p role="status" className="mt-5 text-sm leading-6 text-[#66758D]">
+        {t(activeMode === "time-attack" ? "leaderboardNoScores" : "leaderboardNoEntries")}
+      </p>}
     </aside>
   );
 }

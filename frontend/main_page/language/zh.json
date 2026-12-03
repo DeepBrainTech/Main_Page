@@ -6,7 +6,8 @@
     "intro": "{game} · {category}",
     "introOverrides": {
       "chessmater": "{game}将经典棋子走法融入趣味策略谜题。",
-      "chess-tourmaster": "{game} 把骑士的 L 形跳跃变成有趣的棋盘巡游谜题。"
+      "chess-tourmaster": "{game} 把骑士的 L 形跳跃变成有趣的棋盘巡游谜题。",
+      "number-blast": "{game} 用色彩缤纷的数字谜题和单词挑战，让学习更有趣！"
     },
     "preview": "游戏预览",
     "howToPlay": "玩法教学",
@@ -40,20 +41,28 @@
     "achievementsEmpty": "本游戏的成就即将上线。",
     "leaderboard": "排行榜",
     "leaderboardModeLabel": "排行榜模式",
-    "leaderboardModes": { "classic": "经典巡游", "math_tour": "数学巡游" },
+    "leaderboardModes": {
+      "classic": "经典巡游",
+      "math_tour": "数学巡游",
+      "time-attack": "限时挑战",
+      "campaign": "数字闯关",
+      "word-hunt": "单词搜寻"
+    },
     "leaderboardCompleted": "通关数量前 100 名玩家",
     "leaderboardLevels": "{count} 关",
+    "leaderboardScore": "{score, number} 分",
     "leaderboardRank": "第 {rank} 名",
     "leaderboardYou": "你",
     "leaderboardPlayer": "玩家 {rank}",
     "leaderboardLoading": "正在加载排行榜…",
     "leaderboardError": "排行榜暂时无法加载，请重试。",
     "leaderboardNoEntries": "暂无通关记录，完成首个关卡即可参与排名！",
+    "leaderboardNoScores": "暂无分数，完成一局限时挑战即可参与排名！",
     "leaderboardEmpty": "本游戏的排行榜暂未开放，敬请期待！",
     "descriptions": {
       "chessmater": "按照车、象、马、后、王和兵的移动规则，引导棋子穿过多彩关卡。面对障碍格、传送门、变身格、炸弹和步数限制，规划路线，选择合适的棋子，完成每一关的目标。",
       "sudoku": "探索数字谜题，运用逻辑推理寻找缺失的数字。开始前可以浏览下方截图和教学视频。",
-      "number-blast": "探索数字爆破中的数字挑战，通过下方截图和教学视频了解玩法。",
+      "number-blast": "游戏有三种玩法。在限时挑战（Time Attack）中，你要和时间赛跑。数字闯关（Number Campaign）由一系列难度逐步提升的数字谜题组成。单词搜寻（Word Hunt）把单词藏在字母方格里，等你来找。每种模式都需要你快速找出数字或字母中的规律。如果卡关了，可以用道具助你继续闯关。",
       "intercontinental-chess": "探索洲际象棋，通过游戏截图和教学视频了解玩法，然后开始体验。",
       "mathchess": "探索数学象棋中数字与棋盘的结合，通过下方截图和教学视频了解玩法。",
       "quantumgo": "探索带有不确定性的量子围棋，通过游戏截图和教学视频了解规则。",
@@ -67,6 +76,8 @@
       "dash-dot-simulator": "探索 Dash & Dot 模拟器，通过下方截图和教学视频了解如何开始。"
     },
     "achievementNames": {
+      "timeAttackScore": { "0": "快速起步", "1": "敏捷思考", "2": "心算高手", "3": "消除大师", "4": "限时冠军" },
+      "wordHuntClears": { "0": "迈出脚步", "1": "单词探索者", "2": "探索不止", "3": "单词专家", "4": "足迹遍布" },
       "mathClears": { "0": "数字探索者", "1": "分数挑战者", "2": "谜题分析师", "3": "数学策略家", "4": "数学大师" },
       "classicStars": { "0": "经典之星 I", "1": "经典之星 II", "2": "经典之星 III", "3": "经典之星 IV", "4": "经典之星 V" },
       "mathStars": { "0": "数学之星 I", "1": "数学之星 II", "2": "数学之星 III", "3": "数学之星 IV", "4": "数学之星 V" },
@@ -76,6 +87,10 @@
       "moves": { "0": "迈出脚步", "1": "棋盘漫步", "2": "探索不止", "3": "千步之旅", "4": "足迹遍布" }
     },
     "achievementRules": {
+      "timeAttackScore": "在限时挑战单局中获得至少 {count} 分",
+      "campaignClears": "通关数字战役第 {count} 关",
+      "wordHuntClears": "通关单词寻宝第 {count} 关",
+      "independentClears": "在两个战役中不使用道具，累计通关 {count} 个不同关卡",
       "classicClears": "在经典巡游中通关 {count} 关",
       "mathClears": "在数学巡游中通关 {count} 关",
       "classicStars": "在 {count} 个经典巡游关卡获得三星",
@@ -159,7 +174,7 @@
       "quantumGo": "量子围棋",
       "fogChess": "迷雾象棋",
       "onlineChess": "在线国际象棋",
-      "numberBlast": "数字消除",
+      "numberBlast": "NumBlast",
       "sudoku": "数独",
       "mentalMath": "心算"
     },
@@ -510,7 +525,7 @@
     "sudoku": "数独",
     "nokingchess": "无冕象棋",
     "soccerChess": "足球象棋",
-    "numberBlast": "数字消除",
+    "numberBlast": "NumBlast",
     "startFogChess": "迷雾象棋",
     "quantumGo": "量子围棋",
     "chessMater": "自由落体国际象棋",
