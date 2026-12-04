@@ -17,7 +17,7 @@ SUPPORTED_GAME_KEYS = {
     "number-blast",
     "soccer_chess",
     "no-king-chess",
-} | {entry.game_key for entry in GAME_AUTH_ENTRIES}
+} | {entry.game_key for entry in GAME_AUTH_ENTRIES if entry.record_play}
 
 REWARD_STATUS_GAME_KEYS = (
     "fogchess",

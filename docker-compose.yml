@@ -74,6 +74,7 @@ services:
       - NUMBER_BLAST_JWT_ALG=${NUMBER_BLAST_JWT_ALG:-HS256}
       - NUMBER_BLAST_JWT_AUD=${NUMBER_BLAST_JWT_AUD:-number-blast}
       - NUMBER_BLAST_JWT_ISS=${NUMBER_BLAST_JWT_ISS:-main-portal}
+      - DRCHENAI_JWT_SECRET=${DRCHENAI_JWT_SECRET:-}
       - AVATAR_R2_BUCKET_NAME=${AVATAR_R2_BUCKET_NAME:-avatar}
       - SECRET_KEY=${SECRET_KEY:-change-this-secret-key-in-production}
     restart: unless-stopped
@@ -93,6 +94,7 @@ services:
       args:
         NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID}
         NEXT_PUBLIC_SUPPORT_EMAIL: ${NEXT_PUBLIC_SUPPORT_EMAIL:-}
+        NEXT_PUBLIC_DRCHENAI_URL: ${NEXT_PUBLIC_DRCHENAI_URL:-}
     container_name: main-page-frontend
     ports:
       - "3000:3000"

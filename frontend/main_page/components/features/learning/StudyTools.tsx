@@ -1,10 +1,23 @@
 "use client";
 
 import Image from "next/image";
+import { useState } from "react";
+import { useGameLauncher } from "@/hooks/useGameLauncher";
 import { useTranslations } from "next-intl";
 
 export default function StudyTools() {
   const t = useTranslations("learning.home");
+  const { launchTutor } = useGameLauncher();
+  const [launching, setLaunching] = useState(false);
+
+  async function openTutor() {
+    setLaunching(true);
+    try {
+      await launchTutor();
+    } finally {
+      setLaunching(false);
+    }
+  }
 
   return (
     <section aria-labelledby="learning-studyTools-heading" className="min-w-0 space-y-6 font-app-body">
@@ -22,8 +35,8 @@ export default function StudyTools() {
         <h3 className="mt-5 break-words text-[2rem] font-medium leading-tight">{t("studyTools.ai.title")}</h3>
         <p className="mt-3 text-base leading-5">{t("studyTools.ai.description")}</p>
         <div className="mt-auto pt-6">
-          <button type="button" disabled className="flex min-h-9 cursor-not-allowed items-center gap-2 rounded-xl bg-white px-[1.375rem] py-1.5 text-base font-semibold text-[#6F24D0]">
-            {t("resourcesComingSoon")}
+          <button type="button" onClick={openTutor} disabled={launching} className="flex min-h-9 items-center gap-2 rounded-xl bg-white px-[1.375rem] py-1.5 text-base font-semibold text-[#6F24D0] disabled:cursor-not-allowed">
+            {t(launching ? "studyTools.ai.opening" : "studyTools.ai.open")}
             <Image src="/learning/study-tool-sparkles.svg" alt="" width={20} height={20} aria-hidden="true" />
           </button>
         </div>

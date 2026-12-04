@@ -1134,8 +1134,12 @@
       "studyToolsHeading": "Study Tools",
       "studyTools": {
         "ai": {
+          "opening": "Opening DeepBrainTech AI…",
+          "popupBlocked": "Allow pop-ups for this site to open DeepBrainTech AI in a new tab.",
+          "open": "Open",
+          "unavailable": "The DeepBrainTech AI address is not configured. Please contact the administrator.",
           "category": "Personal AI Tutor",
-          "title": "Dr. Chen AI",
+          "title": "DeepBrainTech AI",
           "description": "Turn every mistake into a learning moment. Get a clear explanation and a personal guide to improve."
         },
         "practice": {

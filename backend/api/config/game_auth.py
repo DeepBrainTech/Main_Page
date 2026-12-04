@@ -20,6 +20,7 @@ class GameAuthEntry:
     default_aud: str
     track_daily_play: bool = False
     has_session: bool = False
+    record_play: bool = True
 
 
 GAME_AUTH_ENTRIES: tuple[GameAuthEntry, ...] = (
@@ -55,6 +56,14 @@ GAME_AUTH_ENTRIES: tuple[GameAuthEntry, ...] = (
         "NUMBER_BLAST",
         "number-blast",
         has_session=True,
+    ),
+    GameAuthEntry(
+        "drchenai",
+        "drchenai",
+        "DRCHENAI",
+        "drchenai",
+        has_session=True,
+        record_play=False,
     ),
 )
 

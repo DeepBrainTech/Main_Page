@@ -1133,8 +1133,12 @@
       "studyToolsHeading": "学习工具",
       "studyTools": {
         "ai": {
+          "opening": "正在打开 DeepBrainTech AI…",
+          "popupBlocked": "请允许此网站打开弹出式窗口，以便在新标签页中打开 DeepBrainTech AI。",
+          "open": "打开",
+          "unavailable": "尚未配置 DeepBrainTech AI 的访问地址，请联系管理员。",
           "category": "专属 AI 导师",
-          "title": "陈博士 AI",
+          "title": "DeepBrainTech AI",
           "description": "让每一次错误都成为学习的机会。通过清晰讲解和个性化指导，不断提升自己。"
         },
         "practice": {
