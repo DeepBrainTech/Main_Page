@@ -175,17 +175,17 @@ test("Landing language and footer navigation use real destinations", async ({ pa
   await expect(page.locator('footer a[href="/zh/learning"]')).toHaveCount(1);
 });
 
-test("Study Tools remain disabled and unfinished modules keep working entry points", async ({ page }) => {
+test("the first Study Tool is enabled and unfinished modules keep working entry points", async ({ page }) => {
   await page.goto("/en/learning", { waitUntil: "domcontentloaded" });
   const tools = page.locator('section[aria-labelledby="learning-studyTools-heading"]');
   await expect(tools.getByRole("heading", { name: en.learning.home.studyTools.ai.title, exact: true })).toBeVisible();
   await expect(tools.getByRole("heading", { name: en.learning.home.studyTools.practice.title, exact: true })).toBeVisible();
   const buttons = tools.getByRole("button");
   await expect(buttons).toHaveCount(2);
-  for (const button of await buttons.all()) {
-    await expect(button).toBeDisabled();
-    await expect(button).toHaveText(en.learning.home.resourcesComingSoon);
-  }
+  await expect(buttons.first()).toBeEnabled();
+  const comingSoonButton = buttons.nth(1);
+  await expect(comingSoonButton).toBeDisabled();
+  await expect(comingSoonButton).toHaveText(en.learning.home.resourcesComingSoon);
   await page.goto("/en/test", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: en.test.title, exact: true })).toBeVisible();
 });
