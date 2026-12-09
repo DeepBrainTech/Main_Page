@@ -52,6 +52,8 @@ services:
       - PORT=8000
       - DEBUG=true
       - ENVIRONMENT=development
+      # Poll the bind mount so edits are detected on Docker Desktop.
+      - WATCHFILES_FORCE_POLLING=true
       - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:3000,http://frontend:3000,http://localhost:5173,http://localhost:3002}
       - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/main_page_db
       - REDIS_URL=redis://redis:6379/0
@@ -86,7 +88,10 @@ services:
       - ./backend/api:/app
       - /app/venv
       - /app/__pycache__
-    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    # Bound the shutdown wait for persistent notification streams during reload.
+    command: >-
+      uvicorn main:app --host 0.0.0.0 --port 8000
+      --reload --reload-include '*.json' --timeout-graceful-shutdown 5
     restart: unless-stopped
     depends_on:
       postgres:

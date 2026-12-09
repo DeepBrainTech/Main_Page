@@ -116,6 +116,7 @@
     "success": "Success",
     "submit": "Submit",
     "cancel": "Cancel",
+    "close": "Close",
     "confirm": "Confirm",
     "claim": "Claim",
     "appName": "DeepBrain Tech",
@@ -1116,6 +1117,882 @@
       "lessonsHeading": "Lessons",
       "coursesHeading": "Courses",
       "mentalMathCourseTitle": "Mental Math Secrets",
+      "englishReadingWritingCourseTitle": "English Reading & Writing",
+      "englishCoursePreview": "Preview mode · Progress is not saved.",
+      "lessonPreviewSteps": "Complete each question to unlock the next one.",
+      "lessonWriteInitialEssay": "Write Your Initial Essay",
+      "courseComingSoon": "Coming soon",
+      "courseNavigation": "Course navigation",
+      "courseOpensInNewTab": "opens in a new tab",
+      "unitOneHeading": "Unit 1: The Scientific Mind",
+      "unitTwoHeading": "Unit 2: Earth and the Physical World",
+      "unitLearningGoal": "Learning Goal",
+      "unitSuccessCriteria": "Success Criteria",
+      "unitTwoOverview": {
+        "focus": "Energy, Earth Systems, and Cause-and-Effect Reasoning",
+        "goal": "I can explain how energy and natural processes shape Earth and the physical world, and how people use evidence to find the specific causes behind natural patterns and practical problems.",
+        "energy": "Explain how energy from the Sun and other natural processes connect Earth's living and non-living systems, using at least two examples from the readings.",
+        "causes": "Analyze how scientists and problem-solvers separate a general cause from the specific cause of a problem, citing at least two examples from the readings.",
+        "limits": "Evaluate how limits, scarce resources, and conditions affect natural outcomes, using evidence from the readings to support my reasoning.",
+        "paths": "Both learning paths will help you understand how energy and natural processes shape Earth, and why finding the specific cause of a problem matters."
+      },
+      "selectedPathLabel": "Path {path} selected",
+      "lessonNumber": "Lesson {number}",
+      "lessonStepsLabel": "Lesson steps",
+      "lessonStepProgress": "At {progress, number, percent} of this step",
+      "readingStepLabels": {
+        "beforeYouRead": "Before You Read",
+        "readThePassage": "Read the Passage",
+        "newVocabAndPhrases": "New Vocab & Phrases",
+        "discoverTheCentralIdea": "Discover the Central Idea",
+        "findTheEvidence": "Find the Evidence",
+        "connectTheIdeas": "Connect the Ideas",
+        "buildYourInterpretation": "Build Your Interpretation",
+        "reflectOnYourLearning": "Reflect on Your Learning"
+      },
+      "chooseLearningPathHeading": "Step 0: Choose Your Learning Path",
+      "chooseLearningPathIntro": "Before you begin, choose how you would like to explore today's reading.",
+      "chooseLearningPathOverview": "Both learning paths will help you explore this lesson’s ideas and use evidence from its reading.",
+      "learningPathATitle": "Learning Path A: Read & Understand",
+      "learningPathADescription": "Read the passage, investigate its central ideas, and use evidence from the text to develop your own interpretation.",
+      "learningPathBTitle": "Learning Path B: Write & Compare",
+      "learningPathBDescription": "Write an essay expressing your opinion before reading the passage. Then explore the author's argument and compare it with your original writing.",
+      "learningPathAButton": "Path A",
+      "learningPathBButton": "Path B",
+      "readingStepOneTitle": "Step 1: Before You Read",
+      "lessonBack": "Back",
+      "lessonNext": "Next",
+      "lessonContentComingSoon": "This lesson's content is coming soon.",
+      "lessonChoosePathLabel": "Choose one path for this unit. You will use it for every lesson in the unit.",
+      "lessonPreviousStep": "Previous",
+      "lessonNextStep": "Next",
+      "lessonReviseWriting": "Revise",
+      "lessonFinish": "Finish lesson",
+      "lessonCompleted": "Lesson Completed!",
+      "lessonReturnHome": "Return to home",
+      "lessonStepLabel": "Step {step} of 8",
+      "lessonStepTitle": "Step {step}: {title}",
+      "lessonCompleteCurrentStepToContinue": "Complete this step before continuing.",
+      "lessonDuration": "Estimated time: {duration}",
+      "lessonBeforeReading": "Before You Read",
+      "lessonThinkAboutIt": "Think About It",
+      "lessonBeforeReadingStepTitle": "Step 1: Before You Read",
+      "lessonImagineScenario": "Imagine this situation:",
+      "lessonCheckMyAnswer": "Check my answer",
+      "lessonAnswerFeedbackCorrect": "Correct!",
+      "lessonAnswerFeedbackIncorrect": "Not Quite...",
+      "lessonEssayShouldInclude": "Your Essay Should Include",
+      "lessonEssayPosition": "Your position: State whether you agree, disagree, or partly agree.",
+      "lessonEssayReasoning": "Your reasoning: Explain why you hold this position.",
+      "lessonEssayExamples": "Supporting examples: Include specific examples.",
+      "lessonEssayConclusion": "Your conclusion: Explain how your examples support your position.",
+      "lessonWritingSupport": "Optional writing support",
+      "lessonWritingStarter": "I [agree / disagree / partly agree] because ___. One reason is ___. For example, ___. These examples show that ___.",
+      "lessonDevelopYourArgument": "Develop Your Argument",
+      "lessonEssayPrompt": "Write an essay responding to this statement: “{statement}” To what extent do you agree or disagree?",
+      "lessonSpecificExamples": "Use specific reasons and examples, such as {examples}.",
+      "lessonEssayResponseLabel": "Your initial essay",
+      "lessonWordCount": "{count} words",
+      "lessonEssayWordTarget": "Target: 300–350 words · Current: {count}",
+      "initialEssay": {
+        "checklist": {
+          "title": "Before you submit",
+          "itemsHeading": "I have...",
+          "checkHeading": "Check",
+          "items": {
+            "position": "Clearly stated my position.",
+            "reasons": "Explained at least two reasons.",
+            "examples": "Included specific examples.",
+            "connection": "Explained how my examples support my argument.",
+            "length": "Written between 300 and 350 words."
+          },
+          "notYet": "Not yet",
+          "submit": "Submit"
+        },
+        "beforeReading": "Before You Read: What Do You Think?",
+        "intro": "Scientific theories help people explain how the world works. But even widely accepted theories can change when scientists discover new evidence.",
+        "think": "Before reading today's passage, think about what makes a scientific theory trustworthy.",
+        "compare": "You will write an essay about your own opinion. Later, you will compare your ideas with the author's.",
+        "requirements": "Your Essay Should Include:",
+        "items": {
+          "position": "<strong>Your Position:</strong> State whether you agree, disagree, or partly agree.",
+          "reasoning": "<strong>Your Reasoning:</strong> Explain why you hold this position.",
+          "examples": "<strong>Supporting Examples:</strong> Include specific examples.",
+          "conclusion": "<strong>Your Conclusion:</strong> Explain how your examples support your position."
+        },
+        "support": "Optional Writing Support",
+        "starters": {
+          "introduction": "<strong>Introduction:</strong> I [agree / disagree / partly agree] with the statement because __________.",
+          "reasonOne": "<strong>Reason 1:</strong> One reason is __________. For example, __________.",
+          "reasonTwo": "<strong>Reason 2:</strong> Another reason is __________. An example is __________.",
+          "conclusion": "<strong>Conclusion:</strong> These examples show that __________."
+        },
+        "prompt": "Write a 300–350 word essay responding to this statement:",
+        "question": "To what extent do you agree or disagree?",
+        "placeholder": "Type your response here...",
+        "resizePanels": "Resize writing guide and essay panels",
+        "toolbar": {
+          "label": "Essay formatting",
+          "size": "Font size",
+          "bold": "Bold",
+          "italic": "Italic",
+          "underline": "Underline",
+          "bullets": "Bulleted list",
+          "list": "Dashed list",
+          "numbers": "Numbered list",
+          "undo": "Undo",
+          "redo": "Redo"
+        }
+      },
+      "lessonReadingPassage": "Reading Passage",
+      "passagePanelLabel": "Passage",
+      "passageResizeDivider": "Resize passage and question panels",
+      "lessonQuestionPanel": "Lesson questions",
+      "passageAnnotationTools": "Passage annotation tools",
+      "passageTools": {
+        "highlight": "Highlight",
+        "underline": "Underline",
+        "note": "Note"
+      },
+      "passageSelectText": "Select text in the passage to apply the active tool.",
+      "passageAnnotationAdded": "Annotation added.",
+      "passageAnnotationRemoved": "Annotation removed.",
+      "passageUndoAnnotation": "Undo last",
+      "passageNoteHint": "Highlight any text you need help understanding.",
+      "passageDismissNoteHint": "Dismiss note hint",
+      "passageNoteSaved": "Selected text saved to Notes.",
+      "passageNotes": "Notes",
+      "passageNotebookCount": "{count, plural, =0 {Notes, no excerpts} one {Notes, # excerpt} other {Notes, # excerpts}}",
+      "passageNoNotes": "No notes yet.",
+      "passageRemoveNote": "Remove note",
+      "lessonQuestionNumber": "Question {number}",
+      "lessonQuestionTitle": "Question {number}: <english>{title}.</english>",
+      "lessonQuestionTitleWithoutPeriod": "Question {number}: <english>{title}</english>",
+      "lessonQuestionPosition": "Question {number} of {total}",
+      "lessonJumpToQuestion": "Jump to a question",
+      "lessonPreviousQuestionGroup": "Previous question numbers",
+      "lessonNextQuestionGroup": "Next question numbers",
+      "lessonMarkedForReview": "marked for review",
+      "lessonMarkForReview": "Mark for review",
+      "lessonReadingIntro": "Now, read the passage carefully two or three times.",
+      "lessonReadingPurpose": "Each reading has a different purpose.",
+      "lessonFirstReadingHeading": "First Reading: Understand the Big Picture.",
+      "lessonFirstReadingInstruction": "Read the passage from beginning to end.",
+      "lessonFirstReadingThink": "As you read, think about:",
+      "lessonSecondReadingHeading": "Second Reading: Look for Important Details.",
+      "lessonSecondReadingInstruction": "Read the passage again.",
+      "lessonSecondReadingThisTime": "This time:",
+      "lessonSecondReadingNote": "Mark confusing words or sentences in the notebook.",
+      "lessonThirdReadingHeading": "Third Reading: Connect the Ideas (Optional).",
+      "lessonThirdReadingReturn": "Return to the sentences you marked.",
+      "lessonAnnotationsRequiredTitle": "Ready for the next step?",
+      "lessonAnnotationsRequiredMessage": "Make sure you’ve <highlight>highlighted</highlight> at least one sentence and <underline>underlined</underline> at least one part of the article before continuing.",
+      "lessonBackToArticle": "Back to article",
+      "lessonWordBank": "Word Bank",
+      "lessonWordBankStepTitle": "Step 2: Read the Passage",
+      "lessonWordBankHint": "These words appear in the passage. Read them before you start. Chinese translations are provided as support.",
+      "lessonWordBankWord": "Word",
+      "lessonWordBankDefinition": "Definition",
+      "lessonWordBankTranslation": "Chinese Translation",
+      "lessonVocabularyStepTitle": "Step 3: New Vocabulary & Phrases",
+      "lessonVocabularyHeading": "Discover the Meaning",
+      "lessonVocabularyIntro": "Some words and expressions in this passage may be unfamiliar, and some words even have more than one meaning.",
+      "lessonVocabularyContext": "You can often figure out what a word means by examining how the author uses it.",
+      "lessonVocabularyActivityLead": "For each activity:",
+      "lessonVocabularyReadSentence": "Read the sentence carefully.",
+      "lessonVocabularyReadContext": "Read the sentence:",
+      "lessonVocabularyLookForClues": "Look for clues in the surrounding text.",
+      "lessonVocabularyChooseMeaning": "Choose the meaning that best fits the sentence.",
+      "lessonVocabularyReviewExplanation": "Review the explanation.",
+      "lessonVocabularyInstructions": "Use the passage to work out what each word means. Then choose two words and explain how the author uses them.",
+      "lessonCorrectAnswer": "Correct. The passage gives clues to this meaning.",
+      "lessonTryAgain": "Try again. Reread the sentence around this word and use its context.",
+      "lessonVocabularyMatchHeading": "Match the Vocabulary",
+      "lessonVocabularyPairedWith": "Paired with {match}",
+      "lessonVocabularyPairCreated": "Paired {term} with {definition}.",
+      "lessonVocabularyPairRemoved": "Removed the match for {term}.",
+      "lessonVocabularyIncorrectPair": "Incorrectly paired with {match}",
+      "lessonMatchCorrect": "All the terms are matched correctly.",
+      "lessonMatchTryAgain": "Review the highlighted pairs and try again.",
+      "lessonCentralIdeaStepTitle": "Step 4: Discover the Central Idea",
+      "lessonFindTheBigIdea": "Find the Big Idea",
+      "lessonCentralIdeaHint": "An informational passage contains a central idea that connects its most important details.",
+      "lessonCentralIdeaDevelopment": "The author may develop this idea through examples, explanations, comparisons, and evidence.",
+      "lessonCentralIdeaTask": {
+        "1_1": "Your task is to decide what the author wants readers to understand about scientific theories."
+      },
+      "lessonEvidenceStepTitle": "Step 5: Find the Evidence",
+      "lessonExploreTheEvidence": "Explore the Evidence",
+      "lessonEvidencePurpose": "Authors use evidence and examples to support their ideas.",
+      "lessonEvidenceContext": {
+        "1_1": "In this passage, the author uses an experiment, a historical discovery, and a comparison to explain why scientific theories must face tests that could prove them wrong."
+      },
+      "lessonEvidenceTask": "Your task is to find evidence in the passage and explain how it supports the central idea.",
+      "lessonEvidenceConnection": "Choose one example above. Explain how it supports the central idea.",
+      "lessonConnectIdeasHeading": "Connect the Ideas",
+      "lessonReadPassageExcerpt": "Read the following excerpt from the passage:",
+      "lessonConnectIdeasStepTitle": "Step 6: Connect the Ideas",
+      "lessonUnexpectedResultHeading": "Investigate an Unexpected Result",
+      "lessonUnexpectedResultPrediction": "A scientist uses the kinetic theory of gases to predict that heating a fixed amount of gas in a sealed metal tank will make its pressure rise.",
+      "lessonUnexpectedResultObservation": "During the experiment, the scientist heats the tank, but the pressure gauge does not move.",
+      "lessonUnexpectedResultExplanation": "The scientist thinks that a damaged seal may be letting gas escape.",
+      "lessonConnectIdeasHint": "Use details from the passage to explain how its examples support the author's ideas.",
+      "lessonBuildInterpretation": "Build Your Interpretation",
+      "lessonInterpretationSummary": {
+        "heading": "Show What You Have Learned",
+        "review": "You have explored the central idea, found evidence, and examined how scientists respond when predictions fail.",
+        "predictions": "You have also considered why a correction must make new predictions and how a theory can stay useful even when it has limits.",
+        "conclusion": "Now bring your ideas together."
+      },
+      "lessonComparisonWriting": {
+        "compareWithPassage": "Compare your original essay with <em>{title}</em>.",
+        "reviewQuestions": "Look back at your answers in Questions 33–42.",
+        "missingEssay": "Return to the first question to write your original essay before submitting your comparison."
+      },
+      "lessonInterpretationWriting": {
+        "heading": "Writing Prompt",
+        "authorStates": "The author states:",
+        "responseLength": "<strong>Response Length:</strong> {range} words",
+        "wordCount": "{count} / {max} words",
+        "wordLimit": "You can enter up to {max} words.",
+        "criteria": "Your Response Should Include",
+        "writingSupport": "Optional Writing Support"
+      },
+      "lessonCompareYourWriting": "Compare Your Writing",
+      "lessonComparisonIntro": {
+        "references": "Comparison references",
+        "heading": "Compare Your Ideas With the Author’s",
+        "beforeReading": "Before reading, you wrote an essay about what makes a scientific theory trustworthy.",
+        "authorArgument": "You have now studied how the author builds an argument with examples and reasoning.",
+        "compare": "In this section, you will compare the two.",
+        "target": "<strong>Today’s Learning Target:</strong> I can compare my own argument with the author’s argument by identifying similarities and differences in claims, evidence, and reasoning."
+      },
+      "lessonComparisonTableTitle": "Compare Your Examples and Reasoning",
+      "lessonEssayRevisit": {
+        "title": "Revisit Your Original Essay",
+        "heading": "Look Back at Your Writing",
+        "instructions": "Below is the essay you wrote before reading the passage. Read it again carefully. In this activity, you will find two things in your own writing: your main argument and one example that supports it.",
+        "note": "<underline>Note</underline>: You can find your essay under the “Your Essay” tab on the left in the next few questions.",
+        "hint": "Find your essay here",
+        "dismissHint": "Dismiss essay hint"
+      },
+      "lessonComparisonColumn": "Comparison",
+      "lessonAuthorPosition": {
+        "heading": "Now Return to the Reading Passage",
+        "instructions": "In this activity, you will find the author's position and one example that supports it.",
+        "excerptIntro": "The final paragraph of the passage includes the following statement:"
+      },
+      "lessonPastePassageExactly": "(Paste the text exactly as it appears in the passage, including punctuation.)",
+      "lessonCompareClaims": {
+        "title": "Compare Your Claims",
+        "heading": "How Does Your Argument Compare With the Author's?",
+        "instructions": "Review the position you expressed in your original essay and the author's central argument.",
+        "prompt": "How similar are your positions?",
+        "options": {
+          "mostlyAgrees": "My argument mostly agrees with the author's position.",
+          "partlyAgrees": "My argument partly agrees with the author's position, but we emphasize different ideas.",
+          "mostlyDisagrees": "My argument mostly disagrees with the author's position.",
+          "unclearPosition": "I did not clearly state a position in my original essay."
+        }
+      },
+      "lessonExamineOwnReasoning": {
+        "title": "Examine Your Own Reasoning",
+        "instructions": "Return to one example in your original essay.",
+        "prompt": "How clearly did you explain how it supports your argument?",
+        "options": {
+          "clear": "I clearly explained how my example supports my argument.",
+          "needsDetail": "I explained the connection, but I could add more details.",
+          "unclear": "I included an example but did not clearly explain the connection.",
+          "noExample": "I did not include a specific example."
+        }
+      },
+      "lessonHighlightEvidence": "Choose Highlight in the passage toolbar, then select the evidence.",
+      "lessonHighlightAuthorEvidence": "Highlight one example in the passage that supports the author's argument.",
+      "lessonHighlightEvidenceRetry": "Check that your highlight includes the full sentence that supports your answer.",
+      "lessonHighlightEvidenceCorrect": "You highlighted a sentence that supports the author's argument.",
+      "lessonByNumber": {
+        "1_3": {
+          "centralTask": "Your task is to decide what the author wants readers to understand about reasoning from samples.",
+          "connectTitle": "Evaluate a Survey",
+          "connect1": "A school asks 400 students how they travel to class.",
+          "connect2": "The survey takes place at the school entrance before the first bus arrives.",
+          "interpretationHeading": "Show What You Have Learned",
+          "interpretation1": "You have explored the central idea, found evidence, and examined the limits of surveys and numbers.",
+          "interpretation2": "Now bring your ideas together.",
+          "essay1": "News reports, schools, and companies often use surveys to learn what people think. Some people say that a survey with more answers is always more trustworthy.",
+          "essay2": "Before reading today's passage, think about what makes survey results trustworthy. You will write an essay about your own opinion. Later, you will compare your ideas with the author's.",
+          "compare1": "Before reading, you wrote an essay about whether a survey with many answers is always more trustworthy.",
+          "compare2": "You have now studied how the author builds an argument with examples and reasoning.",
+          "compare3": "In this step, you will compare the two.",
+          "authorEvidence1": "The bus survey.",
+          "authorEvidence2": "The two classes with the same average.",
+          "authorEvidence3": "The chess club.",
+          "authorEvidence4": "The lottery.",
+          "authorResponse": {
+            "explainReasoning": {
+              "tip": "Point to a detail from the passage and explain how it supports the author’s reasoning."
+            },
+            "supportingEvidence": {
+              "tip": "You may choose the bus survey, the two classes with the same average, the chess club, or the lottery."
+            },
+            "identifyImprovement": {
+              "example": "“In my original essay, I said that more answers make a survey better. I could improve my explanation by adding the bus survey example to show that many answers from the same group still leave some people out.”"
+            }
+          },
+          "pathAGoals": {
+            "goal1": "Explain why a survey sample must validly represent the whole group.",
+            "goal2": "Explain why a bigger sample cannot fix a biased one.",
+            "goal3": "Explain how an average can hide important differences.",
+            "goal4": "Explain why a pattern does not always show a cause.",
+            "goal5": "Explain why the size of a decision should match the strength of the evidence.",
+            "goal6": "Explain how the author's examples support the central idea."
+          },
+          "pathBGoals": {
+            "goal1": "Develop a clear argument about what makes survey results trustworthy.",
+            "goal2": "Support my argument with specific examples and reasoning.",
+            "goal3": "Identify the author's central argument and supporting evidence.",
+            "goal4": "Compare similarities and differences between my argument and the author's.",
+            "goal5": "Explain how evidence supports an argument in both texts.",
+            "goal6": "Find ways to strengthen my writing after reading another perspective."
+          }
+        },
+        "2_1": {
+          "centralTask": "Your task is to decide what the author wants readers to understand about the Sun and about solving problems.",
+          "connectTitle": "Find the Missing Resource",
+          "connect1": "A farmer has a dry field with small plants next to a wet field with healthy plants. Both fields get the same sunlight.",
+          "interpretationHeading": "Show What You Have Learned",
+          "interpretation1": "You have explored the central idea, found evidence, and examined how to separate a general cause from a specific problem.",
+          "interpretation2": "Now bring your ideas together.",
+          "essay1": "When something goes wrong, people often look for the biggest, most general cause. But is the biggest cause always the best place to start?",
+          "essay2": "Before reading today's passage, think about how people should solve problems.",
+          "essay3": "You will write an essay about your own opinion. Later, you will compare your ideas with the author's.",
+          "compare1": "Before reading, you wrote an essay about whether we should always start with the biggest cause of a problem.",
+          "compare2": "You have now studied how the author builds an argument with examples and reasoning.",
+          "compare3": "In this section, you will compare the two.",
+          "authorEvidence1": "The bread and the Sun's energy.",
+          "authorEvidence2": "The two fields with the same sunlight.",
+          "authorEvidence3": "Liebig's rule and the watering test.",
+          "authorEvidence4": "The wheat in the dark cave.",
+          "authorResponse": {
+            "explainReasoning": {
+              "tip": "Choose one phrase from the sentences above, such as “the same sunlight,” and explain why it matters. Then say what the author wants the reader to understand."
+            },
+            "supportingEvidence": {
+              "tip": "You may choose the bread and the Sun's energy, the two fields with the same sunlight, Liebig's rule and the watering test, or the wheat in the dark cave."
+            },
+            "identifyImprovement": {
+              "example": "“In my original essay, I said that the biggest cause should be the first thing we check. I could improve my explanation by adding the example of the two fields, which shows that a cause present in both fields cannot explain a difference.”"
+            }
+          },
+          "pathAGoals": {
+            "goal1": "Explain how the Sun's energy connects plants, wind, and rain.",
+            "goal2": "Explain why sunlight cannot explain a difference between two fields that get the same light.",
+            "goal3": "Explain Liebig's rule about the scarcest resource.",
+            "goal4": "Describe how a farmer can test which resource is missing.",
+            "goal5": "Explain the difference between something necessary and something missing.",
+            "goal6": "Explain how the author's examples support the central idea."
+          },
+          "pathBGoals": {
+            "goal1": "Develop a clear argument about how to solve a problem.",
+            "goal2": "Support my argument with specific examples and reasoning.",
+            "goal3": "Identify the author's central argument and supporting evidence.",
+            "goal4": "Compare similarities and differences between my argument and the author's.",
+            "goal5": "Explain how evidence supports an argument in both texts.",
+            "goal6": "Find ways to strengthen my writing after reading another perspective."
+          }
+        },
+        "2_2": {
+          "centralTask": "Your task is to decide what the author wants readers to understand about how scientists test big ideas.",
+          "connectTitle": "Test the Idea of Sea-Floor Spreading",
+          "connect1": "Two scientists want to test whether the sea floor is spreading away from a ridge.",
+          "connect2": "They can collect rock samples and use magnetic instruments from a ship.",
+          "interpretationHeading": "Show What You Have Learned",
+          "interpretation1": "You have explored the central idea, found evidence, and examined how scientists test big ideas.",
+          "interpretation2": "Now bring your ideas together.",
+          "essay1": "Some ideas seem true because they look right.",
+          "essay2": "But when should people accept a new idea?",
+          "essay3": "Before reading today's passage, think about what makes a scientific idea convincing.",
+          "essay4": "You will write an essay about your own opinion. Later, you will compare your ideas with the author's.",
+          "compare1": "Before reading the passage, you wrote an essay explaining your opinion about when a scientific idea should be accepted.",
+          "compare2": "You have now examined how the author builds an argument with examples and reasoning.",
+          "compare3": "In this section, you will compare the two.",
+          "authorEvidence1": "Wegener's matching coastlines.",
+          "authorEvidence2": "Hess's prediction about the age of the sea floor.",
+          "authorEvidence3": "Vine and Matthews and the magnetic stripes.",
+          "authorEvidence4": "Subduction zones and where old crust goes.",
+          "authorResponse": {
+            "explainReasoning": {
+              "tip": "Choose one phrase from the sentences above, such as “a dating error would not create matching stripes,” and explain why it matters. Then say what the author wants the reader to understand."
+            },
+            "supportingEvidence": {
+              "tip": "You may choose Wegener's coastlines, Hess's prediction about the age of the sea floor, the magnetic stripes, or the subduction zones."
+            },
+            "identifyImprovement": {
+              "example": "“In my original essay, I said that one good experiment is enough to accept an idea. I could improve my explanation by adding the example of rock ages and magnetic stripes, which shows that separate kinds of evidence make an idea stronger.”"
+            }
+          },
+          "pathAGoals": {
+            "goal1": "Explain why a matching shape can start an investigation but cannot prove a theory.",
+            "goal2": "Explain why a prediction that could fail makes testing meaningful.",
+            "goal3": "Describe how magnetic stripes and rock ages gave two separate tests.",
+            "goal4": "Explain why separate kinds of evidence that agree are stronger than one test repeated.",
+            "goal5": "Explain why a complete theory must explain where old crust goes.",
+            "goal6": "Explain how the author's examples support the central idea."
+          },
+          "pathBGoals": {
+            "goal1": "Develop a clear argument about when a scientific idea should be accepted.",
+            "goal2": "Support my argument with specific examples and reasoning.",
+            "goal3": "Identify the author's central argument and supporting evidence.",
+            "goal4": "Compare similarities and differences between my argument and the author's.",
+            "goal5": "Explain how evidence supports an argument in both texts.",
+            "goal6": "Find ways to strengthen my writing after reading another perspective."
+          }
+        },
+        "2_3": {
+          "centralTask": "Your task is to decide what the author wants readers to understand about evidence and decisions.",
+          "connectTitle": "Plan a Safe Route",
+          "connect1": "A ship's captain must plan a route through the North Atlantic in April.",
+          "connect2": "She can see the tops of several icebergs on a screen.",
+          "connect3": "She does not know how large they are below the surface.",
+          "interpretationHeading": "Show What You Have Learned",
+          "interpretation1": "You have explored the central idea, found evidence, and examined how people should decide when information is incomplete.",
+          "interpretation2": "Now bring your ideas together.",
+          "essay1": "People often make decisions with the information they have.",
+          "essay2": "But is true information always enough to make a good decision?",
+          "essay3": "Before reading today's passage, think about what people need to know before they decide.",
+          "essay4": "You will write an essay about your own opinion. Later, you will compare your ideas with the author's.",
+          "compare1": "Before reading the passage, you wrote an essay explaining your opinion about whether accurate information is enough to make a good decision.",
+          "compare2": "You have now examined how the author builds an argument with examples and reasoning.",
+          "compare3": "In this section, you will compare the two.",
+          "authorEvidence1": "The accurate photograph that hides the ice below the surface.",
+          "authorEvidence2": "The photographer and the ship's captain, and the Titanic.",
+          "authorEvidence3": "The melting iceberg that may roll over.",
+          "authorEvidence4": "The International Ice Patrol and its rule about uncertainty.",
+          "authorResponse": {
+            "explainReasoning": {
+              "tip": "Choose one phrase from the sentences above, such as “safe in the morning” or “out of date,” and explain why it matters. Then say what the author wants the reader to understand."
+            },
+            "supportingEvidence": {
+              "tip": "You may choose the accurate photograph, the photographer and the ship's captain, the melting iceberg, or the International Ice Patrol."
+            },
+            "identifyImprovement": {
+              "example": "“In my original essay, I said that accurate information is enough to make a good decision. I could improve my explanation by adding the example of the iceberg photograph, which is accurate but hides the ice below the surface.”"
+            }
+          },
+          "pathAGoals": {
+            "goal1": "Explain why an accurate photograph can still be misleading.",
+            "goal2": "Explain why most of an iceberg is hidden.",
+            "goal3": "Explain why the right evidence depends on who needs it.",
+            "goal4": "Explain why old information can be dangerous.",
+            "goal5": "Explain why uncertainty calls for a larger safety margin.",
+            "goal6": "Explain how the author's examples support the central idea."
+          },
+          "pathBGoals": {
+            "goal1": "Develop a clear argument about whether accurate information is enough to make a good decision.",
+            "goal2": "Support my argument using specific examples and reasoning.",
+            "goal3": "Identify the author's central argument and supporting evidence.",
+            "goal4": "Compare similarities and differences between my argument and the author's.",
+            "goal5": "Explain how evidence supports an argument in both texts.",
+            "goal6": "Identify ways to strengthen my original writing after examining another perspective."
+          }
+        },
+        "2_4": {
+          "centralTask": "Your task is to decide what the author wants readers to understand about big plans and resources.",
+          "connectTitle": "Make a Fair Decision",
+          "connect1": "A city wants to decide whether to buy water from towed icebergs.",
+          "connect2": "The city knows the cost of one successful trip.",
+          "connect3": "It does not know how often trips fail.",
+          "interpretationHeading": "Show What You Have Learned",
+          "interpretation1": "You have explored the central idea, found evidence, and examined how people should judge a bold plan.",
+          "interpretation2": "Now bring your ideas together.",
+          "essay1": "The world has a lot of some resources.",
+          "essay2": "But does having a lot of a resource mean that people can use it freely?",
+          "essay3": "Before reading today's passage, think about what a plan needs before it can supply people with a resource.",
+          "essay4": "You will write an essay about your own opinion. Later, you will compare your ideas with the author's.",
+          "compare1": "Before reading, you wrote an essay explaining your opinion about whether a plentiful resource means the problem of supplying it is solved.",
+          "compare2": "You have now examined how the author builds an argument with examples and reasoning.",
+          "compare3": "In this section, you will compare the two.",
+          "authorEvidence1": "Plenty of fresh water that is frozen far from the people who need it.",
+          "authorEvidence2": "The changing cargo and the choice between moving slowly and quickly.",
+          "authorEvidence3": "The advantage of size that does not solve the problem of moving the iceberg.",
+          "authorEvidence4": "The failed trips and the backup supplies.",
+          "authorResponse": {
+            "explainReasoning": {
+              "tip": "Choose one phrase from the sentence above, such as “prove that the plan is possible” or “depend on it,” and explain why it matters. Then say what the author wants the reader to understand."
+            },
+            "supportingEvidence": {
+              "tip": "You may choose the frozen fresh water, the changing cargo, the advantage of size, or the failed trips and backup supplies."
+            },
+            "identifyImprovement": {
+              "example": "“In my original essay, I said that a plentiful resource means the problem is solved. I could improve my explanation by adding the example of the frozen fresh water, which is plentiful but far from the people who need it.”"
+            }
+          },
+          "pathAGoals": {
+            "goal1": "Explain why plenty of water in one place is not the same as access to it.",
+            "goal2": "Explain why every choice in the plan affects the other choices.",
+            "goal3": "Explain why one advantage does not solve the main problem.",
+            "goal4": "Explain why failed trips and total cost must be counted.",
+            "goal5": "Explain why one successful trip does not prove that a city can depend on a plan.",
+            "goal6": "Explain how the author's examples support the central idea."
+          },
+          "pathBGoals": {
+            "goal1": "Develop a clear argument about whether a plentiful resource means the supply problem is solved.",
+            "goal2": "Support my argument using specific examples and reasoning.",
+            "goal3": "Identify the author's central argument and supporting evidence.",
+            "goal4": "Compare similarities and differences between my argument and the author's.",
+            "goal5": "Explain how evidence supports an argument in both texts.",
+            "goal6": "Identify ways to strengthen my original writing after examining another perspective."
+          }
+        },
+        "2_5": {
+          "centralTask": "Your task is to decide what the author wants readers to understand about judging materials.",
+          "connectTitle": "Choose a Stone for a Ring",
+          "connect1": "A jeweler is choosing a topaz stone for a ring.",
+          "connect2": "The ring will be worn by a gardener.",
+          "interpretationHeading": "Show What You Have Learned",
+          "interpretation1": "You have explored the central idea, found evidence, and examined how the use of a material decides what matters.",
+          "interpretation2": "Now bring your ideas together.",
+          "essay1": "People often choose the strongest option.",
+          "essay2": "But is the strongest material always the best choice?",
+          "essay3": "Before you read, think about what makes a material good for a job. A material is what things are made from, such as steel, glass, wood, or cotton.",
+          "essay4": "Think about these jobs:",
+          "essay5": "A window: It must let light through and stay strong against wind and weather.",
+          "essay6": "A kitchen knife: It must stay sharp and not break if it falls.",
+          "essay7": "A bridge: It must carry heavy trucks and last many years in rain, sun, and wind.",
+          "essay8": "“Strong” can mean different things. A material can be hard to scratch, hard to break, or hard to bend. It can be strong in one way and weak in another way.",
+          "essay9": "What does each job above need from its material?",
+          "essay10": "Could the strongest material still be a poor choice? Why or why not?",
+          "essay11": "You will write an essay about your own opinion. Later, you will compare your ideas with the author's.",
+          "compare1": "Before reading the passage, you wrote an essay explaining your opinion about whether the strongest material is always the best choice.",
+          "compare2": "You have now studied how the author builds an argument with examples and reasoning.",
+          "compare3": "In this section, you will compare the two.",
+          "authorEvidence1": "A stone that resists scratches but may break after a sharp knock.",
+          "authorEvidence2": "The treated blue topaz and the citrine that is sold under names that sound like topaz.",
+          "authorEvidence3": "The topaz pendant and the gardener's ring.",
+          "authorEvidence4": "The American Golden Topaz at the Smithsonian.",
+          "authorResponse": {
+            "explainReasoning": {
+              "tip": "Choose one phrase from the sentences above, such as “hangs safely” or “hit stones and tools,” and explain why it matters. Then say what the author wants the reader to understand."
+            },
+            "supportingEvidence": {
+              "tip": "You may choose the stone that resists scratches but may break, the treated blue topaz and the citrine, the pendant and the ring, or the American Golden Topaz."
+            },
+            "identifyImprovement": {
+              "example": "“In my original essay, I said that the strongest material is always the best choice. I could improve my explanation by adding the example of the topaz pendant and ring, which shows that the same stone can be safe or risky depending on how it is used.”"
+            }
+          },
+          "pathAGoals": {
+            "goal1": "Explain why being hard is not the same as being tough.",
+            "goal2": "Explain why one number cannot tell us everything about a material.",
+            "goal3": "Explain why color can be misleading.",
+            "goal4": "Explain why how a stone will be used decides which property matters most.",
+            "goal5": "Explain why it is more useful to name the forces a material can survive than to call it strong.",
+            "goal6": "Explain how the author's examples support the central idea."
+          },
+          "pathBGoals": {
+            "goal1": "Develop a clear argument about whether the strongest material is always the best choice.",
+            "goal2": "Support my argument using specific examples and reasoning.",
+            "goal3": "Identify the author's central argument and supporting evidence.",
+            "goal4": "Compare similarities and differences between my argument and the author's.",
+            "goal5": "Explain how evidence supports an argument in both texts.",
+            "goal6": "Identify ways to strengthen my original writing after examining another perspective."
+          }
+        },
+        "2_6": {
+          "centralTask": "Your task is to decide what the author wants readers to understand about choosing where to build a road.",
+          "connectTitle": "Plan a Fair Route",
+          "connect1": "A province plans a highway through a valley. Route X is shorter, but it crosses an area that provides clean water for a town.",
+          "connect2": "Route Y protects the water, but it costs more and takes longer to drive.",
+          "connect3": "The valley is also the traditional land of a First Nation that never signed a treaty.",
+          "connect4": "A logging community and a fishing community live nearby.",
+          "interpretationHeading": "Show What You Have Learned",
+          "interpretation1": "You have explored the central idea, found evidence, and examined how road decisions should be made.",
+          "interpretation2": "Now bring your ideas together.",
+          "essay1": "Roads, bridges, and buildings change the places where people live. But who should decide where they are built, and how should that decision be made?",
+          "essay2": "Before reading today’s passage, think about who should make big decisions about the land.",
+          "essay3": "You will write an essay about your own opinion. Later, you will compare your ideas with the author’s.",
+          "compare1": "Before reading, you wrote an essay about who should decide where a road is built.",
+          "compare2": "You have now studied how the author builds an argument with examples and reasoning.",
+          "compare3": "In this section, you will compare the two.",
+          "authorEvidence1": "The two routes and the clean river.",
+          "authorEvidence2": "The First Nations land and the treaties.",
+          "authorEvidence3": "The logging town and the fishing community.",
+          "authorEvidence4": "The mountains, rain, and snow.",
+          "authorResponse": {
+            "explainReasoning": {
+              "tip": "Choose one phrase from the sentence above, such as “they cannot say how much extra money a clean river is worth,” and explain why it matters. Then say what the author wants the reader to understand."
+            },
+            "supportingEvidence": {
+              "tip": "You may choose the two routes and the clean river, the First Nations land and the treaties, the logging town and the fishing community, or the mountains, rain, and snow."
+            },
+            "identifyImprovement": {
+              "example": "“In my original essay, I said that engineers should decide where a road is built. I could improve my explanation by adding an example, such as the two routes through a valley, to show why experts also need to hear from the people who live there.”"
+            }
+          },
+          "pathAGoals": {
+            "goal1": "Explain the difference between where a road can be built and where it should be built.",
+            "goal2": "Explain why research can narrow a choice but cannot make it.",
+            "goal3": "Explain why some losses cannot be solved with money.",
+            "goal4": "Explain why public discussion helps show who benefits and who pays.",
+            "goal5": "Explain how the author’s examples support the central idea."
+          },
+          "pathBGoals": {
+            "goal1": "Develop a clear argument about who should decide where a road is built.",
+            "goal2": "Support my argument with specific examples and reasoning.",
+            "goal3": "Identify the author’s central argument and supporting evidence.",
+            "goal4": "Compare similarities and differences between my argument and the author’s.",
+            "goal5": "Explain how evidence supports an argument in both texts.",
+            "goal6": "Find ways to strengthen my writing after reading another perspective."
+          }
+        }
+      },
+      "lessonScientist": {
+        "centralIdeaTask": "Your task is to decide what the author wants readers to understand about scientific research.",
+        "investigate": {
+          "heading": "Investigate an Unexpected Result",
+          "setup": "A researcher is testing a new fertilizer on bean plants in her school laboratory. She expects the plants treated with fertilizer to grow taller.",
+          "observation": "Instead, after four weeks, they are shorter than the other plants.",
+          "explanation": "She is not sure why, but she thinks damaged roots may be the cause."
+        },
+        "interpretation": {
+          "heading": "Show What You Have Learned",
+          "review": "You have explored the central idea, found evidence, and examined how scientists respond to surprising results.",
+          "conclusion": "Now bring your ideas together."
+        },
+        "initialEssay": {
+          "intro": "Everyone makes mistakes and has surprises. But what makes a person trustworthy when their ideas turn out to be wrong?",
+          "think": "Before reading today's passage, think about what makes a scientist trustworthy.",
+          "compare": "You will write an essay about your own opinion. Later, you will compare your ideas with the author's."
+        },
+        "comparisonBeforeReading": "Before reading, you wrote an essay about what makes a scientist trustworthy.",
+        "authorEvidence": {
+          "plantExperiment": "The plant experiment and the shorter plants.",
+          "tenTrials": "The ten trials with three successes and seven failures.",
+          "fleming": "Alexander Fleming and penicillin.",
+          "marshallWarren": "Barry Marshall and Robin Warren."
+        },
+        "authorResponse": {
+          "explainReasoning": {
+            "tip": "Choose one phrase from the sentences above, such as “what was left out,” and explain why it matters. Then say what the author wants the reader to understand."
+          },
+          "supportingEvidence": {
+            "tip": "You may choose the plant experiment, the ten trials with seven failures, Fleming and penicillin, or Marshall and Warren."
+          },
+          "identifyImprovement": {
+            "example": "“In my original essay, I said that scientists learn from their mistakes. I could improve my explanation by adding an example, such as the ten trials with seven failures, to show why scientists must also report what went wrong.”"
+          }
+        },
+        "pathAGoals": {
+          "observation": "Explain the difference between an observation and an expectation.",
+          "validTest": "Explain why a valid test helps scientists trust a result.",
+          "honestRecords": "Explain why scientists need honest and complete records.",
+          "patientTesting": "Explain why surprising results need patient testing.",
+          "correction": "Explain why scientists should welcome correction.",
+          "evidence": "Explain how the author's examples support the central idea."
+        },
+        "pathBGoals": {
+          "developArgument": "Develop a clear argument about what makes a scientist trustworthy.",
+          "supportArgument": "Support my argument with specific examples and reasoning.",
+          "identifyArgument": "Identify the author's central argument and supporting evidence.",
+          "compareArguments": "Compare similarities and differences between my argument and the author's.",
+          "connectEvidence": "Explain how evidence supports an argument in both texts.",
+          "strengthenWriting": "Find ways to strengthen my writing after reading another perspective."
+        }
+      },
+      "lessonAuthorResponse": {
+        "heading": "Question {number}: {title}",
+        "writePlaceholder": "Write your answer here.",
+        "explainChoice": {
+          "title": "Explain Your Choice",
+          "instructions": "Why did you choose this answer? Use one detail from the passage.",
+          "tip": "Go back to the passage and find the exact words that support your answer. Then explain what those words show. Using the word “because” will help you connect your choice to the detail.",
+          "frames": {
+            "choice": "“I chose ___ because the author says that ___.”",
+            "detail": "“The detail that supports my answer is ___, which shows that ___.”",
+            "alternative": "“I did not choose ___ because the passage says ___.”"
+          }
+        },
+        "explainPositionChoice": {
+          "title": "Explain Your Choice.",
+          "instructions": "Why did you choose this answer? Use at least one idea or example from the passage.",
+          "keepGuidance": "You may keep your original position if you can explain your reasoning with evidence.",
+          "tip": "Name one idea or example from the passage that affected your thinking. Use the words “before” and “after” to show how your thinking changed or stayed the same. Explain your reason with “because.”",
+          "startersLabel": "Optional Sentence Starters:",
+          "frames": {
+            "before": "“I chose ___ because before reading the passage, I believed ___.”",
+            "after": "“After examining the author's argument, I ___ because ___.”",
+            "example": "“The example of ___ showed me that ___.”"
+          }
+        },
+        "identifyImprovement": {
+          "title": "Identify an Opportunity for Improvement",
+          "instructions": "Choose one part of your original argument that you could strengthen. Explain what reasoning or evidence would help your reader understand your position.",
+          "tip": "Choose only one part to improve. A strong improvement adds a specific example, a clearer explanation, or a “because” sentence that links the example to the claim.",
+          "sentenceStarter": "“In my original essay, I used __________ to support my argument. I could improve my explanation by __________.”",
+          "exampleLabel": "Example Acceptable Response:",
+          "example": "“In my original essay, I said that scientists repeat experiments to confirm their findings. I could improve my explanation by adding an example, such as the gas pressure experiment, to show that repeated experiments should also test predictions that could prove the theory wrong.”"
+        },
+        "explainOwnReasoning": {
+          "title": "Explain Your Choice",
+          "instructions": "Why did you choose this answer? Point to a sentence in your essay.",
+          "tip": "Reread the example you chose in Question {exampleQuestion}. Ask yourself: Did I say what my example shows and why it supports my claim? If a step is missing, say so in your answer.",
+          "frames": {
+            "choice": "“I chose ___ because in my essay I wrote ___.”",
+            "example": "“My example shows ___, but I did not explain ___.”",
+            "connection": "“My explanation is clear because I connected ___ to ___.”"
+          }
+        },
+        "explainReasoning": {
+          "title": "Explain Your Choice",
+          "instructions": "Why did you choose this answer? Explain how the author's example supports the choice.",
+          "tip": "Choose one phrase from the sentences above, such as “without ever finding one,” and explain why it matters. Then say what the author wants the reader to understand.",
+          "frames": {
+            "choice": "“I chose ___ because the author shows that ___.”",
+            "reasoning": "“This reasoning is effective because ___.”"
+          }
+        },
+        "supportingEvidence": {
+          "title": "What example did the author use?",
+          "instructions": "Copy and paste one example from the reading passage that supports the author's argument.",
+          "tip": "You may choose the kinetic theory and the pressure experiment, van der Waals and his new equation, or Newton's laws and their limits."
+        },
+        "findEvidence": {
+          "title": "Find the Author's Evidence",
+          "instructions": "Copy and paste one example in the passage that supports the author's argument.",
+          "examplesIntro": "You may choose an example involving:",
+          "examples": {
+            "gasPressure": "The kinetic theory of gases and the pressure experiment.",
+            "vanDerWaals": "Johannes van der Waals and his new equation.",
+            "newton": "Newton's laws and their limits."
+          },
+          "tip": "Choose the example that you can explain most easily. You will use an example from the passage again later."
+        }
+      },
+      "lessonEssayExcerpt": {
+        "placeholder": "Paste your answer here.",
+        "compareSupportingEvidence": {
+          "title": "Compare Your Supporting Evidence",
+          "heading": "Examine the Examples",
+          "intro": "Both you and the author use examples to support your arguments.",
+          "compare": "Now compare how those examples work.",
+          "task": "You will choose one example from your essay, choose one example from the passage, and complete a table to compare them.",
+          "beforeHeading": "Before You Begin",
+          "keepInView": "Keep your original essay and the reading passage in view.",
+          "defineExample": "Remember that an example is a specific fact, story, or situation that supports an argument.",
+          "workInOrder": "Work in order: Question 35, then Question 36, then Question 37.",
+          "prompt": "What example did you use?",
+          "returnToEssay": "Return to your original essay.",
+          "instructions": "Copy and paste one example that you used to support your position.",
+          "tip": "Choose the example that you explained most clearly."
+        },
+        "argument": {
+          "title": "What was your main argument?",
+          "instructions": "Review your essay, copy and paste the sentence or sentences that best express your position.",
+          "tip": "Your main argument tells the reader whether you agree, disagree, or partly agree with the statement. Look at your introduction and your conclusion. Look for words such as “I agree,” “I disagree,” or “I believe.” Ask yourself: If a reader saw only this sentence, would they know my position?"
+        },
+        "evidence": {
+          "title": "What evidence did you use?",
+          "instructions": "Copy and paste one example from your essay that you used to support your argument.",
+          "tip": "An example is a specific fact, story, or situation, not a general statement. Look for words such as “for example,” “such as,” or “when.” Choose the example that best supports your main argument.",
+          "fallback": "If you did not include a specific example, copy and paste the sentence that comes closest. You will think about how to improve it later in this lesson."
+        }
+      },
+      "lessonCompareExamples": {
+        "title": "Compare the Examples",
+        "instructions": "Complete the table below. Use your answers to Questions 35 and 36 to help you.",
+        "comparisonColumn": "Comparison",
+        "placeholder": "Type your response here…",
+        "rowInstructions": {
+          "example": "Describe the example you selected in your own words.",
+          "claim": "Name the point or claim that the example is meant to support.",
+          "reasoning": "Explain the connection between the example and the claim."
+        },
+        "tip": "Write complete sentences, not just a few words. In the last row, use the word “because” to connect your example to your claim. Use the same criteria in both columns so you can see where the examples are similar or different.",
+        "frames": {
+          "myExample": "“My example is ___. It supports the idea that ___.”",
+          "authorExample": "“The author's example is ___. It supports the idea that ___.”",
+          "myReasoning": "“My example supports my argument because ___.”",
+          "authorReasoning": "“The author's example supports the argument because ___.”"
+        }
+      },
+      "lessonSentenceFrames": "Sentence Frames:",
+      "lessonYourEssayColumn": "Your Essay",
+      "lessonAuthorsPassageColumn": "Author’s Passage",
+      "lessonComparisonExampleRow": "What example is used?",
+      "lessonComparisonIdeaRow": "What idea does the example support?",
+      "lessonComparisonReasoningRow": "How does the example support the argument?",
+      "lessonWritingResponseLabel": "Your response",
+      "lessonWritingResponsePlaceholder": "Write your answer here.",
+      "lessonWritingResponseLength": {
+        "labeled": "<strong>Response Length:</strong> {range} sentences",
+        "perCell": "<strong>Response Length:</strong> {range} sentences per box"
+      },
+      "lessonWritingTip": "Tip",
+      "lessonExampleResponse": "Example Response:",
+      "lessonFollowUpChooseExample": "Choose one example from question {number}.",
+      "lessonOptionalSentenceStarter": "Optional Sentence Starter:",
+      "lessonWordRange": "Suggested response length: {range} words.",
+      "lessonOriginalEssay": "Your Original Essay",
+      "lessonOriginalEssayEmpty": "Your saved essay will appear here.",
+      "lessonReflectHeading": "Reflect on Your Learning",
+      "lessonYourFirstIdea": "Your first idea",
+      "lessonReflectionResponseLabel": "Your reflection",
+      "lessonReturnToOriginalPosition": {
+        "intro": "At the beginning of this lesson, you wrote an essay about this statement: “<quote>{statement}</quote>”",
+        "question": "Question {number}:\u00a0Has your position changed after reading the passage?",
+        "options": {
+          "changedALot": "My position has changed a lot.",
+          "changedALittle": "My position has changed a little.",
+          "sameNewReasons": "My position is the same, but I have new reasons to support it.",
+          "sameNoChanges": "My position is the same, and I would not make any changes."
+        }
+      },
+      "lessonReflectionActivity": {
+        "recall": "Remember what you thought before reading the passage?",
+        "intro": "At the beginning of the lesson, you answered:",
+        "original": "Your Original Response:",
+        "emptyOriginal": "Your response from Step 1 will appear here.",
+        "question": "Now that you have completed the lesson, would you change or add to your original answer?",
+        "keepGuidance": "You can keep your original idea if the passage supports it. Explain which idea or example supports your answer."
+      },
+      "lessonSelfAssessment": "Self-Assessment",
+      "lessonSelfAssessmentOne": "I can explain the central idea using details from the reading.",
+      "lessonSelfAssessmentTwo": "I can support my ideas with specific evidence and reasoning.",
+      "lessonSelfAssessmentThree": "I can explain what I learned and how my thinking changed.",
+      "lessonSelfAssessmentMatrix": {
+        "title": "Self Assessment",
+        "intro": "Think about what you can now explain.",
+        "instructions": "Select the option that best describes your understanding of each learning goal.",
+        "goalHeading": "I Can...",
+        "choices": { "notYet": "Not Yet", "almost": "Almost", "yes": "Yes" },
+        "pathBGoals": {
+          "developArgument": "Develop a clear argument about what makes a scientific theory trustworthy.",
+          "supportArgument": "Support my argument with specific examples and reasoning.",
+          "identifyAuthorsArgument": "Identify the author's central argument and supporting evidence.",
+          "compareArguments": "Compare similarities and differences between my argument and the author's.",
+          "connectEvidence": "Explain how evidence supports an argument in both texts.",
+          "strengthenWriting": "Find ways to strengthen my writing after reading another perspective."
+        },
+        "goals": {
+          "testablePredictions": "Explain why scientific theories must make predictions that experiments can test.",
+          "unexpectedResults": "Explain why scientists investigate unexpected results before they reject a theory.",
+          "testableCorrections": "Explain how a correction can improve a theory by making new, testable predictions.",
+          "knownLimits": "Explain why a theory can stay useful even when it has known limits.",
+          "supportingEvidence": "Identify evidence that supports the author’s central idea.",
+          "difficultTests": "Explain how the author's examples support the argument that theories must survive difficult tests."
+        }
+      },
+      "englishLessonTitles": {
+        "1_1": "What Makes a Theory Scientific?",
+        "1_2": "The Making of a Scientist",
+        "1_3": "Reasoning from Samples",
+        "2_1": "The Sun and Its Energy",
+        "2_2": "Plates in Motion",
+        "2_3": "Floating Mountains of Ice",
+        "2_4": "Towing Ice to Thirsty Shores",
+        "2_5": "Hard but Not Unbreakable",
+        "2_6": "Canada’s Pacific Province"
+      },
       "courseCategoriesLabel": "Filter courses by subject",
       "courseCategories": {
         "all": "All Courses",

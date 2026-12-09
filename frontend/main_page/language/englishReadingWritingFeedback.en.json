@@ -1,0 +1,19 @@
+{
+  "checking": "Checking your answer…",
+  "score": "{total}/{max} · {level}",
+  "levels": {
+    "developing": "Developing Response",
+    "meets": "Meets Expectations",
+    "strong": "Strong Response"
+  },
+  "revise": "Select Revise to edit your answer using the feedback.",
+  "revising": "Update your answer, then select Check my answer to get feedback on your revision.",
+  "revisionsRemaining": "{count, plural, one {# revision remaining.} other {# revisions remaining.}}",
+  "revisionComplete": "You’ve completed the writing activity. Select Next to continue.",
+  "original": "First response",
+  "revision": "Latest revision",
+  "compare": "Compare your first response and revision",
+  "retry": "Feedback is temporarily unavailable. Use Check my answer to try again.",
+  "pending": "Your answer is still being checked. Try again in a moment.",
+  "signIn": "Sign in to get writing feedback."
+}

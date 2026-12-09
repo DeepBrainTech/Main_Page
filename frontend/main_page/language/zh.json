@@ -116,6 +116,7 @@
     "success": "成功",
     "submit": "提交",
     "cancel": "取消",
+    "close": "关闭",
     "confirm": "确认",
     "claim": "领取",
     "appName": "DeepBrain Tech",
@@ -1115,6 +1116,882 @@
       "lessonsHeading": "课程列表",
       "coursesHeading": "课程",
       "mentalMathCourseTitle": "心算秘诀",
+      "englishReadingWritingCourseTitle": "English Reading & Writing",
+      "englishCoursePreview": "预览模式 · 进度不会保存。",
+      "lessonPreviewSteps": "完成当前题后即可解锁下一题。",
+      "lessonWriteInitialEssay": "撰写初稿",
+      "courseComingSoon": "即将推出",
+      "courseNavigation": "课程导航",
+      "courseOpensInNewTab": "在新标签页打开",
+      "unitOneHeading": "Unit 1: The Scientific Mind",
+      "unitTwoHeading": "Unit 2: Earth and the Physical World",
+      "unitLearningGoal": "单元学习目标",
+      "unitSuccessCriteria": "达成标准",
+      "unitTwoOverview": {
+        "focus": "能量、地球系统与因果推理",
+        "goal": "我能解释能量和自然过程如何塑造地球与物质世界，以及人们如何运用证据找出自然现象和实际问题背后的具体原因。",
+        "energy": "结合课文中的至少两个例子，解释太阳能和其他自然过程如何联系地球的生物与非生物系统。",
+        "causes": "结合课文中的至少两个例子，分析科学家和实际问题的解决者如何区分普遍原因和具体原因。",
+        "limits": "运用课文中的证据，评估限制、稀缺资源和环境条件如何影响自然过程的结果。",
+        "paths": "两条学习路径都会帮助你理解能量和自然过程如何塑造地球，以及为什么要找出问题的具体原因。"
+      },
+      "selectedPathLabel": "已选择路径 {path}",
+      "lessonNumber": "第 {number} 课",
+      "lessonStepsLabel": "课程步骤",
+      "lessonStepProgress": "本步骤当前进度为 {progress, number, percent}",
+      "readingStepLabels": {
+        "beforeYouRead": "阅读前",
+        "readThePassage": "阅读文章",
+        "newVocabAndPhrases": "新词汇与短语",
+        "discoverTheCentralIdea": "发现中心思想",
+        "findTheEvidence": "寻找证据",
+        "connectTheIdeas": "联系观点",
+        "buildYourInterpretation": "形成你的解读",
+        "reflectOnYourLearning": "回顾学习内容"
+      },
+      "chooseLearningPathHeading": "步骤 0：选择学习路径",
+      "chooseLearningPathIntro": "开始之前，请选择你想如何阅读今天的文章。",
+      "chooseLearningPathOverview": "两种学习路径都会帮助你探索本课的观点，并运用阅读材料中的证据。",
+      "learningPathATitle": "学习路径 A：阅读与理解",
+      "learningPathADescription": "阅读文章，探究中心思想，并运用文中的证据形成自己的解读。",
+      "learningPathBTitle": "学习路径 B：写作与比较",
+      "learningPathBDescription": "阅读文章前先写下自己的观点。之后探究作者的论点，并将其与你最初的写作进行比较。",
+      "learningPathAButton": "路径 A",
+      "learningPathBButton": "路径 B",
+      "readingStepOneTitle": "步骤 1：阅读前",
+      "lessonBack": "返回",
+      "lessonNext": "下一步",
+      "lessonContentComingSoon": "这节课的内容即将推出。",
+      "lessonChoosePathLabel": "请为本单元选择一条路径；本单元的每节课都会沿用这条路径。",
+      "lessonPreviousStep": "上一步",
+      "lessonNextStep": "下一步",
+      "lessonReviseWriting": "修改",
+      "lessonFinish": "完成课程",
+      "lessonCompleted": "课程已完成！",
+      "lessonReturnHome": "返回课程首页",
+      "lessonStepLabel": "第 {step} 步，共 8 步",
+      "lessonStepTitle": "第 {step} 步：{title}",
+      "lessonCompleteCurrentStepToContinue": "请完成当前步骤后继续。",
+      "lessonDuration": "预计用时：{duration}",
+      "lessonBeforeReading": "阅读前",
+      "lessonThinkAboutIt": "想一想",
+      "lessonBeforeReadingStepTitle": "第 1 步：阅读前",
+      "lessonImagineScenario": "想象以下情景：",
+      "lessonCheckMyAnswer": "检查答案",
+      "lessonAnswerFeedbackCorrect": "答对了！",
+      "lessonAnswerFeedbackIncorrect": "还差一点……",
+      "lessonEssayShouldInclude": "你的文章应包含",
+      "lessonEssayPosition": "你的立场：说明你同意、不同意或部分同意。",
+      "lessonEssayReasoning": "你的理由：解释你持有这一立场的原因。",
+      "lessonEssayExamples": "支持性例子：提供具体例子。",
+      "lessonEssayConclusion": "总结：说明这些例子如何支持你的立场。",
+      "lessonWritingSupport": "可选写作提示",
+      "lessonWritingStarter": "我（同意／不同意／部分同意），因为……。理由之一是……。例如……。这些例子说明……。",
+      "lessonDevelopYourArgument": "展开论证",
+      "lessonEssayPrompt": "请围绕以下观点写一篇文章：“{statement}”你在多大程度上同意或不同意？",
+      "lessonSpecificExamples": "请使用具体理由和例子，例如：{examples}。",
+      "lessonEssayResponseLabel": "你的初始文章",
+      "lessonWordCount": "{count} 个单词",
+      "lessonEssayWordTarget": "目标：300–350 个单词 · 当前：{count} 个",
+      "initialEssay": {
+        "checklist": {
+          "title": "提交前请检查",
+          "itemsHeading": "我已做到……",
+          "checkHeading": "确认",
+          "items": {
+            "position": "明确说明了我的立场。",
+            "reasons": "解释了至少两个理由。",
+            "examples": "给出了具体的例子。",
+            "connection": "解释了我的例子如何支持论点。",
+            "length": "写了 300–350 个单词。"
+          },
+          "notYet": "还没完成",
+          "submit": "提交"
+        },
+        "beforeReading": "阅读前：你怎么看？",
+        "intro": "科学理论帮助人们解释世界是如何运作的。但即使是被广泛接受的理论，也可能在科学家发现新证据后发生改变。",
+        "think": "在阅读今天的文章之前，想一想什么样的科学理论值得信任。",
+        "compare": "你将写一篇文章阐述自己的观点。之后，你会把自己的想法与作者的想法进行比较。",
+        "requirements": "你的文章应包含：",
+        "items": {
+          "position": "<strong>你的立场：</strong>说明你同意、不同意还是部分同意。",
+          "reasoning": "<strong>你的理由：</strong>解释你为什么持有这一立场。",
+          "examples": "<strong>支持性例子：</strong>提供具体例子。",
+          "conclusion": "<strong>你的结论：</strong>解释这些例子如何支持你的立场。"
+        },
+        "support": "可选写作提示",
+        "starters": {
+          "introduction": "<strong>引言：</strong>我［同意／不同意／部分同意］这个说法，因为 __________。",
+          "reasonOne": "<strong>理由 1：</strong>一个理由是 __________。例如，__________。",
+          "reasonTwo": "<strong>理由 2：</strong>另一个理由是 __________。一个例子是 __________。",
+          "conclusion": "<strong>结论：</strong>这些例子说明 __________。"
+        },
+        "prompt": "请围绕以下观点写一篇 300–350 个单词的文章：",
+        "question": "你在多大程度上同意或不同意这一观点？",
+        "placeholder": "在此输入你的回答……",
+        "resizePanels": "调整写作指南与作文编辑区的宽度",
+        "toolbar": {
+          "label": "作文格式",
+          "size": "字号",
+          "bold": "加粗",
+          "italic": "斜体",
+          "underline": "下划线",
+          "bullets": "项目符号列表",
+          "list": "短横线列表",
+          "numbers": "编号列表",
+          "undo": "撤销",
+          "redo": "重做"
+        }
+      },
+      "lessonReadingPassage": "阅读文章",
+      "passagePanelLabel": "文章",
+      "passageResizeDivider": "调整文章和题目栏宽度",
+      "lessonQuestionPanel": "课时题目",
+      "passageAnnotationTools": "文章标注工具",
+      "passageTools": {
+        "highlight": "高亮",
+        "underline": "下划线",
+        "note": "笔记"
+      },
+      "passageSelectText": "在文章中选中文字，即可使用当前工具。",
+      "passageAnnotationAdded": "已添加标注。",
+      "passageAnnotationRemoved": "已取消标注。",
+      "passageUndoAnnotation": "撤销上一次",
+      "passageNoteHint": "选中任何需要帮助理解的文字。",
+      "passageDismissNoteHint": "关闭笔记提示",
+      "passageNoteSaved": "所选文字已加入笔记。",
+      "passageNotes": "笔记",
+      "passageNotebookCount": "笔记，{count} 条摘录",
+      "passageNoNotes": "还没有笔记。",
+      "passageRemoveNote": "移除笔记",
+      "lessonQuestionNumber": "第 {number} 题",
+      "lessonQuestionTitle": "第 {number} 题：<english>{title}</english>。",
+      "lessonQuestionTitleWithoutPeriod": "第 {number} 题：<english>{title}</english>",
+      "lessonQuestionPosition": "第 {number} 题，共 {total} 题",
+      "lessonJumpToQuestion": "跳转到题目",
+      "lessonPreviousQuestionGroup": "上一组题号",
+      "lessonNextQuestionGroup": "下一组题号",
+      "lessonMarkedForReview": "已标记待复查",
+      "lessonMarkForReview": "标记以便复查",
+      "lessonReadingIntro": "请认真阅读文章两到三遍。",
+      "lessonReadingPurpose": "每一遍阅读都有不同的目标。",
+      "lessonFirstReadingHeading": "第一遍：了解文章大意",
+      "lessonFirstReadingInstruction": "请从头到尾读完文章。",
+      "lessonFirstReadingThink": "阅读时请思考：",
+      "lessonSecondReadingHeading": "第二遍：寻找重要细节",
+      "lessonSecondReadingInstruction": "请再读一遍文章。",
+      "lessonSecondReadingThisTime": "这一次，请：",
+      "lessonSecondReadingNote": "用笔记工具记录你不理解的词或句子。",
+      "lessonThirdReadingHeading": "第三遍：联系各个观点（可选）",
+      "lessonThirdReadingReturn": "回看你标注过的句子。",
+      "lessonAnnotationsRequiredTitle": "准备好进入下一步了吗？",
+      "lessonAnnotationsRequiredMessage": "继续之前，请在文章中至少<highlight>高亮</highlight>一句话，并至少为一处文字<underline>加下划线</underline>。",
+      "lessonBackToArticle": "返回文章",
+      "lessonWordBank": "词汇表",
+      "lessonWordBankStepTitle": "第 2 步：阅读文章",
+      "lessonWordBankHint": "这些词会出现在文章中。请在阅读前浏览词汇表，中文翻译可帮助理解。",
+      "lessonWordBankWord": "词汇",
+      "lessonWordBankDefinition": "英文释义",
+      "lessonWordBankTranslation": "中文翻译",
+      "lessonVocabularyStepTitle": "第 3 步：新词汇与短语",
+      "lessonVocabularyHeading": "理解词义",
+      "lessonVocabularyIntro": "这篇文章中的一些词语和表达可能比较陌生，有些词甚至有多种含义。",
+      "lessonVocabularyContext": "观察作者在文中如何使用某个词，往往可以推断出它的意思。",
+      "lessonVocabularyActivityLead": "每项练习按以下步骤进行：",
+      "lessonVocabularyReadSentence": "仔细阅读句子。",
+      "lessonVocabularyReadContext": "阅读下面的句子：",
+      "lessonVocabularyLookForClues": "在上下文中寻找线索。",
+      "lessonVocabularyChooseMeaning": "选择最符合句意的解释。",
+      "lessonVocabularyReviewExplanation": "查看解析。",
+      "lessonVocabularyInstructions": "结合文章理解每个词的意思，然后选出两个词，说明作者在文中如何使用它们。",
+      "lessonCorrectAnswer": "回答正确。文章中的上下文提供了这个词义的线索。",
+      "lessonTryAgain": "再试一次。重读这个词所在的句子，并结合上下文判断。",
+      "lessonVocabularyMatchHeading": "匹配词汇",
+      "lessonVocabularyPairedWith": "已与「{match}」配对",
+      "lessonVocabularyPairCreated": "已将「{term}」与「{definition}」配对。",
+      "lessonVocabularyPairRemoved": "已取消「{term}」的配对。",
+      "lessonVocabularyIncorrectPair": "与「{match}」的配对不正确",
+      "lessonMatchCorrect": "所有词汇均匹配正确。",
+      "lessonMatchTryAgain": "请检查标出的配对后重试。",
+      "lessonCentralIdeaStepTitle": "第 4 步：发现中心思想",
+      "lessonFindTheBigIdea": "寻找中心思想",
+      "lessonCentralIdeaHint": "说明性文章包含一个中心思想，将文中最重要的细节联系起来。",
+      "lessonCentralIdeaDevelopment": "作者可以通过举例、解释、比较和提供证据来展开这一思想。",
+      "lessonCentralIdeaTask": {
+        "1_1": "你的任务是判断作者想让读者了解科学理论的什么。"
+      },
+      "lessonEvidenceStepTitle": "第 5 步：寻找证据",
+      "lessonExploreTheEvidence": "探究证据",
+      "lessonEvidencePurpose": "作者用证据和例子来支持自己的观点。",
+      "lessonEvidenceContext": {
+        "1_1": "在这篇文章中，作者用一项实验、一项历史发现和一个类比，说明为什么科学理论必须接受可能推翻它的检验。"
+      },
+      "lessonEvidenceTask": "你的任务是从文章中找出证据，并解释它如何支持中心思想。",
+      "lessonEvidenceConnection": "选择上面的一个例子，说明它如何支持中心思想。",
+      "lessonConnectIdeasHeading": "联系观点",
+      "lessonReadPassageExcerpt": "阅读以下文章摘录：",
+      "lessonConnectIdeasStepTitle": "第 6 步：联系观点",
+      "lessonUnexpectedResultHeading": "调查意外结果",
+      "lessonUnexpectedResultPrediction": "一位科学家利用气体动理论预测，对密封金属罐中一定量的气体加热会使气压升高。",
+      "lessonUnexpectedResultObservation": "实验中，科学家给金属罐加热，但压力表的读数没有变化。",
+      "lessonUnexpectedResultExplanation": "科学家猜测，密封件可能损坏了，导致气体泄漏。",
+      "lessonConnectIdeasHint": "结合文章细节，说明其中的例子如何支持作者的观点。",
+      "lessonBuildInterpretation": "形成你的解读",
+      "lessonInterpretationSummary": {
+        "heading": "展示你的学习成果",
+        "review": "你已经探究了中心思想，找到了证据，并分析了科学家如何应对预测失败。",
+        "predictions": "你也思考了为什么修正后的理论必须作出新的预测，以及理论即使有局限，为什么仍然有用。",
+        "conclusion": "现在，把你的想法整合起来。"
+      },
+      "lessonComparisonWriting": {
+        "compareWithPassage": "将你的原作文与<em>《{title}》</em>进行比较。",
+        "reviewQuestions": "回顾你对第 33–42 题的回答。",
+        "missingEssay": "提交比较文章前，请先回到第 1 题完成原作文。"
+      },
+      "lessonInterpretationWriting": {
+        "heading": "写作题目",
+        "authorStates": "作者指出：",
+        "responseLength": "<strong>作答长度：</strong>{range} 个单词",
+        "wordCount": "{count} / {max} 个单词",
+        "wordLimit": "最多可输入 {max} 个单词。",
+        "criteria": "你的回答应包含",
+        "writingSupport": "可选写作提示"
+      },
+      "lessonCompareYourWriting": "比较你的写作",
+      "lessonComparisonIntro": {
+        "references": "比较时参照的内容",
+        "heading": "比较你与作者的观点",
+        "beforeReading": "阅读前，你写了一篇作文，探讨什么样的科学理论值得信任。",
+        "authorArgument": "现在，你已经了解作者如何用例子和推理来构建论证。",
+        "compare": "在本节中，你将比较这两种论证。",
+        "target": "<strong>今天的学习目标：</strong>我能找出自己的论证与作者的论证在主张、证据和推理上的异同。"
+      },
+      "lessonComparisonTableTitle": "比较例子与推理",
+      "lessonEssayRevisit": {
+        "title": "重读你的作文初稿",
+        "heading": "回顾你的写作",
+        "instructions": "下面是你在阅读课文前写的作文。请认真重读一遍，从自己的作文中找出两项内容：你的主要论点，以及一个支持该论点的例子。",
+        "note": "<underline>提示</underline>：在接下来的几道题中，你可以点击左侧的「你的文章」标签查看作文。",
+        "hint": "在这里查看你的作文",
+        "dismissHint": "关闭作文提示"
+      },
+      "lessonComparisonColumn": "比较内容",
+      "lessonAuthorPosition": {
+        "heading": "现在回到课文",
+        "instructions": "在这项活动中，你将找出作者的立场以及一个支持这一立场的例子。",
+        "excerptIntro": "课文最后一段包含下面这句话："
+      },
+      "lessonPastePassageExactly": "（请按课文原样粘贴，文字和标点都必须完全一致。）",
+      "lessonCompareClaims": {
+        "title": "比较你和作者的论点",
+        "heading": "你的论点和作者的论点有何异同？",
+        "instructions": "回顾你在原作文中表达的立场和作者的中心论点。",
+        "prompt": "你和作者的立场有多相似？",
+        "options": {
+          "mostlyAgrees": "我的论点与作者的立场大体一致。",
+          "partlyAgrees": "我的论点与作者的立场部分一致，但我们强调的观点不同。",
+          "mostlyDisagrees": "我的论点与作者的立场大体不同。",
+          "unclearPosition": "我没有在原作文中明确表达立场。"
+        }
+      },
+      "lessonExamineOwnReasoning": {
+        "title": "审视自己的推理",
+        "instructions": "回顾你在原作文中用到的一个例子。",
+        "prompt": "你有没有清楚地解释这个例子是如何支持你的论点的？",
+        "options": {
+          "clear": "我清楚地解释了我的例子如何支持我的论点。",
+          "needsDetail": "我解释了其中的联系，但还可以补充更多细节。",
+          "unclear": "我举了一个例子，但没有清楚地解释它与论点的联系。",
+          "noExample": "我没有举出具体的例子。"
+        }
+      },
+      "lessonHighlightEvidence": "先在正文工具栏选择高亮，再选中相应的证据。",
+      "lessonHighlightAuthorEvidence": "在正文中高亮一个能支持作者论点的例子。",
+      "lessonHighlightEvidenceRetry": "请确认高亮内容包含支持答案的完整句子。",
+      "lessonHighlightEvidenceCorrect": "你标出了支持作者论点的句子。",
+      "lessonByNumber": {
+        "1_3": {
+          "centralTask": "想一想作者希望读者如何根据样本作出结论。",
+          "connectTitle": "评估一项调查",
+          "connect1": "一所学校询问了 400 名学生如何到校。",
+          "connect2": "调查在第一班校车到达之前于学校入口进行。",
+          "interpretationHeading": "展示你的学习成果",
+          "interpretation1": "你已经找出了主旨和证据，并探究了调查和数字的局限。",
+          "interpretation2": "现在把这些想法组织成一篇解读。",
+          "essay1": "新闻媒体、学校和公司常用调查了解人们的看法。有人认为回答越多，调查就越可信。",
+          "essay2": "阅读前，想一想什么能让调查结果可信。先写下自己的观点，之后再与作者的观点比较。",
+          "compare1": "阅读前，你写了一篇文章，讨论回答多的调查是否总是更可信。",
+          "compare2": "你已经研究了作者如何用例子和推理来构建论证。",
+          "compare3": "现在来比较两篇文章。",
+          "authorEvidence1": "校车调查。",
+          "authorEvidence2": "两个平均成绩相同的班级。",
+          "authorEvidence3": "国际象棋社团。",
+          "authorEvidence4": "抽签。",
+          "authorResponse": {
+            "explainReasoning": {
+              "tip": "找出引文中区分「描述」和「解释」的措辞，并说明它如何支持作者的推理。"
+            },
+            "supportingEvidence": {
+              "tip": "你可以选用这些例子中的一个。校车调查。两个平均成绩相同的班级。国际象棋社团。抽签。"
+            },
+            "identifyImprovement": {
+              "example": "“我原来认为回答越多，调查就越好。我可以补充校车调查的例子，说明即使从同一个群体收集到很多回答，仍可能漏掉一些人。”"
+            }
+          },
+          "pathAGoals": {
+            "goal1": "解释调查样本为什么要能代表整个群体。",
+            "goal2": "解释扩大样本为什么无法消除抽样偏差。",
+            "goal3": "解释平均值如何掩盖重要差异。",
+            "goal4": "解释为什么观察到的规律不一定说明原因。",
+            "goal5": "解释决策的规模为什么要与证据的强度相匹配。",
+            "goal6": "解释作者的例子如何支持主旨。"
+          },
+          "pathBGoals": {
+            "goal1": "清楚地论证怎样才能让调查结果可信。",
+            "goal2": "用具体例子和推理支持我的论点。",
+            "goal3": "找出作者的核心论点和支持证据。",
+            "goal4": "比较我的论点与作者论点的异同。",
+            "goal5": "解释两篇文章的证据如何支持各自的论点。",
+            "goal6": "阅读不同观点后，找出改进自己文章的方法。"
+          }
+        },
+        "2_1": {
+          "centralTask": "想一想作者希望读者怎样理解太阳的作用，以及怎样解决具体问题。",
+          "connectTitle": "找出缺少的资源",
+          "connect1": "农夫有两块相邻的田。干田里的幼苗长得小，湿田里的植株长得健康。两块田获得的阳光相同。",
+          "interpretationHeading": "展示你的学习成果",
+          "interpretation1": "你已经找出了主旨和证据，并探究了如何区分普遍原因和具体问题。",
+          "interpretation2": "现在把这些想法组织成一篇解读。",
+          "essay1": "遇到问题时，人们常先找最宏观的原因。它总是最适合入手的地方吗？",
+          "essay2": "阅读前，想一想人们应该怎样解决问题。",
+          "essay3": "先写下自己的观点，之后再与作者的观点比较。",
+          "compare1": "阅读前，你写了一篇文章，讨论解决问题是否总应从最宏观的原因入手。",
+          "compare2": "你已经研究了作者如何用例子和推理来构建论证。",
+          "compare3": "现在来比较两篇文章。",
+          "authorEvidence1": "面包与太阳能。",
+          "authorEvidence2": "获得相同阳光的两块田。",
+          "authorEvidence3": "李比希定律与浇水试验。",
+          "authorEvidence4": "黑暗洞穴里的小麦。",
+          "authorResponse": {
+            "explainReasoning": {
+              "tip": "从引文中选一个短语，例如「相同的阳光」，解释它为什么重要，并说明作者想让读者理解什么。"
+            },
+            "supportingEvidence": {
+              "tip": "你可以选用这些例子中的一个。面包与太阳能。获得相同阳光的两块田。李比希定律与浇水试验。黑暗洞穴里的小麦。"
+            },
+            "identifyImprovement": {
+              "example": "“我原来认为应该先找最宏观的原因。我可以补充两块田的例子，说明两块田都具备的条件无法解释它们的差异。”"
+            }
+          },
+          "pathAGoals": {
+            "goal1": "解释太阳能如何联系植物、风和雨。",
+            "goal2": "解释为什么相同的光照无法说明两块田的差异。",
+            "goal3": "解释李比希关于最短缺资源的定律。",
+            "goal4": "说明农民怎样验证到底缺少哪一种资源。",
+            "goal5": "区分必要条件和实际缺少的条件。",
+            "goal6": "解释作者的例子如何支持主旨。"
+          },
+          "pathBGoals": {
+            "goal1": "清楚地论证应该怎样解决问题。",
+            "goal2": "用具体例子和推理支持我的论点。",
+            "goal3": "找出作者的核心论点和支持证据。",
+            "goal4": "比较我的论点与作者论点的异同。",
+            "goal5": "解释两篇文章的证据如何支持各自的论点。",
+            "goal6": "阅读不同观点后，找出改进自己文章的方法。"
+          }
+        },
+        "2_2": {
+          "centralTask": "想一想作者希望读者怎样理解科学家检验重大观点的方法。",
+          "connectTitle": "检验海底扩张的观点",
+          "connect1": "两位科学家想检验海底是否在向洋中脊两侧扩张。",
+          "connect2": "他们可以从船上采集岩石样本并使用磁测仪器。",
+          "interpretationHeading": "展示你的学习成果",
+          "interpretation1": "你已经找出了主旨和证据，并探究了科学家怎样检验重大观点。",
+          "interpretation2": "现在把这些想法组织成一篇解读。",
+          "essay1": "有些观点看起来很合理。",
+          "essay2": "人们应该在什么时候接受一个新观点？",
+          "essay3": "阅读前，想一想怎样才能让科学观点有说服力。",
+          "essay4": "先写下自己的观点，之后再与作者的观点比较。",
+          "compare1": "阅读前，你写了一篇文章，解释自己认为什么时候可以接受一个科学观点。",
+          "compare2": "你已经研究了作者如何用例子和推理来构建论证。",
+          "compare3": "现在来比较两篇文章。",
+          "authorEvidence1": "魏格纳发现的吻合海岸线。",
+          "authorEvidence2": "赫斯对海底岩石年龄的预测。",
+          "authorEvidence3": "瓦因和马修斯研究的磁条带。",
+          "authorEvidence4": "俯冲带与旧地壳的去向。",
+          "authorResponse": {
+            "explainReasoning": {
+              "tip": "从引文中选取关于岩石测年或磁条带的细节，解释两种证据如何相互检验。"
+            },
+            "supportingEvidence": {
+              "tip": "你可以选用这些例子中的一个。魏格纳发现的吻合海岸线。赫斯对海底岩石年龄的预测。瓦因和马修斯研究的磁条带。俯冲带与旧地壳的去向。"
+            },
+            "identifyImprovement": {
+              "example": "“我原来认为一个设计良好的实验就足以让人接受新观点。我可以加入岩石年龄和磁条带的例子，说明不同类型的证据能让观点更有说服力。”"
+            }
+          },
+          "pathAGoals": {
+            "goal1": "解释为什么形状吻合能引出调查，却无法证明理论。",
+            "goal2": "解释预测可能失败为什么能使检验有意义。",
+            "goal3": "说明磁条带和岩石年龄怎样提供两种独立检验。",
+            "goal4": "解释为什么不同类型且相互吻合的证据比重复同一种检验更有说服力。",
+            "goal5": "解释完整的理论为什么必须说明旧地壳的去向。",
+            "goal6": "解释作者的例子如何支持主旨。"
+          },
+          "pathBGoals": {
+            "goal1": "清楚地论证应在什么条件下接受一个科学观点。",
+            "goal2": "用具体例子和推理支持我的论点。",
+            "goal3": "找出作者的核心论点和支持证据。",
+            "goal4": "比较我的论点与作者论点的异同。",
+            "goal5": "解释两篇文章的证据如何支持各自的论点。",
+            "goal6": "阅读不同观点后，找出改进自己文章的方法。"
+          }
+        },
+        "2_3": {
+          "centralTask": "想一想作者希望读者怎样理解证据与决策的关系。",
+          "connectTitle": "规划一条安全航线",
+          "connect1": "四月，一位船长需要规划一条穿越北大西洋的航线。",
+          "connect2": "她在屏幕上看到了几座冰山露出水面的部分。",
+          "connect3": "她不知道水下的冰有多大。",
+          "interpretationHeading": "展示你的学习成果",
+          "interpretation1": "你已经找出了主旨和证据，并探究了信息不完整时该如何决策。",
+          "interpretation2": "现在把这些想法组织成一篇解读。",
+          "essay1": "人们常用手头的信息作决定。",
+          "essay2": "准确的信息总能让人作出好的决定吗？",
+          "essay3": "阅读前，想一想作决定之前需要了解什么。",
+          "essay4": "先写下自己的观点，之后再与作者的观点比较。",
+          "compare1": "阅读前，你写了一篇文章，讨论准确的信息是否足以让人作出好的决定。",
+          "compare2": "你已经研究了作者如何用例子和推理来构建论证。",
+          "compare3": "现在来比较两篇文章。",
+          "authorEvidence1": "照片很准确，却没有显示水下的冰。",
+          "authorEvidence2": "摄影师、船长与泰坦尼克号。",
+          "authorEvidence3": "可能翻转的融化冰山。",
+          "authorEvidence4": "国际冰情巡逻组织对不确定性的处理。",
+          "authorResponse": {
+            "explainReasoning": {
+              "tip": "从引文中选一个短语，例如「早上安全」或「过时」，解释它对航线决策的重要性。"
+            },
+            "supportingEvidence": {
+              "tip": "你可以选用这些例子中的一个。照片很准确，却没有显示水下的冰。摄影师、船长与泰坦尼克号。可能翻转的融化冰山。国际冰情巡逻组织对不确定性的处理。"
+            },
+            "identifyImprovement": {
+              "example": "“我原来认为准确的信息足以让人作出好的决定。我可以加入冰山照片的例子，说明照片虽准确，却没有显示水下的冰。”"
+            }
+          },
+          "pathAGoals": {
+            "goal1": "解释为什么准确的照片也可能误导人。",
+            "goal2": "解释为什么冰山大部分隐藏在水下。",
+            "goal3": "解释什么证据合适取决于使用者的原因。",
+            "goal4": "解释为什么过时的信息可能带来危险。",
+            "goal5": "解释不确定性为什么需要更大的安全余量。",
+            "goal6": "解释作者的例子如何支持主旨。"
+          },
+          "pathBGoals": {
+            "goal1": "清楚地论证准确的信息是否足以让人作出好的决定。",
+            "goal2": "用具体例子和推理支持我的论点。",
+            "goal3": "找出作者的核心论点和支持证据。",
+            "goal4": "比较我的论点与作者论点的异同。",
+            "goal5": "解释两篇文章的证据如何支持各自的论点。",
+            "goal6": "阅读不同观点后，找出改进自己文章的方法。"
+          }
+        },
+        "2_4": {
+          "centralTask": "想一想作者希望读者如何评估大型方案与资源的关系。",
+          "connectTitle": "作出全面的判断",
+          "connect1": "一座城市考虑购买拖曳冰山所得的水。",
+          "connect2": "城市知道一次成功运输的成本。",
+          "connect3": "城市还不知道运输失败的频率。",
+          "interpretationHeading": "展示你的学习成果",
+          "interpretation1": "你已经找出了主旨和证据，并探究了人们该怎么评估一个大胆的方案。",
+          "interpretation2": "现在把这些想法组织成一篇解读。",
+          "essay1": "世界上的一些资源储量很大。",
+          "essay2": "资源丰富就意味着人们能方便地使用它吗？",
+          "essay3": "阅读前，想一想资源供应方案需要满足哪些条件。",
+          "essay4": "先写下自己的观点，之后再与作者的观点比较。",
+          "compare1": "阅读前，你写了一篇文章，讨论资源丰富是否意味着供应问题已经解决。",
+          "compare2": "你已经研究了作者如何用例子和推理来构建论证。",
+          "compare3": "现在来比较两篇文章。",
+          "authorEvidence1": "丰富的冰冻淡水离需要它的人很远。",
+          "authorEvidence2": "货物会变化，拖曳速度需要权衡。",
+          "authorEvidence3": "体积大有优势，但仍需解决运输问题。",
+          "authorEvidence4": "失败的运输和备用水源。",
+          "authorResponse": {
+            "explainReasoning": {
+              "tip": "从引文中选取「证明方案可行」或「依赖该方案」等措辞，解释这一差别为什么重要。"
+            },
+            "supportingEvidence": {
+              "tip": "你可以选用这些例子中的一个。丰富的冰冻淡水离需要它的人很远。货物会变化，拖曳速度需要权衡。体积大有优势，但仍需解决运输问题。失败的运输和备用水源。"
+            },
+            "identifyImprovement": {
+              "example": "“我原来认为资源充足就意味着问题解决了。我可以加入冰冻淡水的例子，说明资源储量虽然很大，却离需要它的人很远。”"
+            }
+          },
+          "pathAGoals": {
+            "goal1": "解释为什么一个地方水量充足不等于人们能获得这些水。",
+            "goal2": "解释方案中的选择怎样相互影响。",
+            "goal3": "解释为什么一项优势无法解决主要难题。",
+            "goal4": "解释为什么必须计入失败的运输和总成本。",
+            "goal5": "解释为什么一次成功的运输无法证明城市可以依赖该方案。",
+            "goal6": "解释作者的例子如何支持主旨。"
+          },
+          "pathBGoals": {
+            "goal1": "清楚地论证资源丰富是否意味着供应问题已经解决。",
+            "goal2": "用具体例子和推理支持我的论点。",
+            "goal3": "找出作者的核心论点和支持证据。",
+            "goal4": "比较我的论点与作者论点的异同。",
+            "goal5": "解释两篇文章的证据如何支持各自的论点。",
+            "goal6": "阅读不同观点后，找出改进自己文章的方法。"
+          }
+        },
+        "2_5": {
+          "centralTask": "想一想作者希望读者怎样判断材料是否适用。",
+          "connectTitle": "为戒指挑选宝石",
+          "connect1": "一位珠宝商正在为一枚戒指挑选黄玉。",
+          "connect2": "佩戴这枚戒指的人从事园艺工作。",
+          "interpretationHeading": "展示你的学习成果",
+          "interpretation1": "你已经找出了主旨和证据，并探究了材料的用途怎样决定哪些性质最重要。",
+          "interpretation2": "现在把这些想法组织成一篇解读。",
+          "essay1": "人们常选择最结实的选项。",
+          "essay2": "最结实的材料总是最佳选择吗？",
+          "essay3": "阅读前，想一想什么让某种材料适合特定用途。材料就是用来制作物品的东西，例如钢、玻璃、木材和棉花。",
+          "essay4": "想想下面几种用途。",
+          "essay5": "窗户要能透光，还要经受风吹雨打。",
+          "essay6": "菜刀要保持锋利，掉在地上也不能轻易断裂。",
+          "essay7": "桥梁要承受重型卡车，并在日晒风雨中使用多年。",
+          "essay8": "「结实」可以有多种含义。材料可以耐刮、抗断裂或不易弯曲，也可能在一种情况下很强、在另一种情况下很弱。",
+          "essay9": "上面每种用途分别要求材料具备哪些性质？",
+          "essay10": "最结实的材料还可能不适用吗？为什么？",
+          "essay11": "先写下自己的观点，之后再与作者的观点比较。",
+          "compare1": "阅读前，你写了一篇文章，讨论最结实的材料是否总是最佳选择。",
+          "compare2": "你已经研究了作者如何用例子和推理来构建论证。",
+          "compare3": "现在来比较两篇文章。",
+          "authorEvidence1": "抗刮却可能受到撞击而破裂的宝石。",
+          "authorEvidence2": "经过处理的蓝色黄玉，以及以类似黄玉的名字出售的黄水晶。",
+          "authorEvidence3": "黄玉吊坠与园艺工作者的戒指。",
+          "authorEvidence4": "史密森尼学会收藏的美国金色黄玉。",
+          "authorResponse": {
+            "explainReasoning": {
+              "tip": "从引文中选取描述吊坠或戒指受力的措辞，解释使用环境为什么会改变判断。"
+            },
+            "supportingEvidence": {
+              "tip": "你可以选用这些例子中的一个。抗刮却可能受到撞击而破裂的宝石。经过处理的蓝色黄玉，以及以类似黄玉的名字出售的黄水晶。黄玉吊坠与园艺工作者的戒指。史密森尼学会收藏的美国金色黄玉。"
+            },
+            "identifyImprovement": {
+              "example": "“我原来认为最结实的材料总是最好的。我可以加入黄玉吊坠和戒指的例子，说明同一种宝石是否容易损坏取决于用途。”"
+            }
+          },
+          "pathAGoals": {
+            "goal1": "解释硬度与韧性有什么区别。",
+            "goal2": "解释为什么一个数值无法说明材料的所有性质。",
+            "goal3": "解释颜色为什么可能误导判断。",
+            "goal4": "解释宝石用途如何决定最重要的性质。",
+            "goal5": "解释为什么说明材料能承受哪些力比笼统说它结实更有用。",
+            "goal6": "解释作者的例子如何支持主旨。"
+          },
+          "pathBGoals": {
+            "goal1": "清楚地论证最结实的材料是否总是最佳选择。",
+            "goal2": "用具体例子和推理支持我的论点。",
+            "goal3": "找出作者的核心论点和支持证据。",
+            "goal4": "比较我的论点与作者论点的异同。",
+            "goal5": "解释两篇文章的证据如何支持各自的论点。",
+            "goal6": "阅读不同观点后，找出改进自己文章的方法。"
+          }
+        },
+        "2_6": {
+          "centralTask": "想一想作者希望读者怎样理解修路选址的决策。",
+          "connectTitle": "规划一条公平的路线",
+          "connect1": "一个省计划修建穿越山谷的公路。X 路线较短，却经过一个城镇的清洁水源区。",
+          "connect2": "Y 路线保护水源，但成本更高，行驶时间也更长。",
+          "connect3": "山谷也是一个从未签署条约的原住民族群的传统领地。",
+          "connect4": "附近还有伐木和渔业社区。",
+          "interpretationHeading": "展示你的学习成果",
+          "interpretation1": "你已经找出了主旨和证据，并探究了公路选址应如何决定。",
+          "interpretation2": "现在把这些想法组织成一篇解读。",
+          "essay1": "道路、桥梁和建筑会改变人们生活的地方。谁应该决定它们修在哪里，又该怎样作决定？",
+          "essay2": "阅读前，想一想谁应该参与土地使用的重大决策。",
+          "essay3": "先写下自己的观点，之后再与作者的观点比较。",
+          "compare1": "阅读前，你写了一篇文章，讨论谁应该决定公路修在哪里。",
+          "compare2": "你已经研究了作者如何用例子和推理来构建论证。",
+          "compare3": "现在来比较两篇文章。",
+          "authorEvidence1": "两条路线与清洁的河流。",
+          "authorEvidence2": "原住民族群的传统领地及条约。",
+          "authorEvidence3": "伐木城镇与渔业社区。",
+          "authorEvidence4": "山脉、降雨和降雪。",
+          "authorResponse": {
+            "explainReasoning": {
+              "tip": "从引文中选取有关测量成本或清洁河流价值的措辞，解释研究能回答哪些问题。"
+            },
+            "supportingEvidence": {
+              "tip": "你可以选用这些例子中的一个。两条路线与清洁的河流。原住民族群的传统领地及条约。伐木城镇与渔业社区。山脉、降雨和降雪。"
+            },
+            "identifyImprovement": {
+              "example": "“我原来认为工程师应该决定公路修在哪里。我可以加入穿越山谷的两条路线作为例子，说明专家为什么也需要听取当地居民的意见。”"
+            }
+          },
+          "pathAGoals": {
+            "goal1": "区分公路可以建在哪里和应该建在哪里。",
+            "goal2": "解释为什么研究能够缩小选择范围，却无法作出最终选择。",
+            "goal3": "解释为什么有些损失无法用金钱解决。",
+            "goal4": "解释为什么公众讨论能帮助弄清谁受益、谁承担代价。",
+            "goal5": "解释作者的例子如何支持主旨。"
+          },
+          "pathBGoals": {
+            "goal1": "清楚地论证谁应该决定公路修建的位置。",
+            "goal2": "用具体例子和推理支持我的论点。",
+            "goal3": "找出作者的核心论点和支持证据。",
+            "goal4": "比较我的论点与作者论点的异同。",
+            "goal5": "解释两篇文章的证据如何支持各自的论点。",
+            "goal6": "阅读不同观点后，找出改进自己文章的方法。"
+          }
+        }
+      },
+      "lessonScientist": {
+        "centralIdeaTask": "想一想作者希望读者对科学研究有怎样的认识。",
+        "investigate": {
+          "heading": "调查意外的实验结果",
+          "setup": "一位研究者在学校实验室用豆苗测试一种新肥料。她原本预计施肥的豆苗会长得更高。",
+          "observation": "四周后，施肥的豆苗却比其他豆苗更矮。",
+          "explanation": "她还不能确定原因，但怀疑根部可能受损。"
+        },
+        "interpretation": {
+          "heading": "展示你的学习成果",
+          "review": "你已经探究了文章主旨、找到了证据，并分析了科学家如何应对意外结果。",
+          "conclusion": "现在把这些想法组织成一篇解读。"
+        },
+        "initialEssay": {
+          "intro": "每个人都会犯错，也会遇到意外。当一个人的想法被证明有误时，什么能让这个人依然值得信任？",
+          "think": "阅读今天的文章前，先想一想什么样的科学家值得信任。",
+          "compare": "请写一篇文章阐述你的看法。稍后，你将把自己的观点与作者的观点进行比较。"
+        },
+        "comparisonBeforeReading": "阅读前，你写了一篇文章，讨论什么样的科学家值得信任。",
+        "authorEvidence": {
+          "plantExperiment": "植物实验中长得更矮的豆苗。",
+          "tenTrials": "十次试验中的三次成功和七次失败。",
+          "fleming": "亚历山大·弗莱明与青霉素。",
+          "marshallWarren": "巴里·马歇尔与罗宾·沃伦。"
+        },
+        "authorResponse": {
+          "explainReasoning": {
+            "tip": "从引文中选一个短语，例如“没有被记录的结果”，解释它为什么重要，再说说作者希望读者明白什么。"
+          },
+          "supportingEvidence": {
+            "tip": "你可以选植物实验、出现七次失败的十次试验、弗莱明与青霉素，或马歇尔与沃伦的例子。"
+          },
+          "identifyImprovement": {
+            "example": "“在原文中，我说科学家会从错误中学习。我可以补充十次试验中有七次失败的例子，说明科学家为什么也要如实记录失败。”"
+          }
+        },
+        "pathAGoals": {
+          "observation": "解释观察结果和预期结果的区别。",
+          "validTest": "解释为什么有效的实验能让结果更可信。",
+          "honestRecords": "解释为什么科学家需要诚实、完整的记录。",
+          "patientTesting": "解释为什么意外结果需要耐心验证。",
+          "correction": "解释为什么科学家应该愿意接受纠正。",
+          "evidence": "解释作者的例子如何支持文章主旨。"
+        },
+        "pathBGoals": {
+          "developArgument": "清楚地论证什么样的科学家值得信任。",
+          "supportArgument": "用具体例子和推理支持我的论点。",
+          "identifyArgument": "找出作者的核心论点和支持证据。",
+          "compareArguments": "比较我的论点和作者论点的异同。",
+          "connectEvidence": "解释两篇文章中的证据如何支持各自的论点。",
+          "strengthenWriting": "阅读不同观点后，找出可以改进自己文章的地方。"
+        }
+      },
+      "lessonAuthorResponse": {
+        "heading": "第 {number} 题：{title}",
+        "writePlaceholder": "在此写下你的答案。",
+        "explainChoice": {
+          "title": "解释你的选择",
+          "instructions": "你为什么选择这个答案？请用课文中的一个细节作答。",
+          "tip": "回到课文，找出支持你答案的原句，然后解释这些文字说明了什么。用“因为”把你的选择和课文细节联系起来。",
+          "frames": {
+            "choice": "“我选择 ___，因为作者说 ___。”",
+            "detail": "“支持我答案的细节是 ___，这说明 ___。”",
+            "alternative": "“我没有选择 ___，因为课文中说 ___。”"
+          }
+        },
+        "explainPositionChoice": {
+          "title": "解释你的选择",
+          "instructions": "你为什么选择这个答案？请用课文中至少一个观点或例子来说明。",
+          "keepGuidance": "如果能用证据说明你的理由，你可以保留原来的立场。",
+          "tip": "说出课文中一个影响你想法的观点或例子。用 “before” 和 “after” 说明你的想法是如何改变的，或为什么保持原样。用 “because” 解释你的理由。",
+          "startersLabel": "可选句式：",
+          "frames": {
+            "before": "“我选了 ___，因为读课文之前，我认为 ___。”",
+            "after": "“思考作者的论点之后，我 ___，因为 ___。”",
+            "example": "“___ 这个例子让我明白了 ___。”"
+          }
+        },
+        "identifyImprovement": {
+          "title": "找出一处可以改进的地方",
+          "instructions": "从你原来的论证中选出一处可以加强的地方。说明什么样的推理或证据能帮助读者理解你的立场。",
+          "tip": "只选一处来改进。你可以补充一个具体的例子，把解释说得更清楚，或者用一句带有“因为”的话把例子和论点联系起来。",
+          "sentenceStarter": "“在原作文里，我用 __________ 来支持我的论点。我可以通过 __________ 让我的解释更清楚。”",
+          "exampleLabel": "参考作答：",
+          "example": "“在原作文里，我说科学家会重复实验来确认他们的发现。我可以补充一个例子，比如气压实验，来说明重复实验也应该检验那些可能证伪理论的预测。”"
+        },
+        "explainOwnReasoning": {
+          "title": "解释你的选择",
+          "instructions": "你为什么选择这个答案？请指出你作文中的一句话来说明理由。",
+          "tip": "重读你在第 {exampleQuestion} 题选出的例子。问问自己：我有没有说明这个例子体现了什么，以及它为什么能支持我的论点？如果少了哪一步，请在答案中指出。",
+          "frames": {
+            "choice": "“我选了 ___，因为我在作文里写道 ___。”",
+            "example": "“我的例子说明了 ___，但我没有解释 ___。”",
+            "connection": "“我的解释很清楚，因为我把 ___ 和 ___ 联系了起来。”"
+          }
+        },
+        "explainReasoning": {
+          "title": "解释你的选择",
+          "instructions": "你为什么选择这个答案？请解释作者的例子如何支持你的选择。",
+          "tip": "从上面的句子里选一个短语，例如“始终没有找到漏点”，解释它为什么重要。然后说说作者想让读者明白什么。",
+          "frames": {
+            "choice": "“我选择 ___，因为作者说明了 ___。”",
+            "reasoning": "“这个推理有说服力，因为 ___。”"
+          }
+        },
+        "supportingEvidence": {
+          "title": "作者用了什么例子？",
+          "instructions": "从课文中复制并粘贴一个支持作者论点的例子。",
+          "tip": "你可以选择气体动理论和气压实验、范德瓦耳斯和他的新方程，或牛顿定律及其适用范围。"
+        },
+        "findEvidence": {
+          "title": "找出作者的证据",
+          "instructions": "从课文中复制并粘贴一个支持作者论点的例子。",
+          "examplesIntro": "你可以选择与以下内容有关的例子：",
+          "examples": {
+            "gasPressure": "气体动理论和气压实验。",
+            "vanDerWaals": "约翰内斯·范德瓦耳斯和他的新方程。",
+            "newton": "牛顿定律及其适用范围。"
+          },
+          "tip": "选择你最容易解释的例子。之后，你还会用到课文中的一个例子。"
+        }
+      },
+      "lessonEssayExcerpt": {
+        "placeholder": "在此粘贴你的答案。",
+        "compareSupportingEvidence": {
+          "title": "比较你和作者的论据",
+          "heading": "分析例子",
+          "intro": "你和作者都用例子支持自己的论点。",
+          "compare": "现在来比较这些例子是如何支持论点的。",
+          "task": "从你的作文和课文中各选一个例子，并填写表格来比较它们。",
+          "beforeHeading": "开始前",
+          "keepInView": "请随时查看你的原作文和课文。",
+          "defineExample": "请记住，例子是用来支持论点的具体事实、故事或情境。",
+          "workInOrder": "按顺序完成：先做第 35 题，再做第 36 题，最后做第 37 题。",
+          "prompt": "你用了什么例子？",
+          "returnToEssay": "回到你的原作文。",
+          "instructions": "复制并粘贴一个你用来支持自己立场的例子。",
+          "tip": "选择你解释得最清楚的例子。"
+        },
+        "argument": {
+          "title": "你的主要论点是什么？",
+          "instructions": "回顾你的作文，复制并粘贴最能表达你立场的一句或几句话。",
+          "tip": "主要论点会让读者知道你同意、不同意，还是部分同意这个说法。看看你的引言和结论，找找“I agree”“I disagree”或“I believe”等表达。问问自己：如果读者只看到这句话，能知道我的立场吗？"
+        },
+        "evidence": {
+          "title": "你用了什么证据？",
+          "instructions": "从你的作文中复制并粘贴一个用来支持论点的例子。",
+          "tip": "例子是具体的事实、故事或情境。找找“for example”“such as”或“when”等表达，选出最能支持你主要论点的例子。",
+          "fallback": "如果你没有写具体的例子，请复制并粘贴最接近的一句话。你将在本课后面的活动中思考如何改进。"
+        }
+      },
+      "lessonCompareExamples": {
+        "title": "比较例子",
+        "instructions": "完成下面的表格。请参考你在第 35 和 36 题的答案。",
+        "comparisonColumn": "比较项",
+        "placeholder": "在这里写下你的回答…",
+        "rowInstructions": {
+          "example": "用自己的话描述你选的例子。",
+          "claim": "写出这个例子要支持的观点或论点。",
+          "reasoning": "解释这个例子和论点之间的联系。"
+        },
+        "tip": "请写完整的句子。最后一行用“因为”把例子和论点联系起来。用相同的标准分析两栏中的例子，找出它们的相同点和不同点。",
+        "frames": {
+          "myExample": "“我的例子是 ___。它支持 ___ 这一观点。”",
+          "authorExample": "“作者的例子是 ___。它支持 ___ 这一观点。”",
+          "myReasoning": "“我的例子支持我的论点，因为 ___。”",
+          "authorReasoning": "“作者的例子支持其论点，因为 ___。”"
+        }
+      },
+      "lessonSentenceFrames": "参考句型：",
+      "lessonYourEssayColumn": "你的文章",
+      "lessonAuthorsPassageColumn": "作者的文章",
+      "lessonComparisonExampleRow": "用了什么例子？",
+      "lessonComparisonIdeaRow": "这个例子支持什么观点？",
+      "lessonComparisonReasoningRow": "这个例子如何支持论点？",
+      "lessonWritingResponseLabel": "你的回答",
+      "lessonWritingResponsePlaceholder": "在这里写下你的回答。",
+      "lessonWritingResponseLength": {
+        "labeled": "<strong>作答长度：</strong>{range} 句话",
+        "perCell": "<strong>作答长度：</strong>每格 {range} 句话"
+      },
+      "lessonWritingTip": "提示",
+      "lessonExampleResponse": "参考范文：",
+      "lessonFollowUpChooseExample": "从第 {number} 题中选择一个例子。",
+      "lessonOptionalSentenceStarter": "可选句式：",
+      "lessonWordRange": "建议回答长度：{range} 个单词。",
+      "lessonOriginalEssay": "你的初始文章",
+      "lessonOriginalEssayEmpty": "你保存的文章会显示在这里。",
+      "lessonReflectHeading": "回顾学习内容",
+      "lessonYourFirstIdea": "你最初的想法",
+      "lessonReflectionResponseLabel": "你的反思",
+      "lessonReturnToOriginalPosition": {
+        "intro": "本课开始时，你围绕以下观点写了一篇作文：“<quote>{statement}</quote>”",
+        "question": "第 {number} 题：读完这篇文章后，你的立场有变化吗？",
+        "options": {
+          "changedALot": "我的立场有很大的变化。",
+          "changedALittle": "我的立场有一些变化。",
+          "sameNewReasons": "我的立场没有变，但我有了新的理由来支持它。",
+          "sameNoChanges": "我的立场没有变，我也不会作任何修改。"
+        }
+      },
+      "lessonReflectionActivity": {
+        "recall": "还记得阅读文章前你的想法吗？",
+        "intro": "在本课开始时，你回答了这个问题：",
+        "original": "你的原始回答：",
+        "emptyOriginal": "你在第 1 步的回答会显示在这里。",
+        "question": "完成这节课后，你会修改或补充自己原来的答案吗？",
+        "keepGuidance": "如果文章支持你原来的想法，你可以保留它。请说明文中的哪个观点或例子支持你的回答。"
+      },
+      "lessonSelfAssessment": "自我评估",
+      "lessonSelfAssessmentOne": "我能结合阅读细节解释中心思想。",
+      "lessonSelfAssessmentTwo": "我能用具体证据和理由支持自己的观点。",
+      "lessonSelfAssessmentThree": "我能说明自己学到了什么，以及想法如何变化。",
+      "lessonSelfAssessmentMatrix": {
+        "title": "自我评估",
+        "intro": "想一想你现在能解释哪些内容。",
+        "instructions": "请为每个学习目标选择最符合你掌握程度的选项。",
+        "goalHeading": "我能……",
+        "choices": { "notYet": "还不能", "almost": "快掌握了", "yes": "能" },
+        "pathBGoals": {
+          "developArgument": "清楚地论述什么让科学理论值得信赖。",
+          "supportArgument": "用具体例子和推理支持我的论点。",
+          "identifyAuthorsArgument": "找出作者的中心论点及其支持性证据。",
+          "compareArguments": "比较我的论点与作者论点的相同点和不同点。",
+          "connectEvidence": "解释两篇文章中的证据如何支持各自的论点。",
+          "strengthenWriting": "在阅读另一种观点后，找出加强自己写作的方法。"
+        },
+        "goals": {
+          "testablePredictions": "解释为什么科学理论必须提出可以通过实验检验的预测。",
+          "unexpectedResults": "解释为什么科学家在否定一个理论前，要先调查意外的结果。",
+          "testableCorrections": "解释修正如何通过提出新的、可检验的预测来改进理论。",
+          "knownLimits": "解释为什么理论即使有已知局限，仍然可以发挥作用。",
+          "supportingEvidence": "找出支持作者中心思想的证据。",
+          "difficultTests": "解释作者的例子如何支持理论必须经得起严格检验这一论点。"
+        }
+      },
+      "englishLessonTitles": {
+        "1_1": "What Makes a Theory Scientific?",
+        "1_2": "The Making of a Scientist",
+        "1_3": "Reasoning from Samples",
+        "2_1": "The Sun and Its Energy",
+        "2_2": "Plates in Motion",
+        "2_3": "Floating Mountains of Ice",
+        "2_4": "Towing Ice to Thirsty Shores",
+        "2_5": "Hard but Not Unbreakable",
+        "2_6": "Canada’s Pacific Province"
+      },
       "courseCategoriesLabel": "按学科筛选课程",
       "courseCategories": {
         "all": "全部课程",
