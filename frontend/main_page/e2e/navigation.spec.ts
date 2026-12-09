@@ -103,7 +103,7 @@ test("course filters survive refresh, Back and Forward while preserving other UR
   await page.goto("/en/learning?source=smoke#resources", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Language", exact: true }).click();
   await expect(page).toHaveURL("/en/learning?source=smoke&category=language#resources");
-  await expect(page.getByRole("status")).toHaveText(en.learning.home.noCourses);
+  await expect(page.getByRole("heading", { name: en.learning.home.englishReadingWritingCourseTitle, exact: true })).toBeVisible();
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.getByRole("button", { name: "Language", exact: true })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Math", exact: true }).click();
