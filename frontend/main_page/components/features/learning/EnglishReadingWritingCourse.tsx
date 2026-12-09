@@ -109,17 +109,6 @@ export default function EnglishReadingWritingCourse() {
                 <Image src="/learning/english-reading-writing/unit-chevron.svg" alt="" width={20} height={20} aria-hidden className={`shrink-0 transition-transform motion-reduce:transition-none ${expanded ? "rotate-0" : "rotate-180"}`} />
               </button>
               <div id={contentId} hidden={!expanded} className="mt-4 border-t border-[#E5E7EB]">
-                {unit.overview ? (
-                  <section aria-labelledby={`${contentId}-goal`} className="space-y-3 border-b border-[#E5E7EB] px-2 py-4 text-sm leading-6 text-[#333] sm:px-4 sm:text-base">
-                    <p className="font-medium text-[#045E96]">{t(unit.overview.focusKey)}</p>
-                    <h3 id={`${contentId}-goal`} className="font-semibold">{t("unitLearningGoal")}</h3>
-                    <p>{t(unit.overview.goalKey)}</p>
-                    <h3 className="font-semibold">{t("unitSuccessCriteria")}</h3>
-                    <ul className="list-disc space-y-1 ps-5">
-                      {unit.overview.successCriteriaKeys.map((key) => <li key={key}>{t(key)}</li>)}
-                    </ul>
-                  </section>
-                ) : null}
                 <ol aria-label={t(unit.titleKey)} className="m-0 w-full list-none p-0">
                   {unit.lessons.map((lesson) => (
                     <li key={lesson.number} className="border-b border-[#E5E7EB] last:border-b-0">

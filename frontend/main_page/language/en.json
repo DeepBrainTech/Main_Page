@@ -2007,7 +2007,6 @@
       "saveCourse": "Save {title}",
       "removeSavedCourse": "Unsave {title}",
       "noCourses": "No courses available in this category yet.",
-      "booksHeading": "Books",
       "studyToolsHeading": "Study Tools",
       "studyTools": {
         "ai": {
@@ -2018,14 +2017,8 @@
           "category": "Personal AI Tutor",
           "title": "DeepBrainTech AI",
           "description": "Turn every mistake into a learning moment. Get a clear explanation and a personal guide to improve."
-        },
-        "practice": {
-          "category": "Exam Practice",
-          "title": "Practice Tests",
-          "description": "Build confidence with real test papers from past years."
         }
       },
-      "resourcesComingSoon": "Coming soon",
       "mentalMathTitle": "Mental Math",
       "mentalMathIntro": "Build number sense through short lessons — friendly explanations and practice streaks.",
       "ageBand": "Ages 6-12",

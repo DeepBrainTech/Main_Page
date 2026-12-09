@@ -86,13 +86,7 @@ export default function LearningCourseHome({ onOpenCourse, ...progress }: Learni
         </div>
       </section>
 
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
-        <section aria-labelledby="learning-books-heading" className="space-y-6 xl:col-span-2">
-          <h2 id="learning-books-heading" className="text-3xl font-medium text-[#106FAA] lg:text-4xl">{t("booksHeading")}</h2>
-          <div className="rounded-2xl border border-dashed border-[#A6C4D7] bg-white/40 px-6 py-8 text-center text-[#333]/60">{t("resourcesComingSoon")}</div>
-        </section>
-        <StudyTools />
-      </div>
+      <StudyTools />
     </div>
   );
 }
