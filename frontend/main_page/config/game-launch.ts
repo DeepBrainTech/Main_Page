@@ -13,6 +13,8 @@ export type TokenLaunchKey =
   | "noKingChess"
   | "soccerChess";
 
+export const DRCHEN_AI_URL = process.env.NEXT_PUBLIC_DRCHENAI_URL?.trim() || "";
+
 export type AnalyticsLaunchKey = "sudoku";
 
 /** Portal game launch identifiers. */

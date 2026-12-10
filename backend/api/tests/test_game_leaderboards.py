@@ -142,6 +142,56 @@ class GameLeaderboardTests(unittest.TestCase):
             send.assert_not_called()
 
     @patch("services.game_leaderboards.requests.get")
+    def test_numblast_modes_use_game_owned_rankings(self, send):
+        with patch.dict(os.environ, {
+            "NUMBER_BLAST_API_URL": "https://numblast.example.test/",
+            "NUMBER_BLAST_JWT_SECRET": "numblast-leaderboard-test-key",
+            "NUMBER_BLAST_JWT_ALG": "HS256",
+            "NUMBER_BLAST_JWT_AUD": "number-blast",
+            "NUMBER_BLAST_JWT_ISS": "main-portal",
+        }):
+            for requested, upstream, metric, value in (
+                (None, "campaign", "completed_levels", 12),
+                ("campaign", "campaign", "completed_levels", 12),
+                ("word-hunt", "word-hunt", "completed_levels", 9),
+                ("time-attack", "time-attack", "score", 1200),
+            ):
+                with self.subTest(mode=requested):
+                    send.return_value = self.response({
+                        "leaderboard": [
+                            {"rank": 1, "username": "reader", "value": value, "isMe": True, "avatar": {"url": "ignored"}},
+                            {"rank": 2, "username": "reader", "value": value, "isMe": False},
+                        ],
+                        "me": {"rank": 1, "username": "reader", "value": value, "isMe": True},
+                    })
+                    result = get_game_leaderboard("number-blast", self.user, requested)
+                    self.assertEqual(result, {"metric": metric, "entries": [
+                        {"rank": 1, "username": "reader", metric: value, "is_current_user": True},
+                        {"rank": 2, "username": "reader", metric: value, "is_current_user": False},
+                    ]})
+                    self.assertEqual(send.call_args.args[0], "https://numblast.example.test/api/leaderboard")
+                    self.assertEqual(send.call_args.kwargs["params"], {"mode": upstream})
+                    token = send.call_args.kwargs["headers"]["Authorization"].removeprefix("Bearer ")
+                    claims = jwt.decode(token, "numblast-leaderboard-test-key", algorithms=["HS256"],
+                                        audience="number-blast", issuer="main-portal")
+                    self.assertEqual(claims["user_id"], self.user.id)
+                    self.assertNotIn("purpose", claims)
+            send.reset_mock()
+            with self.assertRaises(HTTPException) as error:
+                get_game_leaderboard("number-blast", self.user, "classic")
+            self.assertEqual(error.exception.status_code, 422)
+            send.assert_not_called()
+
+            send.return_value = self.response({"leaderboard": [], "me": None})
+            self.assertEqual(get_game_leaderboard("number-blast", self.user, "time-attack"), {
+                "metric": "score", "entries": [],
+            })
+            send.return_value = self.response({"leaderboard": [{"rank": 1, "username": "reader", "value": True, "isMe": False}]})
+            with self.assertRaises(HTTPException) as error:
+                get_game_leaderboard("number-blast", self.user, "time-attack")
+            self.assertEqual(error.exception.status_code, 502)
+
+    @patch("services.game_leaderboards.requests.get")
     def test_top_hundred_cap_and_no_extra_current_user_row(self, send):
         first = self.rows(100)
         self.user.id = 115

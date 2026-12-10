@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 from lib.commerce_targets import quantum_review_target
+from config.shop_items import NUMBER_BLAST_SHOP_ITEMS
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,13 @@ class GameInventoryDelivery:
 
 
 GAME_INVENTORY_DELIVERIES: dict[str, GameInventoryDelivery] = {
+    "number-blast": GameInventoryDelivery(
+        game_key="number-blast",
+        item_ids=tuple(NUMBER_BLAST_SHOP_ITEMS),
+        grant_items=tuple(sorted({key for item in NUMBER_BLAST_SHOP_ITEMS.values() for key in item["grants"]})),
+        purpose="number-blast-inventory",
+        ack_operation="number-blast.inventory.delivered",
+    ),
     "online-chess": GameInventoryDelivery(
         game_key="online-chess",
         item_ids=("online_chess_analysis_access", "online_chess_analysis_access_pack25"),

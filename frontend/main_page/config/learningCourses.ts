@@ -4,4 +4,11 @@ export type LearningCategory = (typeof LEARNING_CATEGORIES)[number];
 
 export const LEARNING_COURSES = [
   { id: "mental_math", category: "math", titleKey: "mentalMathCourseTitle" },
+  {
+    id: "english_reading_writing",
+    category: "language",
+    titleKey: "englishReadingWritingCourseTitle",
+    totalLessons: 9,
+    href: "/learning/english-reading-writing",
+  },
 ] as const;

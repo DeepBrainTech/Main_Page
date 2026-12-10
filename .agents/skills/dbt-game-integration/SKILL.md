@@ -1,6 +1,6 @@
 ---
 name: dbt-game-integration
-description: From Main_Page, integrate both the portal and a local game repository. Invoke explicitly for registration, authentication, user ID mapping, assets, rewards, and purchases.
+description: From Main_Page, integrate both the portal and a local game repository. Invoke explicitly for registration, authentication, user ID mapping, assets, rewards, purchases, and achievement notifications.
 ---
 
 # DBT Game Integration
@@ -27,6 +27,7 @@ Work only in the named repositories and relevant files. A user-supplied game pat
 - Portal HttpOnly Cookie authentication, game login JWTs, paid grants, and game-server event credentials are different protocols. Read [API contracts](references/api.md) before choosing credentials.
 - Keep secrets on backends. Use a dedicated signing configuration per game. Preserve existing identifiers, including `chessmater`, regardless of public branding.
 - Portal assets and their ledger are authoritative. Game state is authoritative for gameplay qualification. Read [commerce](references/commerce.md) only when rewards, purchases, or inventory are requested.
+- When a game needs portal achievement notifications, follow [Achievement notifications](references/achievement-notifications.md). Implement server-side event delivery in the game and an explicit adapter in Main_Page. Verify that retrying an event yields one notification.
 - Registration does not automatically implement a new game's achievements, leaderboard adapter, or game-owned inventory delivery. Consult [compatibility](references/compatibility.md); label proposed extensions explicitly.
 
 ## Implementation and verification

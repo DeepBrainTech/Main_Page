@@ -8,6 +8,7 @@ import { apiFetch } from "@/lib/api-config";
 import { authHref } from "@/lib/navigation";
 import { getUserTimezone, postGamePlayedRecord } from "@/services/userApi";
 import {
+  DRCHEN_AI_URL,
   GAME_LAUNCH_BY_KEY,
   type AnalyticsGameLaunchEntry,
   type PortalLaunchKey,
@@ -18,6 +19,7 @@ interface GameConfig {
   gameKey: string;
   apiEndpoint: string;
   gameUrl: string;
+  sessionOnly?: boolean;
 }
 
 /**
@@ -29,18 +31,20 @@ export function useGameLauncher() {
   const params = useParams();
   const locale = params.locale as string;
   const tHome = useTranslations("dashboard");
+  const tLearning = useTranslations("learning.home");
 
-  const launchGame = async (config: GameConfig) => {
+  const launchGame = async (config: GameConfig, tab?: Window) => {
     try {
       const response = await apiFetch(config.apiEndpoint, {
-        method: "POST",
-        headers: {
+        method: config.sessionOnly ? "GET" : "POST",
+        headers: config.sessionOnly ? undefined : {
           "Content-Type": "application/json",
           "X-User-Timezone": getUserTimezone(),
         },
       });
 
       if (response.status === 401) {
+        tab?.close();
         const returnTo = `${window.location.pathname}${window.location.search}${window.location.hash}`;
         router.replace(authHref("/login", returnTo));
         return;
@@ -70,15 +74,16 @@ export function useGameLauncher() {
         throw new Error(`Missing game URL config (${config.gameKey})`);
       }
 
-      const url =
-        `${gameUrl}#token=${encodeURIComponent(gameToken)}` +
-        `&locale=${encodeURIComponent(locale)}` +
-        `&coins=${encodeURIComponent(String(assets.coins ?? 0))}` +
-        `&diamonds=${encodeURIComponent(String(assets.diamonds ?? 0))}` +
-        `&flowers=${encodeURIComponent(String(assets.flowers ?? 0))}`;
+      const fragment = new URLSearchParams({ token: gameToken, locale });
+      if (!config.sessionOnly) {
+        fragment.set("coins", String(assets.coins ?? 0));
+        fragment.set("diamonds", String(assets.diamonds ?? 0));
+        fragment.set("flowers", String(assets.flowers ?? 0));
+      }
 
-      window.location.href = url;
+      (tab ?? window).location.href = `${gameUrl}#${fragment}`;
     } catch (error) {
+      tab?.close();
       const code = error instanceof Error ? error.message : "failedToStartGame";
       const messageKey = code === "gameSigningNotConfigured" || code === "gameAccountDisabled" || code === "gameServiceUnavailable"
         ? code : "failedToStartGame";
@@ -112,6 +117,30 @@ export function useGameLauncher() {
 
   return {
     launchByKey,
+    async launchTutor() {
+      const { hostname } = window.location;
+      const isLocalHost = hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
+      if (!DRCHEN_AI_URL && !isLocalHost) {
+        alert(tLearning("studyTools.ai.unavailable"));
+        return;
+      }
+
+      // Open the tab during the click, before the asynchronous token request.
+      const tab = window.open("about:blank", "_blank");
+      if (!tab) {
+        alert(tLearning("studyTools.ai.popupBlocked"));
+        return;
+      }
+      tab.opener = null;
+
+      const tutorOrigin = DRCHEN_AI_URL || `http://${hostname}:5173`;
+      await launchGame({
+        gameKey: "drchenai",
+        apiEndpoint: "/api/games/drchenai/session",
+        gameUrl: `${tutorOrigin.replace(/\/+$/, "")}/portal-launch`,
+        sessionOnly: true,
+      }, tab);
+    },
     launchEntry: (entry: GameEntry) => {
       if (entry.launchKey !== "external") {
         launchByKey(entry.launchKey);

@@ -6,7 +6,8 @@ export async function fetchGameLeaderboard(gameKey: string, signal?: AbortSignal
   const response = await apiFetch(`/api/games/${encodeURIComponent(gameKey)}/leaderboard${query}`, { signal, cache: "no-store" });
   if (!response.ok) throw new Error("game_leaderboard_unavailable");
   const result = await response.json();
-  if (!result.success || result.data?.metric !== "completed_levels" || !Array.isArray(result.data?.entries)
+  const metric = mode === "time-attack" ? "score" : "completed_levels";
+  if (!result.success || result.data?.metric !== metric || !Array.isArray(result.data?.entries)
       || result.data.entries.length > 100) {
     throw new Error("game_leaderboard_unavailable");
   }

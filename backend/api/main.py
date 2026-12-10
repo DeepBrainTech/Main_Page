@@ -7,7 +7,7 @@ import os
 load_dotenv()
 
 # 导入路由
-from routes import auth, billing, games, user, leaderboard, monkey_chat, notifications
+from routes import auth, billing, english_reading_writing, games, user, leaderboard, monkey_chat, notifications
 from database import init_db
 
 # 创建 FastAPI 应用实例
@@ -54,6 +54,7 @@ app.include_router(user.router)
 app.include_router(leaderboard.router)
 app.include_router(monkey_chat.router)
 app.include_router(notifications.router)
+app.include_router(english_reading_writing.router)
 
 
 @app.on_event("startup")

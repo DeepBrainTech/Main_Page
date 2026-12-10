@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { Link } from "@/lib/i18n-navigation";
 
 type CourseCardProps = {
   title: string;
@@ -12,14 +13,18 @@ type CourseCardProps = {
   hasStarted: boolean;
   saved: boolean;
   onToggleSaved: () => void;
-  onStart: () => void;
-};
+} & (
+  | { onStart: () => void; newTabHref?: never }
+  | { newTabHref: string; onStart?: never }
+);
 
 export default function CourseCard({
   title, category, progress, completedLessons, totalLessons, hasStarted,
-  saved, onToggleSaved, onStart,
+  saved, onToggleSaved, onStart, newTabHref,
 }: CourseCardProps) {
   const t = useTranslations("learning.home");
+  const startLabel = t(hasStarted ? "continueLearning" : "startLearning");
+  const startClass = "min-h-10 rounded-full bg-[#045E96] px-6 py-2 text-base font-semibold text-[#EDF4FC] transition hover:bg-[#106FAA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#045E96]";
 
   return (
     <article className="flex min-w-0 flex-col justify-between gap-12 rounded-2xl bg-white p-6 shadow-[0_2px_6px_rgba(0,0,0,0.06)]">
@@ -59,13 +64,15 @@ export default function CourseCard({
           </div>
         </div>
         <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={onStart}
-            className="min-h-10 rounded-full bg-[#045E96] px-6 py-2 text-base font-semibold text-[#EDF4FC] transition hover:bg-[#106FAA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#045E96]"
-          >
-            {t(hasStarted ? "continueLearning" : "startLearning")}
-          </button>
+          {newTabHref ? (
+            <Link href={newTabHref} target="_blank" rel="noopener" prefetch={false} className={startClass}>
+              {startLabel}<span className="sr-only"> ({t("courseOpensInNewTab")})</span>
+            </Link>
+          ) : (
+            <button type="button" onClick={onStart} className={startClass}>
+              {startLabel}
+            </button>
+          )}
         </div>
       </div>
     </article>

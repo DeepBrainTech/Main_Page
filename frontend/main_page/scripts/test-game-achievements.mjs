@@ -64,6 +64,15 @@ achievementResponse = { success: true, data: freefallProgress };
 assert.equal(await fetchGameAchievements(freefallProgress.gameKey), freefallProgress);
 assert.equal(achievementRequest.endpoint, '/api/games/chessmater/achievements/sync');
 assert.equal(achievementRequest.method, 'POST');
+const numberBlastProgress = {
+  gameKey: 'number-blast',
+  targets: { records: [20, 40, 60, 80, 100], levels: [1, 10, 25, 50, 100],
+    moves: [1, 10, 25, 50, 100], noHints: [1, 5, 15, 30, 50] },
+  values: { timeAttackScore: 65, campaignClears: 9, wordHuntClears: 10, independentClears: 5 },
+};
+achievementResponse = { success: true, data: numberBlastProgress };
+assert.equal(await fetchGameAchievements(numberBlastProgress.gameKey), numberBlastProgress);
+assert.equal(achievementRequest.endpoint, '/api/games/number-blast/achievements/sync');
 for (const locale of ['zh', 'en']) {
   const messages = JSON.parse(fs.readFileSync(path.join(root, `language/${locale}.json`), 'utf8'));
   const options = { locale, messages, onError(error) { throw error; } };
@@ -105,6 +114,29 @@ for (const locale of ['zh', 'en']) {
     assert.equal((result.match(/data-unlocked="true"/g) || []).length, expected);
     assert.ok(result.includes(`aria-valuenow="${expected}"`));
     assert.ok(result.includes(`width:${expected / 20 * 100}%`));
+  }
+  const numberBlast = renderToStaticMarkup(React.createElement(Achievements, {
+    gameKey: 'number-blast', progress: numberBlastProgress,
+  }));
+  assert.equal((numberBlast.match(/data-unlocked="true"/g) || []).length, 8);
+  assert.deepEqual([...numberBlast.matchAll(/data-achievement="(\w+)-0"/g)].map(match => match[1]),
+    ['records', 'levels', 'moves', 'noHints']);
+  for (const metric of ['timeAttackScore', 'campaignClears', 'wordHuntClears', 'independentClears']) {
+    const target = metric === 'timeAttackScore' ? 20 : 1;
+    assert.ok(numberBlast.includes(translate('achievementRules.' + metric, { count: target })));
+  }
+  const numberBlastWithoutProgress = renderToStaticMarkup(React.createElement(Achievements, {
+    gameKey: 'number-blast',
+  }));
+  assert.equal((numberBlastWithoutProgress.match(/data-unlocked="true"/g) || []).length, 0);
+  assert.ok(!numberBlastWithoutProgress.includes(translate('achievementRulePending')));
+  assert.ok(!numberBlastWithoutProgress.includes('aria-valuenow='));
+  const { GAME_ACHIEVEMENT_LABELS: labels } = load('config/game-achievements.ts');
+  for (const [group, targets] of Object.entries(numberBlastProgress.targets)) {
+    for (const count of targets) {
+      const rule = translate('achievementRules.' + labels['number-blast'][group].descriptionKey, { count });
+      assert.ok(numberBlastWithoutProgress.includes(rule));
+    }
   }
   const tourmaster = renderToStaticMarkup(React.createElement(Achievements, { gameKey: 'chess-tourmaster', progress: tourProgress }));
   assert.equal((tourmaster.match(/data-unlocked="true"/g) || []).length, 5);

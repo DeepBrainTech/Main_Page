@@ -1,14 +1,17 @@
-export type GameLeaderboardMode = "classic" | "math_tour";
+export type GameLeaderboardMode = "classic" | "math_tour" | "time-attack" | "campaign" | "word-hunt";
 
-export interface GameLeaderboardEntry {
+interface RankedPlayer {
   rank: number;
-  user_id: string;
+  user_id?: string;
   username: string | null;
-  completed_levels: number;
   is_current_user: boolean;
 }
 
-export interface GameLeaderboard {
-  metric: "completed_levels";
-  entries: GameLeaderboardEntry[];
-}
+type CompletedLevelsEntry = RankedPlayer & { completed_levels: number };
+type ScoreEntry = RankedPlayer & { score: number };
+
+export type GameLeaderboardEntry = CompletedLevelsEntry | ScoreEntry;
+
+export type GameLeaderboard =
+  | { metric: "completed_levels"; entries: CompletedLevelsEntry[] }
+  | { metric: "score"; entries: ScoreEntry[] };

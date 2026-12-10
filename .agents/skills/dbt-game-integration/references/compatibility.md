@@ -1,6 +1,6 @@
 # Compatibility and source provenance
 
-Package version: 0.4.0. Source review date: 2026-11-06.
+Package version: 0.5.0. Initial source review: 2026-11-06. Achievement notification contract reviewed: 2026-12-02.
 
 The authoritative skill is maintained in Main_Page at `.agents/skills/dbt-game-integration/`, with explicit-only invocation configured in `agents/openai.yaml`. The standard workflow runs from Main_Page against both it and a user-supplied game repository path. Game-local installation is optional. The earlier standalone package is superseded. See [the package changelog](changelog.md).
 
@@ -24,7 +24,7 @@ Paths after the first entry above are relative to `backend/api/`.
 - First-clear configuration currently contains only Freefall Chess: levels 1–105, 200 coins each. Service generality does not mean all games already have rewards.
 - Paid product configuration currently contains QuantumGo AI review.
 - Game-owned inventory dispatch and delivery are implemented for Freefall Chess and Knightours Chess. Other catalog items use generic portal inventory unless new code is added.
-- Portal leaderboard and achievement integrations currently support Freefall Chess. Achievement events produce portal notifications; do not assume they automatically credit assets.
+- Portal leaderboard and achievement integrations have explicit support for Freefall Chess and Knightours Chess. See [achievement notifications](achievement-notifications.md) for their event contracts and the steps to add another game.
 - QuantumGo flower transfers use their own specialized flow, outside this package's new-game baseline.
 - Clicking/launching a game currently records statistics without automatically awarding flowers, despite legacy response field names.
 

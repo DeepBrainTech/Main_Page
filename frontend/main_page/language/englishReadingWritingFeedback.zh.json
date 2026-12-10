@@ -1,0 +1,19 @@
+{
+  "checking": "正在检查你的回答…",
+  "score": "{total}/{max} · {level}",
+  "levels": {
+    "developing": "仍在进步",
+    "meets": "达到要求",
+    "strong": "表现出色"
+  },
+  "revise": "点击「修改」，根据反馈编辑你的回答。",
+  "revising": "更新回答后，点击「检查我的答案」获取修订反馈。",
+  "revisionsRemaining": "还可以修改 {count} 次。",
+  "revisionComplete": "你已完成写作活动，点击「下一步」继续。",
+  "original": "首次回答",
+  "revision": "最新修订",
+  "compare": "对比首次回答和修订稿",
+  "retry": "暂时无法获取反馈，请再次点击「检查我的答案」重试。",
+  "pending": "你的回答仍在评分，请稍后再试。",
+  "signIn": "请登录以获取写作反馈。"
+}

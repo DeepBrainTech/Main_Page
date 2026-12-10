@@ -13,6 +13,7 @@ from lib.dates import today_in_tz as _today_in_tz
 from models import User
 from schemas import APIResponse
 from services.assets import get_asset_balances as _get_asset_balances
+from services.avatars import avatar_url
 from services.game_activity import (
     _total_flowers_for_user,
     increment_daily_play,
@@ -70,12 +71,17 @@ def _build_game_session_response(
     )
 
 
-def _user_token_claims(user: User) -> dict:
-    return {
+def _user_token_claims(user: User, game_key: str) -> dict:
+    claims = {
         "sub": user.username,
         "user_id": user.id,
         "username": user.username,
     }
+    if game_key == "drchenai":
+        image_url = avatar_url(user.avatar_object_key, user.google_avatar_url)
+        if image_url:
+            claims["avatar_url"] = image_url
+    return claims
 
 
 def _issue_game_token_response(
@@ -93,7 +99,7 @@ def _issue_game_token_response(
         increment_daily_play(db, current_user.id, game_key, _today_in_tz(tz))
 
     record_first_play(db, current_user.id, game_key)
-    token, expires_in = create_game_token(game_key, _user_token_claims(current_user))
+    token, expires_in = create_game_token(game_key, _user_token_claims(current_user, game_key))
     _, reward_status, flowers_awarded = record_play_stats(db, current_user, game_key)
     db.commit()
     total_flowers = _total_flowers_for_user(db, current_user.id)
@@ -112,7 +118,7 @@ def _issue_game_token_response(
 def _refresh_game_session_response(current_user: User, game_key: str) -> APIResponse:
     """Silent refresh: issue a fresh short-lived game token without mutating play stats."""
     _validate_signing(game_key)
-    token, expires_in = create_game_token(game_key, _user_token_claims(current_user))
+    token, expires_in = create_game_token(game_key, _user_token_claims(current_user, game_key))
     return _build_game_session_response(
         current_user=current_user,
         game_token=token,
@@ -129,6 +135,9 @@ async def issue_game_token(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="unknown_game"
         )
+
+    if not entry.record_play:
+        return _refresh_game_session_response(current_user, entry.game_key)
 
     return _issue_game_token_response(
         current_user,

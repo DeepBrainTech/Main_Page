@@ -6,6 +6,9 @@ const withNextIntl = createNextIntlPlugin('./i18n.ts');
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   /* config options here */
+  env: {
+    learning_skip: process.env.learning_skip === 'true' ? 'true' : 'false',
+  },
   // Cloudflare Pages 使用标准输出；Docker 构建仍使用 standalone。
   ...(process.env.CF_PAGES === '1' ? {} : { output: 'standalone' }),
 

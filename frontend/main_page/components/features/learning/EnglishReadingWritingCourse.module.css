@@ -1,0 +1,224 @@
+.passageTitle,
+.passageText {
+  --passage-ink: #333;
+
+  color: var(--passage-ink);
+  font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+}
+
+.passageTitle {
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: normal;
+  overflow-wrap: anywhere;
+}
+
+.passageText {
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 26px;
+  letter-spacing: 0.3px;
+}
+
+.passageText > p + p {
+  margin-block-start: 1.25rem;
+}
+
+.passageWord {
+  --passage-ink: #2478dc;
+
+  color: var(--passage-ink);
+  font-weight: 500;
+}
+
+.passageUnderlineMode::selection,
+.passageUnderlineMode ::selection {
+  color: var(--passage-ink, #333);
+  background-color: transparent;
+}
+
+.passageUnderline {
+  font-weight: 500;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-skip-ink: auto;
+  text-decoration-thickness: auto;
+  text-underline-offset: auto;
+  text-underline-position: from-font;
+}
+
+.essayHint {
+  visibility: hidden;
+}
+
+.essayHintAnchor:has([data-essay-tab]:is(:hover, :focus-visible), .essayHint:is(:hover, :focus-within)) .essayHint {
+  visibility: visible;
+}
+
+.essayHint::before {
+  position: absolute;
+  top: -0.375rem;
+  left: var(--passage-hint-arrow-left, 50%);
+  width: 0.75rem;
+  height: 0.75rem;
+  border-top: 1px solid #bfd7eb;
+  border-left: 1px solid #bfd7eb;
+  background: #fff3d2;
+  content: "";
+  translate: -50% 0;
+  rotate: 45deg;
+}
+
+.essayHint::after {
+  position: absolute;
+  inset: -0.75rem 0 auto;
+  height: 0.75rem;
+  content: "";
+}
+
+.passageScroll {
+  --passage-scroll-thumb: transparent;
+
+  scrollbar-color: var(--passage-scroll-thumb) transparent;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+}
+
+.passageScroll[data-scrolling] {
+  --passage-scroll-thumb: #8b8b8b;
+}
+
+.passageScroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.passageScroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.passageScroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--passage-scroll-thumb);
+}
+
+.passageScroll::-webkit-scrollbar-button {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .passageScroll {
+    transition: scrollbar-color 150ms ease-out;
+  }
+}
+
+.scrollableLessonPanel {
+  min-height: 0;
+  min-width: 0;
+  max-height: 65dvh;
+  overflow-y: auto;
+}
+
+.scrollableLessonPanel:focus-visible {
+  outline: 2px solid #045e96;
+  outline-offset: -2px;
+}
+
+@media (min-width: 64rem) {
+  .scrollableLessonPanel {
+    max-height: none;
+    overscroll-behavior-y: contain;
+  }
+}
+
+.questionFooter {
+  --nav-button-width: 12.6875rem;
+
+  display: grid;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.lessonCompletion {
+  container-type: inline-size;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 1rem 0.75rem 3.5625rem;
+}
+
+.lessonCompletionMessage {
+  display: grid;
+  grid-template-areas: "left title right";
+  grid-template-columns: auto minmax(0, auto) auto;
+  align-items: center;
+  gap: clamp(0.75rem, 4cqi, 2.25rem);
+}
+
+.lessonCompletionLeft {
+  grid-area: left;
+  width: 90px;
+  height: 161px;
+}
+
+.lessonCompletionRight {
+  grid-area: right;
+  width: 90.476px;
+  height: 157.5px;
+}
+
+.lessonCompletionTitle {
+  grid-area: title;
+  color: #045e96;
+  font-size: clamp(1.5rem, 5cqi, 2.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  outline-offset: 0.25rem;
+}
+
+@container (width < 30rem) {
+  .lessonCompletionMessage {
+    grid-template-areas:
+      "left right"
+      "title title";
+    grid-template-columns: auto auto;
+    justify-items: center;
+  }
+}
+
+@media (min-width: 80rem) and (height > 900px) {
+  .lessonCompletionPage {
+    padding-bottom: 4.25rem;
+  }
+
+  .lessonCompletionFooter button {
+    min-height: 3.0625rem;
+    font-size: 1.25rem;
+    line-height: 1.25;
+  }
+}
+
+@media (max-height: 900px) {
+  .questionFooter {
+    --nav-button-width: 9rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .questionFooter {
+    --nav-width: calc(2 * var(--nav-button-width) + 0.75rem);
+
+    grid-template-columns: var(--nav-width) minmax(0, 1fr) var(--nav-width);
+  }
+
+  .questionPicker {
+    grid-column: 2;
+  }
+
+  .footerControls {
+    grid-column: 3;
+  }
+}

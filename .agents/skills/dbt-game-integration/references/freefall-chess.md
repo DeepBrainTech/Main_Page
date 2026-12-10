@@ -109,7 +109,7 @@ The actual game uses the richer `PortalCommerceClient` with account-scoped pendi
 
 ## 6. Leaderboards and achievements
 
-Game services own scores and achievement progress. Main_Page has explicit Freefall Chess adapters and signed achievement notifications. Reuse the architecture with new adapters/rules for another game. A notification does not automatically credit coins.
+Game services own scores and achievement progress. See [achievement notifications](achievement-notifications.md) for the signed Freefall Chess event contract and the new-game adapter workflow.
 
 ## Adaptation boundaries
 
