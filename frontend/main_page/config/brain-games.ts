@@ -59,14 +59,12 @@ export const GAMES_BY_DIMENSION: Record<CognitiveDimensionKey, GameEntry[]> = {
     {
       key: "soccer_chess",
       nameKey: "soccerChess",
-      launchKey: "external",
-      externalUrl: "https://soccer-chess.deepbraintechnology.com/",
+      launchKey: "soccerChess",
     },
     {
       key: "no-king-chess",
       nameKey: "nokingchess",
-      launchKey: "external",
-      externalUrl: "https://no-king-chess.deepbraintechnology.com/",
+      launchKey: "noKingChess",
     },
   ],
   spatial: [

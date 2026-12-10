@@ -9,7 +9,9 @@ export type TokenLaunchKey =
   | "quantumGo"
   | "fogChess"
   | "onlineChess"
-  | "numberBlast";
+  | "numberBlast"
+  | "noKingChess"
+  | "soccerChess";
 
 export type AnalyticsLaunchKey = "sudoku";
 
@@ -89,6 +91,22 @@ export const GAME_LAUNCH_ENTRIES: GameLaunchEntry[] = [
     gameUrl:
       process.env.NEXT_PUBLIC_NUMBER_BLAST_URL ||
       "https://number-blast.deepbraintechnology.com",
+  },
+  {
+    kind: "token",
+    launchKey: "noKingChess",
+    apiSlug: "no-king-chess",
+    gameUrl:
+      process.env.NEXT_PUBLIC_NO_KING_CHESS_URL ||
+      "https://no-king-chess.deepbraintechnology.com/",
+  },
+  {
+    kind: "token",
+    launchKey: "soccerChess",
+    apiSlug: "soccer-chess",
+    gameUrl:
+      process.env.NEXT_PUBLIC_SOCCER_CHESS_URL ||
+      "https://soccer-chess.deepbraintechnology.com/",
   },
 ];
 

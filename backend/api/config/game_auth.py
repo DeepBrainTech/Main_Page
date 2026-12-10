@@ -41,6 +41,22 @@ GAME_AUTH_ENTRIES: tuple[GameAuthEntry, ...] = (
         track_daily_play=True,
         has_session=True,
     ),
+    # game_key matches the existing brain-games tile key; api_slug and audience
+    # are used by the game backends (NO_KING_CHESS_* / SOCCER_CHESS_* settings).
+    GameAuthEntry(
+        "no-king-chess",
+        "no-king-chess",
+        "NO_KING_CHESS",
+        "no-king-chess",
+        has_session=True,
+    ),
+    GameAuthEntry(
+        "soccer_chess",
+        "soccer-chess",
+        "SOCCER_CHESS",
+        "soccer-chess",
+        has_session=True,
+    ),
     GameAuthEntry(
         "chess-tourmaster",
         "chess-tourmaster",
