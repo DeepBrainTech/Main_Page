@@ -1,42 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Baloo_2, Baloo_Bhai_2, Geist, Geist_Mono, Outfit, Titan_One } from "next/font/google";
-import "@fontsource-variable/bricolage-grotesque/wght.css";
+import "./fonts.css";
 import "./globals.css";
 import { defaultLocale } from "../i18n-config";
 import { getSiteUrl } from "@/lib/seo";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const titanOne = Titan_One({
-  variable: "--font-titan-one",
-  subsets: ["latin"],
-  weight: "400",
-});
-
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin"],
-});
-
-const baloo = Baloo_Bhai_2({
-  variable: "--font-baloo",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-});
-
-const baloo2 = Baloo_2({
-  variable: "--font-baloo-2",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-});
 
 export const metadata: Metadata = {
   metadataBase: getSiteUrl(),
@@ -99,7 +65,7 @@ export default function RootLayout({
   return (
     <html lang={defaultLocale}>
       <body
-          className={`${geistSans.variable} ${geistMono.variable} ${titanOne.variable} ${outfit.variable} ${baloo.variable} ${baloo2.variable} antialiased`}
+          className="antialiased"
           suppressHydrationWarning
       >
         {children}

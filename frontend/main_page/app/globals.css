@@ -1,7 +1,13 @@
 @import "tailwindcss";
 
 :root {
+  --font-geist-sans: "Geist Variable";
+  --font-geist-mono: "Geist Mono Variable";
+  --font-titan-one: "Titan One";
+  --font-outfit: "Outfit Variable";
   --font-bricolage-grotesque: "Bricolage Grotesque Variable";
+  --font-baloo: "Baloo Bhai 2 Variable";
+  --font-baloo-2: "Baloo 2 Variable";
 
   /* 与侧栏一致的简体 UI 黑体系（PingFang / 微软雅黑 等），供 `.locale-zh` 与各覆盖规则复用 */
   --font-zh-ui:
