@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  --font-bricolage-grotesque: "Bricolage Grotesque Variable";
+
   /* 与侧栏一致的简体 UI 黑体系（PingFang / 微软雅黑 等），供 `.locale-zh` 与各覆盖规则复用 */
   --font-zh-ui:
     "PingFang SC", "PingFang TC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC",
