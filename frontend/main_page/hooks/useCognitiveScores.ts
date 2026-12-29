@@ -3,11 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import type { CognitiveDimensionKey } from "@/types/cognitive";
 import { DEFAULT_RADAR_SCORES } from "@/config/dimensions";
-import { fetchCognitiveScores, updateCognitiveScores, type CognitiveScoresData } from "@/services/userApi";
+import { fetchCognitiveScores } from "@/services/userApi";
 
-/**
- * 六维认知分数：从后端获取，更新后写回后端
- */
+/** Loads the cognitive scores displayed on the dashboard. */
 export function useCognitiveScores() {
   const [scores, setScores] = useState<Record<CognitiveDimensionKey, number>>(DEFAULT_RADAR_SCORES);
   const [loading, setLoading] = useState(true);
@@ -25,7 +23,7 @@ export function useCognitiveScores() {
         spatial: data.spatial ?? 0,
       });
     } catch {
-      // 保持默认 0
+      // Keep the default scores when the request fails.
     } finally {
       setLoading(false);
     }
@@ -35,15 +33,5 @@ export function useCognitiveScores() {
     load();
   }, [load]);
 
-  const updateDimension = useCallback(async (dimension: CognitiveDimensionKey, value: number) => {
-    const next = { ...scores, [dimension]: value };
-    setScores(next);
-    try {
-      await updateCognitiveScores({ [dimension]: value });
-    } catch {
-      setScores(scores);
-    }
-  }, [scores]);
-
-  return { scores, loading, refresh: load, updateDimension };
+  return { scores, loading, refresh: load };
 }

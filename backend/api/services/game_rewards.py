@@ -54,21 +54,28 @@ def claim_level_reward(db: Session, token: str, api_slug: str) -> dict:
     user = db.query(User).filter(User.id == user_id, User.is_active.is_(True)).first()
     if user is None:
         raise HTTPException(status_code=404, detail="unknown_reward_account")
-    # Keep the game/level identity stable across retries and reward configuration changes.
     lock_account(db, user_id)
-    request_id = uuid5(NAMESPACE_URL, f"{entry.game_key}:first-clear:{level}")
-    operation = f"{entry.game_key}.{rule.ledger_operation}"
+    receipt = credit_first_clear(db, user_id, entry.game_key, level)
+    db.commit()
+    return {**receipt, "assets": get_asset_balances(db, user_id)}
+
+
+def credit_first_clear(db: Session, user_id: int, game_key: str, level: int) -> dict:
+    """Credit a first clear under the caller's account lock and transaction."""
+    rule = GAME_LEVEL_REWARDS[game_key]
+    if not rule.first_level <= level <= rule.last_level:
+        raise HTTPException(status_code=422, detail="invalid_level")
+    request_id = uuid5(NAMESPACE_URL, f"{game_key}:first-clear:{level}")
+    operation = f"{game_key}.{rule.ledger_operation}"
     payload = {"level": level}
     previous = replay_operation(db, user_id, request_id, operation, payload)
     rewards = previous if previous is not None else dict(rule.rewards)
     if previous is None:
         credit_assets(db, user_id, rewards, source=operation, request_id=str(request_id))
         save_operation(db, user_id, request_id, operation, payload, rewards)
-    db.commit()
     return {
-        "game_key": entry.game_key,
+        "game_key": game_key,
         "level": level,
         "rewards": rewards,
         "already_claimed": previous is not None,
-        "assets": get_asset_balances(db, user_id),
     }

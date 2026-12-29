@@ -1,380 +1,278 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
-import { useReportTestChrome } from "../test-ui";
+import Countdown from "../test-ui/Countdown";
+import ResultCard from "../test-ui/ResultCard";
+import { useMixedQuestion } from "../quest/QuestRunContext";
 
-type Phase = "intro" | "practice" | "formal";
-type ScreenState = "idle" | "waiting" | "ready" | "tooSoon" | "wrongKey" | "recorded";
-type Direction = "up" | "down" | "left" | "right";
-type AgeBandId = "children" | "teens" | "youngAdults" | "middleAged" | "seniors";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
+import { useFormatter, useTranslations } from "next-intl";
+import type { TestLevel } from "../testGames";
+import CognitiveTestFrame from "../test-ui/CognitiveTestFrame";
+import CognitiveTestReadyButton from "../test-ui/CognitiveTestReadyButton";
+import StimulusShapeIcon from "../test-ui/StimulusShapeIcon";
+import { stimulusShapes } from "../test-ui/stimulusShapes";
+import { fullScreenGoldButtonClass, fullScreenMainButtonClass } from "../test-ui/testTheme";
+import {
+  buildChoiceTrials, CHOICE_TRIAL_COUNT, choiceColors, choiceKeys, choiceLevels, scoreChoiceReaction,
+  type ChoiceResponse, type ChoiceTarget, type Direction,
+} from "./choiceReactionMetrics";
+import styles from "./ReactionArrowKey.module.css";
 
-interface AgeNormRange {
-  min: number;
-  max: number;
-}
-
-const DIRECTIONS: Direction[] = ["up", "down", "left", "right"];
-const DIRECTION_SYMBOLS: Record<Direction, string> = {
-  up: "↑",
-  down: "↓",
-  left: "←",
-  right: "→",
+type Stage = "intro" | "countdown" | "waiting" | "target" | "feedback" | "practiceDone" | "result";
+type Run = {
+  stage: Stage;
+  practice: boolean;
+  trials: ChoiceTarget[];
+  responses: ChoiceResponse[];
+  falseStarts: number;
+  feedback: "correct" | "incorrect" | "early" | null;
+  lastTarget?: ChoiceTarget;
+  seconds: number;
 };
+const initialRun: Run = { stage: "intro", practice: true, trials: [], responses: [], falseStarts: 0, feedback: null, seconds: 3 };
 
-const FORMAL_TRIAL_COUNT = 5;
-const TOO_SOON_FLASH_MS = 900;
-const WRONG_KEY_FLASH_MS = 900;
-const INTER_TRIAL_DELAY_MS = 800;
-
-const AGE_NORMS: Record<AgeBandId, AgeNormRange> = {
-  children: { min: 810, max: 1010 },
-  teens: { min: 670, max: 670 },
-  youngAdults: { min: 236, max: 570 },
-  middleAged: { min: 479, max: 550 },
-  seniors: { min: 595, max: 700 },
-};
-
-function clamp(value: number, min: number, max: number) {
-  if (value < min) return min;
-  if (value > max) return max;
-  return value;
-}
-
-function parseAge(dateOfBirth?: string | null) {
-  if (!dateOfBirth) return null;
-  const [yearStr, monthStr, dayStr] = dateOfBirth.split("-");
-  const year = Number(yearStr);
-  const month = Number(monthStr);
-  const day = Number(dayStr);
-  if (!year || !month || !day) return null;
-
-  const now = new Date();
-  let age = now.getFullYear() - year;
-  const monthDiff = now.getMonth() + 1 - month;
-  const dayDiff = now.getDate() - day;
-  if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) age -= 1;
-  return age >= 0 ? age : null;
-}
-
-function resolveAgeBand(age: number | null): AgeBandId | null {
-  if (age == null) return null;
-  if (age >= 6 && age <= 14) return "children";
-  if (age >= 15 && age <= 18) return "teens";
-  if (age >= 19 && age <= 30) return "youngAdults";
-  if (age >= 31 && age <= 59) return "middleAged";
-  if (age >= 60) return "seniors";
-  return null;
-}
-
-function mean(values: number[]) {
-  if (values.length === 0) return 0;
-  return values.reduce((sum, value) => sum + value, 0) / values.length;
-}
-
-function median(values: number[]) {
-  if (values.length === 0) return 0;
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
-}
-
-function computeStabilityScore(values: number[]) {
-  if (values.length <= 1) return 100;
-  const avg = mean(values);
-  const variance = values.reduce((sum, value) => sum + (value - avg) ** 2, 0) / values.length;
-  const std = Math.sqrt(variance);
-  return Math.round(100 * clamp((120 - std) / 120, 0, 1));
-}
-
-function mapReactionToScore(rtMs: number, ageBand: AgeBandId | null) {
-  if (ageBand == null) {
-    return Math.round(100 * clamp((700 - rtMs) / (700 - 236), 0, 1));
-  }
-
-  const norm = AGE_NORMS[ageBand];
-  if (norm.max === norm.min) {
-    if (rtMs <= norm.min) return 100;
-    const normalized = clamp((norm.min + 300 - rtMs) / 300, 0, 1);
-    return Math.round(20 + normalized * 80);
-  }
-
-  const normalized = clamp((norm.max - rtMs) / (norm.max - norm.min), 0, 1);
-  return Math.round(20 + normalized * 80);
-}
-
-function keyToDirection(key: string): Direction | null {
-  if (key === "ArrowUp") return "up";
-  if (key === "ArrowDown") return "down";
-  if (key === "ArrowLeft") return "left";
-  if (key === "ArrowRight") return "right";
-  return null;
-}
-
-function randomDirection() {
-  const index = Math.floor(Math.random() * DIRECTIONS.length);
-  return DIRECTIONS[index];
-}
-
-export default function ReactionArrowKey({
-  onComplete,
-  dateOfBirth,
-}: {
-  onComplete: (score: number) => void;
+export default function ReactionArrowKey({ onComplete, dateOfBirth, level = 1 }: {
+  onComplete: () => void;
   dateOfBirth?: string | null;
+  level?: TestLevel;
 }) {
+  const mixed = useMixedQuestion();
   const t = useTranslations("test.reaction");
-  const [phase, setPhase] = useState<Phase>("intro");
-  const [screenState, setScreenState] = useState<ScreenState>("idle");
-  const [targetDirection, setTargetDirection] = useState<Direction | null>(null);
-  const [formalIndex, setFormalIndex] = useState(0);
-  const [trialResults, setTrialResults] = useState<number[]>([]);
-  const [practiceResult, setPracticeResult] = useState<number | null>(null);
-
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lockRef = useRef(false);
-  const startTimeRef = useRef<number | null>(null);
-
-  const ageBand = useMemo(() => resolveAgeBand(parseAge(dateOfBirth)), [dateOfBirth]);
-
-  useReportTestChrome(
-    phase === "intro"
-      ? { screen: "intro" }
-      : {
-          screen: "active",
-          questionCurrent: phase === "formal" ? formalIndex + 1 : 1,
-          questionTotal: phase === "formal" ? FORMAL_TRIAL_COUNT : 1,
-        }
-  );
+  const test = useTranslations("test");
+  const game = useTranslations("gameDetails");
+  const format = useFormatter();
+  const [run, setRun] = useState<Run>(() => mixed ? { ...initialRun, stage: "waiting", practice: false, trials: buildChoiceTrials(level, false) } : initialRun);
+  const [virtualKeyboard, setVirtualKeyboard] = useState(true);
+  const onset = useRef<number | null>(null);
+  const focusStage = useRef<HTMLDivElement>(null);
+  const practiceHeading = useRef<HTMLHeadingElement>(null);
+  const retry = useRef<HTMLButtonElement>(null);
+  const { stage, practice, responses, seconds } = run;
+  const { targets, prompt, practicePass } = choiceLevels[level];
+  const target = run.trials[responses.length];
+  const passed = responses.filter(({ correct }) => correct).length >= practicePass;
+  const intro = stage === "intro";
+  const active = stage === "waiting" || stage === "target";
+  const done = stage === "practiceDone";
+  const report = stage === "result" ? scoreChoiceReaction(level, responses, dateOfBirth) : null;
+  const time = (value: number | null) => value === null ? t("unavailable")
+    : t("milliseconds", { value: format.number(value, { maximumFractionDigits: 0 }) });
+  const keyLabel = (item: ChoiceTarget) => t("choiceKeyLabel", {
+    key: choiceKeys[item.direction].key.toUpperCase(), arrow: choiceKeys[item.direction].arrow, target: t(item.label),
+  });
 
   useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
+    const images = new Set(targets.map(({ shape }) => stimulusShapes[shape]));
+    images.forEach((src) => preload(src, { as: "image", crossOrigin: "anonymous" }));
+  }, [targets]);
+
+  const start = useCallback((isPractice: boolean) => {
+    setRun({ ...initialRun, stage: "countdown", practice: isPractice, trials: buildChoiceTrials(level, isPractice) });
+  }, [level]);
+
+  useLayoutEffect(() => {
+    if (stage === "target") {
+      // Start the measurement in the rendering frame after the target is committed.
+      const frame = requestAnimationFrame(() => { onset.current = performance.now(); });
+      return () => {
+        cancelAnimationFrame(frame);
+        onset.current = null;
+      };
+    }
+    if (stage !== "countdown" && stage !== "waiting" && stage !== "feedback") return;
+    const timer = window.setTimeout(() => {
+      if (stage === "feedback" && mixed?.answer(run.feedback === "correct")) return;
+      setRun((state) => {
+        if (state.stage !== stage) return state;
+        if (stage === "countdown") {
+          return seconds > 1 ? { ...state, seconds: seconds - 1 } : { ...state, stage: "target" };
+        }
+        if (stage === "waiting") return { ...state, stage: "target" };
+        const next = state.responses.length < state.trials.length ? "waiting"
+          : state.practice ? "practiceDone" : "result";
+        return { ...state, stage: next };
+      });
+    }, stage === "waiting" ? 1000 + Math.random() * 2000 : stage === "countdown" ? 1000 : 700);
+    return () => window.clearTimeout(timer);
+  }, [mixed, responses, run.feedback, stage, seconds]);
+
+  const respond = useCallback((direction: Direction) => {
+    if (document.hidden) return;
+    const elapsed = onset.current === null ? -1 : performance.now() - onset.current;
+    setRun((state) => {
+      if (state.stage !== "waiting" && state.stage !== "target") return state;
+      if (state.stage === "waiting" || elapsed < 0) {
+        return { ...state, stage: "feedback", feedback: "early", falseStarts: state.falseStarts + 1 };
+      }
+      const trial = state.trials[state.responses.length];
+      const correct = direction === trial.direction;
+      return {
+        ...state, stage: "feedback", feedback: correct ? "correct" : "incorrect", lastTarget: trial,
+        responses: [...state.responses, { correct, rtMs: elapsed }],
+      };
+    });
   }, []);
-
-  const clearPendingTimer = () => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-  };
-
-  const scheduleRound = () => {
-    clearPendingTimer();
-    lockRef.current = false;
-    startTimeRef.current = null;
-    setTargetDirection(null);
-    setScreenState("waiting");
-
-    const delay = 2000 + Math.random() * 3000;
-    timerRef.current = setTimeout(() => {
-      const direction = randomDirection();
-      setTargetDirection(direction);
-      setScreenState("ready");
-      startTimeRef.current = performance.now();
-    }, delay);
-  };
-
-  const finishFormal = (results: number[]) => {
-    const medianRt = Math.round(median(results));
-    const bestRt = Math.round(Math.min(...results));
-    const medianScore = mapReactionToScore(medianRt, ageBand);
-    const bestScore = mapReactionToScore(bestRt, ageBand);
-    const stabilityScore = computeStabilityScore(results);
-    const finalScore = Math.round(medianScore * 0.7 + bestScore * 0.2 + stabilityScore * 0.1);
-    timerRef.current = setTimeout(() => {
-      onComplete(clamp(finalScore, 0, 100));
-    }, INTER_TRIAL_DELAY_MS);
-  };
-
-  const startPractice = () => {
-    setPracticeResult(null);
-    setTrialResults([]);
-    setFormalIndex(0);
-    setPhase("practice");
-    scheduleRound();
-  };
-
-  const startFormal = () => {
-    setTrialResults([]);
-    setFormalIndex(0);
-    setPhase("formal");
-    scheduleRound();
-  };
-
-  const flashTooSoon = () => {
-    clearPendingTimer();
-    lockRef.current = true;
-    startTimeRef.current = null;
-    setTargetDirection(null);
-    setScreenState("tooSoon");
-    timerRef.current = setTimeout(() => {
-      lockRef.current = false;
-      if (phase === "practice" || phase === "formal") scheduleRound();
-    }, TOO_SOON_FLASH_MS);
-  };
-
-  const flashWrongKey = () => {
-    clearPendingTimer();
-    lockRef.current = true;
-    startTimeRef.current = null;
-    setScreenState("wrongKey");
-    timerRef.current = setTimeout(() => {
-      lockRef.current = false;
-      if (phase === "practice" || phase === "formal") scheduleRound();
-    }, WRONG_KEY_FLASH_MS);
-  };
-
-  const recordReaction = (rtMs: number) => {
-    clearPendingTimer();
-    lockRef.current = true;
-    setScreenState("recorded");
-
-    if (phase === "practice") {
-      setPracticeResult(rtMs);
-      timerRef.current = setTimeout(() => {
-        lockRef.current = false;
-        scheduleRound();
-      }, INTER_TRIAL_DELAY_MS);
-      return;
-    }
-
-    const nextResults = [...trialResults, rtMs];
-    setTrialResults(nextResults);
-
-    if (formalIndex + 1 >= FORMAL_TRIAL_COUNT) {
-      finishFormal(nextResults);
-      return;
-    }
-
-    timerRef.current = setTimeout(() => {
-      lockRef.current = false;
-      setFormalIndex((value) => value + 1);
-      scheduleRound();
-    }, INTER_TRIAL_DELAY_MS);
-  };
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      const inputDirection = keyToDirection(event.key);
-      if (!inputDirection) return;
-      if (phase !== "practice" && phase !== "formal") return;
-
+      if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (!active) return;
+      const key = event.key.toLowerCase();
+      const match = targets.find(({ direction }) => key === choiceKeys[direction].key || event.key === choiceKeys[direction].eventKey);
+      if (!match) return;
       event.preventDefault();
-      if (lockRef.current) return;
-
-      if (screenState === "waiting") {
-        flashTooSoon();
-        return;
-      }
-
-      if (screenState !== "ready" || startTimeRef.current == null || targetDirection == null) return;
-      if (inputDirection !== targetDirection) {
-        flashWrongKey();
-        return;
-      }
-
-      const rtMs = Math.round(Math.max(0, performance.now() - startTimeRef.current));
-      recordReaction(rtMs);
+      if (!event.repeat) respond(match.direction);
     };
-
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [phase, screenState, targetDirection, trialResults, formalIndex, ageBand]);
+  }, [active, respond, targets]);
 
-  const screenClass =
-    screenState === "waiting"
-      ? "bg-gray-300 text-gray-800"
-      : screenState === "ready"
-        ? "bg-emerald-500 text-white"
-        : screenState === "tooSoon" || screenState === "wrongKey"
-          ? "bg-red-500 text-white"
-          : screenState === "recorded"
-            ? "bg-sky-500 text-white"
-            : "bg-gray-200 text-gray-700";
-
-  const screenLabel =
-    screenState === "waiting"
-      ? t("arrowWaiting")
-      : screenState === "ready"
-        ? t("arrowPressNow")
-        : screenState === "tooSoon"
-          ? t("tooSoon")
-          : screenState === "wrongKey"
-            ? t("arrowWrongKey")
-            : screenState === "recorded"
-              ? t("recorded")
-              : t("arrowReady");
-
-  if (phase === "intro") {
-    return (
-      <div className="rounded-xl bg-white p-6 shadow-md">
-        <h4 className="mb-2 font-semibold text-gray-800">{t("arrowTitle")}</h4>
-        <p className="mb-3 text-sm text-gray-600">{t("arrowDesc")}</p>
-        <ul className="mb-4 list-disc space-y-1 pl-5 text-sm text-gray-600">
-          <li>{t("arrowRulePractice")}</li>
-          <li>{t("arrowRuleFormal")}</li>
-          <li>{t("arrowRuleNoEarly")}</li>
-          <li>{t("arrowRuleMatch")}</li>
-          <li>{t("arrowRuleReference")}</li>
-        </ul>
-        <button
-          type="button"
-          onClick={startPractice}
-          className="rounded-lg bg-[#5E81AC] px-4 py-2 text-white"
-        >
-          {t("startPractice")}
-        </button>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (stage === "countdown") focusStage.current?.focus({ preventScroll: true });
+    if (stage === "practiceDone") (passed ? practiceHeading : retry).current?.focus({ preventScroll: true });
+  }, [passed, stage]);
 
   return (
-    <div className="rounded-xl bg-white p-6 shadow-md">
-      <h4 className="mb-2 font-semibold text-gray-800">
-        {phase === "practice" ? t("arrowPracticeTitle") : t("arrowTitle")}
-      </h4>
-      <span className="mb-3 inline-flex rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600">
-        {phase === "practice" ? t("practiceBadge") : t("formalBadge")}
-      </span>
-
-      {phase === "practice" && <p className="mb-3 text-sm text-gray-600">{t("arrowPracticeDesc")}</p>}
-      {phase === "formal" && (
-        <p className="mb-2 text-xs text-gray-500">
-          {t("formalProgress", { current: formalIndex + 1, total: FORMAL_TRIAL_COUNT })}
-        </p>
+    <CognitiveTestFrame
+      title={t("choiceTitle")}
+      current={practice ? 0 : responses.length}
+      total={CHOICE_TRIAL_COUNT}
+      practice={practice}
+      onClose={onComplete}
+    >
+      {intro && (
+        <>
+          <div className="mt-3 space-y-3 leading-[normal]">
+            <h2 ref={practiceHeading} tabIndex={-1} className="text-xl font-medium outline-none">{game("howToPlay")}</h2>
+            <p>{t.rich("choiceOneTarget", { strong: (text) => <strong>{text}</strong> })}</p>
+            <p>{t.rich("choiceTask", { strong: (text) => <strong>{text}</strong> })}</p>
+            <p>{t("choiceGuide")}</p>
+            <ul className="list-disc space-y-3 ps-6">
+              <li>{t.rich("choiceKeys", { strong: (text) => <strong>{text}</strong> })}</li>
+              <li className="font-semibold">{t("choiceDirections")}</li>
+            </ul>
+          </div>
+          <button type="button" data-modal-autofocus onClick={() => start(true)}
+            className={`${fullScreenMainButtonClass} ${fullScreenGoldButtonClass} ${styles.start} self-center`}>
+            {test("startPractice")}
+          </button>
+        </>
       )}
 
-      <div
-        className={`flex h-48 w-full flex-col items-center justify-center rounded-xl transition ${screenClass}`}
-      >
-        <span className="mb-2 text-lg font-semibold">{screenLabel}</span>
-        <span className="text-6xl font-bold leading-none">
-          {screenState === "ready" && targetDirection ? DIRECTION_SYMBOLS[targetDirection] : "·"}
-        </span>
-      </div>
+      {!intro && !report && (
+        <>
+          <div className="mt-3 space-y-3 leading-[normal]">
+            <h2 ref={practiceHeading} tabIndex={-1} className="text-xl font-medium outline-none">{practice ? game("howToPlay") : t(prompt)}</h2>
+            {practice && <p>{t(prompt)}</p>}
+            <ul className="flex flex-wrap gap-x-4 gap-y-2" aria-label={t("choiceGuide")}>
+              {targets.map((item) => (
+                <li key={item.direction}>
+                  <kbd>{choiceKeys[item.direction].key.toUpperCase()} / {choiceKeys[item.direction].arrow}</kbd>
+                  {" = "}<strong>{t(item.label)}</strong>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-      {phase === "practice" && (
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <div className="text-sm">
-            {practiceResult == null ? (
-              <p className="font-semibold text-gray-600">{t("arrowPracticeHint")}</p>
-            ) : (
-              <p className="font-semibold text-emerald-600">
-                {t("arrowPracticeResult", { value: practiceResult })}
+          <div ref={focusStage} tabIndex={-1} className={styles.board} data-choice-stage={stage} data-practice={practice}>
+            {stage === "countdown" && <Countdown seconds={seconds} />}
+            {stage === "target" && target && (
+              <div
+                className={styles.stimulus}
+                role="img"
+                aria-label={t(target.label)}
+                data-choice-target={target.label}
+                data-choice-direction={target.direction}
+              >
+                <span className={styles.symbol}>
+                  <StimulusShapeIcon shape={target.shape} color={choiceColors[target.color]} />
+                </span>
+              </div>
+            )}
+            {stage === "feedback" && (practice || run.feedback === "early") && (
+              <p role="status">
+                {t(run.feedback === "early" ? "choiceEarly" : run.feedback === "correct" ? "choiceCorrect" : "choiceIncorrect")}
+                {practice && run.feedback === "incorrect" && run.lastTarget && (
+                  <span className="mt-1 block text-sm">{keyLabel(run.lastTarget)}</span>
+                )}
+              </p>
+            )}
+            {done && (
+              <p role="status">
+                {t(passed ? "choicePracticePassed" : "choicePracticeRetry", {
+                  correct: responses.filter(({ correct }) => correct).length, total: targets.length, required: practicePass,
+                })}
               </p>
             )}
           </div>
-          <button
-            type="button"
-            onClick={startFormal}
-            className="rounded-lg bg-emerald-500 px-4 py-2 text-white hover:bg-emerald-600"
-          >
-            {t("startFormal")}
-          </button>
+
+          {!done && (
+            <div className={styles.controls}>
+              {virtualKeyboard && (
+                <div className={styles.keyboard} role="group" aria-label={t("choiceVirtualKeyboard")}>
+                  {targets.map((item) => (
+                    <button
+                      type="button"
+                      key={item.direction}
+                      data-direction={item.direction}
+                      className={styles.key}
+                      aria-label={keyLabel(item)}
+                      aria-disabled={!active}
+                      onClick={() => respond(item.direction)}
+                    >
+                      <span className={`${styles.keyArrow} font-app-body`} aria-hidden="true">
+                        {item.direction === "left" || item.direction === "right" ? choiceKeys.up.arrow : choiceKeys[item.direction].arrow}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              <label className={styles.switch}>
+                <input type="checkbox" role="switch" checked={virtualKeyboard}
+                  onChange={(event) => setVirtualKeyboard(event.currentTarget.checked)} className="peer sr-only" />
+                <span className={styles.switchTrack} aria-hidden="true" />
+                {t("choiceVirtualKeyboard")}
+              </label>
+            </div>
+          )}
+
+          {done && !passed && (
+            <button ref={retry} type="button" onClick={() => start(true)}
+              className={`${fullScreenMainButtonClass} ${fullScreenGoldButtonClass} mt-8 self-center`}>
+              {t("choiceRetry")}
+            </button>
+          )}
+        </>
+      )}
+
+      {practice && (
+        <div className="mt-auto pt-8 text-center">
+          <CognitiveTestReadyButton disabled={!done || !passed} onClick={() => start(false)}>
+            {t("readyButton")}
+          </CognitiveTestReadyButton>
         </div>
       )}
-    </div>
+
+      {report && (
+        <ResultCard title={t("choiceResult")} stars={report.stars}
+          questScore={!report.lowAccuracy && report.median !== null ? { ...report, total: CHOICE_TRIAL_COUNT } : null}
+          notice={report.stars === null && t(report.lowAccuracy ? "choiceLowAccuracy" : report.median === null ? "choiceNoTimes" : "ageUnavailable")}
+          extra={report.ageBand && t("ageBand", { band: report.ageBand })}
+          summary={[
+              [t("choiceMedian"), time(report.median)],
+              [t("choiceAccuracy"), format.number(report.accuracy, { style: "percent" })],
+              [t("choiceCorrectResponses"), t("validTrialCount", { count: report.correct, total: CHOICE_TRIAL_COUNT })],
+          ]}
+          details={[
+              [t("choiceIncorrectResponses"), report.incorrect],
+              [t("choiceFastest"), time(report.fastest)],
+              [t("choiceSlowest"), time(report.slowest)],
+              [t("falseStarts"), run.falseStarts],
+          ]}>
+          <button type="button" onClick={onComplete}>{t("done")}</button>
+        </ResultCard>
+      )}
+    </CognitiveTestFrame>
   );
 }

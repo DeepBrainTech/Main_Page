@@ -1,0 +1,153 @@
+.content {
+  line-height: normal;
+}
+
+.task {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+}
+
+.task h2 {
+  font-size: 1.25rem;
+  font-weight: 500;
+  outline: none;
+}
+
+.task strong,
+.task dt,
+.task h3 {
+  font-weight: 600;
+}
+
+.task dt,
+.task h3 {
+  color: #a05d29;
+}
+
+.task > button {
+  align-self: center;
+  margin-top: auto;
+}
+
+.definitions,
+.example,
+.statements {
+  width: 100%;
+  max-width: 28.75rem;
+  margin-inline: auto;
+}
+
+.definitions {
+  display: grid;
+  gap: clamp(1.25rem, 5dvh, 2.5rem);
+  margin-block: clamp(1rem, 6dvh, 3rem) 1rem;
+}
+
+.definitions dd {
+  margin-top: 0.5rem;
+}
+
+.carousel {
+  display: grid;
+  grid-template-columns: 3.75rem minmax(0, 1fr) 3.75rem;
+  gap: 1rem;
+  align-items: center;
+  margin-block: clamp(1rem, 7.4dvh, 3.75rem);
+  min-height: min(23.75rem, 47dvh);
+}
+
+.carousel button:last-child {
+  grid-column: 3;
+}
+
+.example {
+  grid-column: 2;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.example .statements p:last-child {
+  margin-top: 1.25rem;
+}
+
+.correct,
+.reminder,
+.choices {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.reminder {
+  gap: 0.75rem;
+}
+
+.option {
+  padding: 0.5rem 1rem;
+  border: 2px solid #ffb42380;
+  border-radius: 1rem;
+  box-shadow: 0 4px 4px #ffb42340;
+  background: white;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.correct .option {
+  border-color: #7ccf00;
+  background: #7ccf001a;
+  box-shadow: 0 2px 2px 2px #7ccf0080;
+}
+
+.task > .statements {
+  max-width: 23.75rem;
+  margin-top: clamp(1.5rem, 11dvh, 5.5rem);
+}
+
+.task > .statements p + p {
+  margin-top: 0.5rem;
+}
+
+.choices {
+  justify-content: center;
+  margin-block: auto clamp(1.5rem, 8.4dvh, 4.25rem);
+  gap: clamp(0.75rem, 4vw, 2.5rem);
+}
+
+.choices + button {
+  margin-top: 0;
+}
+
+.choices button:hover {
+  background: #fff0b680;
+}
+
+.choices button[aria-pressed="true"] {
+  background: #ffe47a;
+}
+
+@media (max-width: 40rem) {
+  .carousel {
+    grid-template-columns: 1fr 1fr;
+    min-height: auto;
+    margin-block: 1rem;
+  }
+
+  .example {
+    grid-area: 1 / 1 / 2 / 3;
+    gap: 1rem;
+  }
+
+  .carousel button:last-child {
+    grid-column: 2;
+    justify-self: end;
+  }
+
+  .option {
+    padding-inline: 0.75rem;
+    font-size: 1rem;
+  }
+}

@@ -1,0 +1,29 @@
+.countdown {
+  display: grid;
+  place-items: center;
+  color: #242e38;
+  font-size: 2.75rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.countdown > * {
+  grid-area: 1 / 1;
+}
+
+.clockProgress {
+  stroke-dasharray: 1 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .clockProgress {
+    animation: choiceCountdown 3s linear forwards;
+  }
+}
+
+@keyframes choiceCountdown {
+  to {
+    stroke-dasharray: 0 1;
+    stroke-dashoffset: -1;
+  }
+}

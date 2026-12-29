@@ -1,6 +1,6 @@
 import { test as base, expect, type Request } from "@playwright/test";
 
-type ApiState = { signedIn: boolean; logoutCalls: number; username: string };
+type ApiState = { signedIn: boolean; logoutCalls: number; username: string; dateOfBirth: string };
 
 /** Browser smoke tests exercise the UI contract without real accounts or services. */
 export const test = base.extend<{ api: ApiState; waitForPageRequests: () => Promise<void> }>({
@@ -32,7 +32,7 @@ export const test = base.extend<{ api: ApiState; waitForPageRequests: () => Prom
     page.off("requestfailed", onFinished);
   },
   api: [async ({ context, page, baseURL }, use) => {
-    const api: ApiState = { signedIn: true, logoutCalls: 0, username: "CI Preview" };
+    const api: ApiState = { signedIn: true, logoutCalls: 0, username: "CI Preview", dateOfBirth: "2000-01-01" };
     const unexpected: string[] = [];
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -59,7 +59,7 @@ export const test = base.extend<{ api: ApiState; waitForPageRequests: () => Prom
       if (pathname === "/api/auth/me" || pathname === "/api/auth/verify") {
         if (!api.signedIn) return route.fulfill({ status: 401, json: { detail: "unauthorized" } });
         return route.fulfill({ json: {
-          id: 1, username: api.username, email: "preview@example.test", date_of_birth: "2000-01-01",
+          id: 1, username: api.username, email: "preview@example.test", date_of_birth: api.dateOfBirth,
           country: "US", avatar_url: null, membership_plan: "free", membership_expires_at: null,
           stripe_subscription_id: null,
         } });
@@ -81,6 +81,10 @@ export const test = base.extend<{ api: ApiState; waitForPageRequests: () => Prom
         loadout: { head: null, body: null, hand: null, background: null, limited: null },
       });
       if (pathname === "/api/leaderboard") return respond({ list: [] });
+      if (pathname === "/api/user/quest/progress") return respond({
+        progress: [],
+        scores: { memory: 0, logic: 0, focus: 0, reaction: 0, strategy: 0, spatial: 0 },
+      });
       if (pathname === "/api/games/likes") return respond({ likes: [] });
       if (/^\/api\/games\/[^/]+\/media$/.test(pathname)) return respond({ previews: [], tutorials: [] });
       if (/^\/api\/games\/[^/]+\/achievements(?:\/sync)?$/.test(pathname)) {

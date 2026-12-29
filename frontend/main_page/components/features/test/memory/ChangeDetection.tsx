@@ -1,552 +1,266 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMixedQuestion } from "../quest/QuestRunContext";
+
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import type { TestLevel } from "../testGames";
+import { formatTimerMmSs } from "../test-ui";
+import CognitiveTestFrame from "../test-ui/CognitiveTestFrame";
+import CognitiveTestReadyButton from "../test-ui/CognitiveTestReadyButton";
+import MemoryAnswerOptions from "../test-ui/MemoryAnswerOptions";
 import {
-  TestIntroLayout,
-  TestActiveLayout,
-  TestDualChoiceButtons,
-  formatTimerMmSs,
-  useReportTestChrome,
-} from "../test-ui";
+  fullScreenChoiceButtonClass,
+  fullScreenGoldButtonClass,
+  fullScreenMainButtonClass,
+} from "../test-ui/testTheme";
+import ChangeDetectionResultPanel from "./ChangeDetectionResultPanel";
+import {
+  buildChangeDetectionTrials,
+  CHANGE_DELAY_MS,
+  CHANGE_DETECTION_TRIALS,
+  CHANGE_SAMPLE_MS,
+  scoreChangeDetection,
+  type ChangeDetectionResult,
+  type ChangeResponse,
+  type ChangeTrial,
+} from "./changeDetectionMetrics";
+import styles from "./ChangeDetection.module.css";
 
 interface ChangeDetectionProps {
-  onComplete: (score: number) => void;
+  onComplete: () => void;
   dateOfBirth?: string | null;
+  level?: TestLevel;
 }
 
-interface Trial {
-  setSize: 4 | 6 | 8;
-  hasChange: boolean;
-  sample: number[];
-  probe: number[];
-}
+type Stage = "intro" | "sample" | "delay" | "probe" | "feedback" | "result";
 
-interface SignalStats {
-  hits: number;
-  misses: number;
-  fa: number;
-  cr: number;
-}
+const COLORS = [
+  "#cb0b0a", "#f588c8", "#ff9100", "#ffcf63", "#21873e",
+  "#a3d571", "#3487d9", "#73d8ee", "#9677be", "#d1c4ff",
+];
 
-interface AggregateStats {
-  bySize: Record<4 | 6 | 8, SignalStats>;
-  correct: number;
-  total: number;
-  rtSum: number;
-  rtCount: number;
-  correctRtMs: number[];
-}
-
-type AgeBandId = "earlyChild" | "olderChild" | "youngAdult" | "middleAged" | "seniors";
-
-const GRID_CELLS = 16;
-const FORMAL_COUNTS: Record<4 | 6 | 8, number> = {
-  4: 7,
-  6: 7,
-  8: 6,
-};
-const SAMPLE_MS = 5000;
-const BLANK_MS = 1200;
-const PRACTICE_FEEDBACK_MS = 700;
-const FORMAL_SEED = 20260317;
-const PRACTICE_SEED = 20260318;
-
-const COLORS = ["#EF4444", "#3B82F6", "#22C55E", "#F59E0B", "#8B5CF6", "#06B6D4"];
-
-const AGE_NORMS_K: Record<AgeBandId, [number, number]> = {
-  earlyChild: [1.3, 2.8],
-  olderChild: [2.0, 4.2],
-  youngAdult: [3.5, 4.5],
-  middleAged: [3.0, 3.8],
-  seniors: [1.8, 2.8],
-};
-
-function clampScore(value: number, min: number, max: number) {
-  if (value < min) return min;
-  if (value > max) return max;
-  return value;
-}
-
-// 使用固定 seed 的伪随机，保证题目可复现。
-function mulberry32(seed: number) {
-  let t = seed >>> 0;
-  return () => {
-    t += 0x6d2b79f5;
-    let r = Math.imul(t ^ (t >>> 15), t | 1);
-    r ^= r + Math.imul(r ^ (r >>> 7), r | 61);
-    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function shuffle<T>(arr: T[], rand: () => number) {
-  const out = [...arr];
-  for (let i = out.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(rand() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
-
-function buildTrial(rand: () => number, setSize: 4 | 6 | 8, hasChange: boolean): Trial {
-  const sample = Array.from({ length: GRID_CELLS }, () => -1);
-  const positions = shuffle(Array.from({ length: GRID_CELLS }, (_, i) => i), rand).slice(0, setSize);
-
-  positions.forEach((pos) => {
-    sample[pos] = Math.floor(rand() * COLORS.length);
-  });
-
-  const probe = [...sample];
-  if (hasChange) {
-    const changedPos = positions[Math.floor(rand() * positions.length)];
-    const prevColor = probe[changedPos];
-    let nextColor = prevColor;
-    while (nextColor === prevColor) {
-      nextColor = Math.floor(rand() * COLORS.length);
-    }
-    probe[changedPos] = nextColor;
-  }
-
-  return { setSize, hasChange, sample, probe };
-}
-
-function buildFormalTrials(seed: number): Trial[] {
-  const rand = mulberry32(seed);
-  const sizes: Array<4 | 6 | 8> = [4, 6, 8];
-  const trials: Trial[] = [];
-
-  sizes.forEach((size) => {
-    const total = FORMAL_COUNTS[size];
-    const block: Trial[] = [];
-    for (let i = 0; i < total; i += 1) {
-      const hasChange = i < Math.floor(total / 2);
-      block.push(buildTrial(rand, size, hasChange));
-    }
-    // 按 4 -> 6 -> 8 递进；每个负荷段内做随机顺序。
-    trials.push(...shuffle(block, rand));
-  });
-
-  return trials;
-}
-
-function buildPracticeTrial(seed: number): Trial {
-  const rand = mulberry32(seed);
-  return buildTrial(rand, 4, true);
-}
-
-function zApprox(p: number) {
-  const x = clampScore(p, 1e-6, 1 - 1e-6);
-  const a1 = -39.6968302866538;
-  const a2 = 220.946098424521;
-  const a3 = -275.928510446969;
-  const a4 = 138.357751867269;
-  const a5 = -30.6647980661472;
-  const a6 = 2.50662827745924;
-  const b1 = -54.4760987982241;
-  const b2 = 161.585836858041;
-  const b3 = -155.698979859887;
-  const b4 = 66.8013118877197;
-  const b5 = -13.2806815528857;
-  const c1 = -0.00778489400243029;
-  const c2 = -0.322396458041136;
-  const c3 = -2.40075827716184;
-  const c4 = -2.54973253934373;
-  const c5 = 4.37466414146497;
-  const c6 = 2.93816398269878;
-  const d1 = 0.00778469570904146;
-  const d2 = 0.32246712907004;
-  const d3 = 2.445134137143;
-  const d4 = 3.75440866190742;
-  const pLow = 0.02425;
-  const pHigh = 1 - pLow;
-
-  if (x < pLow) {
-    const q = Math.sqrt(-2 * Math.log(x));
-    return (((((c1 * q + c2) * q + c3) * q + c4) * q + c5) * q + c6) / ((((d1 * q + d2) * q + d3) * q + d4) * q + 1);
-  }
-  if (x <= pHigh) {
-    const q = x - 0.5;
-    const r = q * q;
-    return (((((a1 * r + a2) * r + a3) * r + a4) * r + a5) * r + a6) * q / (((((b1 * r + b2) * r + b3) * r + b4) * r + b5) * r + 1);
-  }
-  const q = Math.sqrt(-2 * Math.log(1 - x));
-  return -(((((c1 * q + c2) * q + c3) * q + c4) * q + c5) * q + c6) / ((((d1 * q + d2) * q + d3) * q + d4) * q + 1);
-}
-
-function calcK(size: 4 | 6 | 8, stats: SignalStats) {
-  const nChange = stats.hits + stats.misses;
-  const nNoChange = stats.fa + stats.cr;
-  const hitRate = (stats.hits + 0.5) / (nChange + 1);
-  const faRate = (stats.fa + 0.5) / (nNoChange + 1);
-  const k = clampScore(size * (hitRate - faRate), 0, size);
-  const dPrime = zApprox(hitRate) - zApprox(faRate);
-  return { k, hitRate, faRate, dPrime };
-}
-
-function normalizeLinear(value: number, min: number, max: number) {
-  if (max <= min) return 50;
-  return clampScore(((value - min) / (max - min)) * 100, 0, 100);
-}
-
-function parseAge(dateOfBirth?: string | null) {
-  if (!dateOfBirth) return null;
-  const [yearStr, monthStr, dayStr] = dateOfBirth.split("-");
-  const year = Number(yearStr);
-  const month = Number(monthStr);
-  const day = Number(dayStr);
-  if (!year || !month || !day) return null;
-  const now = new Date();
-  let age = now.getFullYear() - year;
-  const monthDiff = now.getMonth() + 1 - month;
-  const dayDiff = now.getDate() - day;
-  if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) age -= 1;
-  return age >= 0 ? age : null;
-}
-
-function resolveAgeBand(age: number | null): AgeBandId | null {
-  if (age == null) return null;
-  if (age >= 5 && age <= 9) return "earlyChild";
-  if (age >= 10 && age <= 18) return "olderChild";
-  if (age >= 19 && age <= 30) return "youngAdult";
-  if (age >= 60) return "seniors";
-  if (age >= 31 && age <= 59) return "middleAged";
-  return null;
-}
-
-function computeAgePercentile(kOverall: number, ageBand: AgeBandId | null) {
-  if (ageBand == null) return null;
-  const [low, high] = AGE_NORMS_K[ageBand];
-  return Math.round(normalizeLinear(kOverall, low, high));
-}
-
-export default function ChangeDetection({ onComplete, dateOfBirth }: ChangeDetectionProps) {
-  const t = useTranslations("test.memory");
-
-  const practiceTrial = useMemo(() => buildPracticeTrial(PRACTICE_SEED), []);
-  const formalTrials = useMemo(() => buildFormalTrials(FORMAL_SEED), []);
-
-  const [phase, setPhase] = useState<"intro" | "practice" | "formal">("intro");
-  const [stage, setStage] = useState<"sample" | "blank" | "probe" | "feedback">("sample");
-  const [formalIndex, setFormalIndex] = useState(0);
-  const [isFormalRunning, setIsFormalRunning] = useState(false);
-  const [practiceCorrect, setPracticeCorrect] = useState<boolean | null>(null);
-  const [selectedAnswer, setSelectedAnswer] = useState<boolean | null>(null);
-  const [sampleRemainMs, setSampleRemainMs] = useState(SAMPLE_MS);
-
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const probeStartRef = useRef<number>(0);
-  const aggRef = useRef<AggregateStats>({
-    bySize: {
-      4: { hits: 0, misses: 0, fa: 0, cr: 0 },
-      6: { hits: 0, misses: 0, fa: 0, cr: 0 },
-      8: { hits: 0, misses: 0, fa: 0, cr: 0 },
-    },
-    correct: 0,
-    total: 0,
-    rtSum: 0,
-    rtCount: 0,
-    correctRtMs: [],
-  });
-
-  const currentTrial = phase === "practice" ? practiceTrial : formalTrials[Math.min(formalIndex, formalTrials.length - 1)];
-  const isPractice = phase === "practice";
-  const progressCurrent = isPractice ? 1 : formalIndex + 1;
-  const progressTotal = isPractice ? 1 : formalTrials.length;
-
-  useReportTestChrome(
-    phase === "intro"
-      ? { screen: "intro" }
-      : {
-          screen: "active",
-          questionCurrent: progressCurrent,
-          questionTotal: progressTotal,
-          timerLabel:
-            stage === "sample" && (isPractice || isFormalRunning)
-              ? formatTimerMmSs(sampleRemainMs)
-              : undefined,
-        }
-  );
-
-  const resetAggregator = () => {
-    aggRef.current = {
-      bySize: {
-        4: { hits: 0, misses: 0, fa: 0, cr: 0 },
-        6: { hits: 0, misses: 0, fa: 0, cr: 0 },
-        8: { hits: 0, misses: 0, fa: 0, cr: 0 },
-      },
-      correct: 0,
-      total: 0,
-      rtSum: 0,
-      rtCount: 0,
-      correctRtMs: [],
-    };
-  };
-
-  const startPractice = () => {
-    setPracticeCorrect(null);
-    setSelectedAnswer(null);
-    setSampleRemainMs(SAMPLE_MS);
-    setStage("sample");
-    setPhase("practice");
-  };
-
-  const startFormal = () => {
-    setFormalIndex(0);
-    setIsFormalRunning(false);
-    setSelectedAnswer(null);
-    setSampleRemainMs(SAMPLE_MS);
-    setStage("sample");
-    resetAggregator();
-    setPhase("formal");
-  };
-
-  const beginFormalRun = () => {
-    setSelectedAnswer(null);
-    setSampleRemainMs(SAMPLE_MS);
-    setStage("sample");
-    setIsFormalRunning(true);
-  };
-
-  const finalizeFormal = () => {
-    const k4 = calcK(4, aggRef.current.bySize[4]);
-    const k6 = calcK(6, aggRef.current.bySize[6]);
-    const k8 = calcK(8, aggRef.current.bySize[8]);
-
-    const n4 = aggRef.current.bySize[4].hits + aggRef.current.bySize[4].misses + aggRef.current.bySize[4].fa + aggRef.current.bySize[4].cr;
-    const n6 = aggRef.current.bySize[6].hits + aggRef.current.bySize[6].misses + aggRef.current.bySize[6].fa + aggRef.current.bySize[6].cr;
-    const n8 = aggRef.current.bySize[8].hits + aggRef.current.bySize[8].misses + aggRef.current.bySize[8].fa + aggRef.current.bySize[8].cr;
-    const weightedTotal = n4 + n6 + n8;
-    const kOverall =
-      weightedTotal > 0
-        ? (k4.k * n4 + k6.k * n6 + k8.k * n8) / weightedTotal
-        : (k4.k + k6.k + k8.k) / 3;
-
-    const ageBand = resolveAgeBand(parseAge(dateOfBirth));
-    const agePercentile = computeAgePercentile(kOverall, ageBand);
-    const computedDisplay =
-      agePercentile == null
-        ? Math.round(normalizeLinear(kOverall, 0, 5))
-        : clampScore(agePercentile, 0, 100);
-
-    onComplete(computedDisplay);
-    setIsFormalRunning(false);
-  };
-
-  const recordFormal = (answerChanged: boolean | null, rtMs: number | null) => {
-    const { setSize, hasChange } = currentTrial;
-    const stats = aggRef.current.bySize[setSize];
-
-    const isCorrect = answerChanged !== null && answerChanged === hasChange;
-    if (hasChange) {
-      if (answerChanged) stats.hits += 1;
-      else stats.misses += 1;
-    } else {
-      if (answerChanged) stats.fa += 1;
-      else stats.cr += 1;
-    }
-
-    aggRef.current.total += 1;
-    if (isCorrect) aggRef.current.correct += 1;
-    if (rtMs !== null) {
-      aggRef.current.rtSum += rtMs;
-      aggRef.current.rtCount += 1;
-      if (isCorrect) aggRef.current.correctRtMs.push(rtMs);
-    }
-  };
-
-  const handleAnswer = (answerChanged: boolean) => {
-    if (stage !== "probe") return;
-    const rtMs = Math.max(0, performance.now() - probeStartRef.current);
-    setSelectedAnswer(answerChanged);
-
-    if (phase === "practice") {
-      const correct = answerChanged === currentTrial.hasChange;
-      setPracticeCorrect(correct);
-      setStage("feedback");
-      return;
-    }
-
-    recordFormal(answerChanged, rtMs);
-    if (formalIndex + 1 >= formalTrials.length) {
-      finalizeFormal();
-    } else {
-      setFormalIndex((idx) => idx + 1);
-      setSampleRemainMs(SAMPLE_MS);
-      setStage("sample");
-      setSelectedAnswer(null);
-    }
-  };
-
-  useEffect(() => {
-    if (phase !== "practice" && phase !== "formal") {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-        timerRef.current = null;
-      }
-      if (countdownRef.current) {
-        clearInterval(countdownRef.current);
-        countdownRef.current = null;
-      }
-      return;
-    }
-    if (phase === "formal" && !isFormalRunning) {
-      return;
-    }
-
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-    if (countdownRef.current) {
-      clearInterval(countdownRef.current);
-      countdownRef.current = null;
-    }
-
-    if (stage === "sample") {
-      const endAt = Date.now() + SAMPLE_MS;
-      setSampleRemainMs(SAMPLE_MS);
-      countdownRef.current = setInterval(() => {
-        const remain = Math.max(0, endAt - Date.now());
-        setSampleRemainMs(remain);
-      }, 100);
-      timerRef.current = setTimeout(() => {
-        if (countdownRef.current) {
-          clearInterval(countdownRef.current);
-          countdownRef.current = null;
-        }
-        setSampleRemainMs(0);
-        setStage("blank");
-      }, SAMPLE_MS);
-    } else if (stage === "blank") {
-      timerRef.current = setTimeout(() => {
-        probeStartRef.current = performance.now();
-        setStage("probe");
-      }, BLANK_MS);
-    } else if (stage === "feedback" && phase === "practice") {
-      timerRef.current = setTimeout(() => {
-        setPracticeCorrect(null);
-        setSelectedAnswer(null);
-        setSampleRemainMs(SAMPLE_MS);
-        setStage("sample");
-      }, PRACTICE_FEEDBACK_MS);
-    }
-
-    return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-        timerRef.current = null;
-      }
-      if (countdownRef.current) {
-        clearInterval(countdownRef.current);
-        countdownRef.current = null;
-      }
-    };
-  }, [phase, stage, formalIndex, formalTrials.length, isFormalRunning]);
-
-  const renderBoard = (board: number[]) => (
-    <div className="grid grid-cols-4 gap-2">
-      {board.map((colorIdx, idx) => (
-        <div key={idx} className="flex h-12 w-12 items-center justify-center rounded-lg border border-gray-200 bg-white">
-          {colorIdx >= 0 ? <span className="h-7 w-7 rounded-md" style={{ backgroundColor: COLORS[colorIdx] }} /> : null}
+function ChangeBoard({ board, label }: { board: ChangeTrial["sample"]; label: string }) {
+  return (
+    <div role="img" aria-label={label} className={styles.board} data-change-board="colors">
+      {board.map((token, index) => (
+        <div className={styles.cell} key={index} data-change-cell={token ?? ""}>
+          {token !== null && <span className={styles.token} style={{ backgroundColor: COLORS[token] }} />}
         </div>
       ))}
     </div>
   );
+}
 
-  if (phase === "intro") {
-    return (
-      <TestIntroLayout
-        title={t("cdTitle")}
-        description={t("cdIntro")}
-        onStartPractice={startPractice}
-        onStartTest={startFormal}
-      />
-    );
-  }
+export default function ChangeDetection({ onComplete, dateOfBirth, level = 1 }: ChangeDetectionProps) {
+  const mixed = useMixedQuestion();
+  const t = useTranslations("test.memory");
+  const tTest = useTranslations("test");
+  const tGame = useTranslations("gameDetails");
+  const promptRef = useRef<HTMLParagraphElement>(null);
+  const practiceHeading = useRef<HTMLHeadingElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  const responseStart = useRef<number | null>(null);
+  const roundAdvanced = useRef(false);
+  const formalResponses = useRef<ChangeResponse[]>([]);
+  const [practice, setPractice] = useState(!mixed);
+  const [stage, setStage] = useState<Stage>(mixed ? "sample" : "intro");
+  const [sampleRemainingMs, setSampleRemainingMs] = useState(CHANGE_SAMPLE_MS);
+  const [trials, setTrials] = useState<ChangeTrial[]>(() => mixed ? buildChangeDetectionTrials(level, false, COLORS.length) : []);
+  const [index, setIndex] = useState(0);
+  const [selection, setSelection] = useState<ChangeResponse | null>(null);
+  const [report, setReport] = useState<ChangeDetectionResult | null>(null);
+  const trial = trials[index];
+  const isFeedback = stage === "feedback";
+  const practiceDone = practice && isFeedback;
+  const canAdvance = !practice && stage === "probe" && selection !== null;
 
-  if (phase === "practice" || phase === "formal") {
-    const isPractice = phase === "practice";
-    const progressCurrent = isPractice ? 1 : formalIndex + 1;
-    const progressTotal = isPractice ? 1 : formalTrials.length;
+  const start = (isPractice: boolean) => {
+    formalResponses.current = [];
+    setPractice(isPractice);
+    setTrials(buildChangeDetectionTrials(level, isPractice, COLORS.length));
+    setIndex(0);
+    setSelection(null);
+    setReport(null);
+    setSampleRemainingMs(CHANGE_SAMPLE_MS);
+    setStage("sample");
+  };
 
-    return (
-      <div className="rounded-xl bg-white p-6 shadow-md">
-        <h4 className="mb-2 font-semibold text-gray-800">{isPractice ? t("cdPracticeTitle") : t("cdTitle")}</h4>
-        <p className="mb-1 text-xs font-medium uppercase tracking-wide text-[#5E81AC]">
-          {isPractice ? t("nBackPracticeBadge") : t("cdFormalBadge")}
-        </p>
-        <div className="mb-2 flex items-center justify-center gap-2 text-xs font-semibold text-gray-700">
-          <span>{t("cdProgressSimple", { current: progressCurrent, total: progressTotal })}</span>
-          <span className="rounded-full bg-gray-100 px-2 py-0.5">
-            {((stage === "sample" && (isPractice || isFormalRunning) ? sampleRemainMs : 0) / 1000).toFixed(1)}s
-          </span>
+  const selectAnswer = (answer: boolean) => {
+    if (stage !== "probe") return;
+    const started = responseStart.current;
+    const rtMs = started === null ? null : performance.now() - started;
+    setSelection((current) => current?.answer === answer ? current : { trial, answer, rtMs });
+    if (practice) setStage("feedback");
+  };
+
+  const advanceRound = () => {
+    if (!canAdvance || !selection || roundAdvanced.current) return;
+    roundAdvanced.current = true;
+    if (mixed?.answer(selection.answer === trial.hasChange)) return;
+    formalResponses.current.push(selection);
+
+    if (index + 1 === CHANGE_DETECTION_TRIALS) {
+      setReport(scoreChangeDetection(level, formalResponses.current, dateOfBirth));
+      setStage("result");
+      return;
+    }
+
+    setIndex(index + 1);
+    setSelection(null);
+    setSampleRemainingMs(CHANGE_SAMPLE_MS);
+    setStage("sample");
+  };
+
+  useLayoutEffect(() => {
+    if (stage === "delay") {
+      const timer = window.setTimeout(() => setStage("probe"), CHANGE_DELAY_MS);
+      return () => window.clearTimeout(timer);
+    }
+    if (stage !== "sample") return;
+
+    const deadline = performance.now() + CHANGE_SAMPLE_MS;
+    const updateCountdown = () => {
+      const remainingMs = deadline - performance.now();
+      if (remainingMs <= 0) {
+        setStage("delay");
+        return;
+      }
+      setSampleRemainingMs(remainingMs);
+      timer = window.setTimeout(updateCountdown, remainingMs % 1000 || 1000);
+    };
+    let timer = window.setTimeout(updateCountdown, CHANGE_SAMPLE_MS % 1000 || 1000);
+    return () => window.clearTimeout(timer);
+  }, [stage, trial]);
+
+  useLayoutEffect(() => {
+    if (practice || stage !== "probe") return;
+    roundAdvanced.current = false;
+
+    const frame = window.requestAnimationFrame(() => {
+      responseStart.current = performance.now();
+    });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      responseStart.current = null;
+    };
+  }, [practice, stage]);
+
+  useEffect(() => {
+    if (stage === "sample" || stage === "probe") promptRef.current?.focus();
+    if (practiceDone) practiceHeading.current?.focus({ preventScroll: true });
+  }, [practiceDone, stage]);
+
+  useEffect(() => {
+    if (canAdvance) nextRef.current?.focus();
+  }, [canAdvance]);
+
+  const total = practice ? 1 : CHANGE_DETECTION_TRIALS;
+  const progress = practice ? Number(practiceDone) : index + 1;
+  const isSample = stage === "sample";
+  const isDelay = stage === "delay";
+  const showProbe = stage === "probe" || isFeedback;
+
+  return (
+    <CognitiveTestFrame title={t("cdTitle")} current={progress} total={total} practice={practice} onClose={onComplete}>
+      {practice && (
+        <div className="mt-3 space-y-3 leading-[normal]">
+          <h2 ref={practiceHeading} tabIndex={-1} className="text-xl leading-[normal] font-medium outline-none">{tGame("howToPlay")}</h2>
+          <p>{t("cdIntro")}</p>
         </div>
-        {isPractice && stage === "feedback" && (
-          <div className={`mb-2 text-center text-xs font-semibold ${practiceCorrect ? "text-emerald-600" : "text-red-600"}`}>
-            {practiceCorrect ? t("practiceFeedbackCorrect") : t("practiceFeedbackWrong")}
-          </div>
-        )}
-        <div className="relative mb-4 flex min-h-[220px] items-center justify-center rounded-xl bg-gray-50">
-          {stage === "sample" && renderBoard(currentTrial.sample)}
-          {stage === "blank" && renderBoard(Array.from({ length: GRID_CELLS }, () => -1))}
-          {stage === "probe" && renderBoard(currentTrial.probe)}
-          {stage === "feedback" && renderBoard(currentTrial.probe)}
+      )}
+
+      {stage === "intro" && (
+        <button
+          type="button"
+          data-modal-autofocus
+          className={`${fullScreenMainButtonClass} ${fullScreenGoldButtonClass} ${styles.start} self-center`}
+          onClick={() => start(true)}
+        >
+          {tTest("startPractice")}
+        </button>
+      )}
+
+      {(isSample || isDelay || showProbe) && (
+        <div data-change-stage={stage} data-practice={practice} className={`${styles.stage} grid w-full justify-items-center gap-5 text-center`}>
+          <p ref={promptRef} tabIndex={-1} className="grid items-center font-medium outline-none">
+            <span className={`col-start-1 row-start-1 flex flex-wrap items-center justify-center gap-3 ${showProbe ? "invisible" : ""}`}>
+              {t("cdMemorize")}
+              <span role="timer" className={`min-w-[4.125rem] rounded-full bg-[#2478dc] px-3 py-0.5 font-semibold tabular-nums text-white ${isDelay ? "invisible" : ""}`}>
+                {formatTimerMmSs(sampleRemainingMs)}
+              </span>
+            </span>
+            <span className={`col-start-1 row-start-1 ${showProbe ? "" : "invisible"}`}>{t("cdPrompt")}</span>
+          </p>
+          <ChangeBoard
+            board={isDelay ? trial.sample.map(() => null) : showProbe ? trial.probe : trial.sample}
+            label={t("cdBoard")}
+          />
+
+          <MemoryAnswerOptions
+            onReset={practice ? () => start(true) : undefined}
+            className={showProbe ? "" : "invisible"}
+          >
+            {[true, false].map((answer) => {
+              const selected = selection?.answer === answer;
+              const correct = isFeedback && answer === trial.hasChange;
+              const selectedStyle = isFeedback ? "border-[#d25244] bg-[#fdefed]" : "border-[#ffb42380] bg-[#fff0b6]";
+              const style = correct
+                ? "border-[#7ccf00] bg-[#7ccf001a] shadow-[0_2px_2px_2px_#7ccf0080]"
+                : selected
+                  ? selectedStyle
+                  : "border-[#ffb42380] bg-white shadow-[0_4px_4px_#ffb42340] enabled:hover:bg-[#fff7dd]";
+              return (
+                <button
+                  key={String(answer)}
+                  type="button"
+                  aria-pressed={selected}
+                  className={`${fullScreenChoiceButtonClass} ${style}`}
+                  disabled={stage !== "probe"}
+                  onClick={() => selectAnswer(answer)}
+                >
+                  {t(answer ? "cdAnswerChanged" : "cdAnswerNoChange")}
+                </button>
+              );
+            })}
+          </MemoryAnswerOptions>
+
+          {isFeedback && (
+            <p role="status" className="text-sm">
+              {t(selection?.answer === trial.hasChange ? "practiceFeedbackCorrect" : "practiceFeedbackWrong")}
+            </p>
+          )}
         </div>
+      )}
 
-        {!isPractice && !isFormalRunning && (
-          <div className="mb-4 flex justify-center">
-            <button
-              type="button"
-              onClick={beginFormalRun}
-              className="rounded-lg bg-[#5E81AC] px-5 py-2 text-sm font-medium text-white hover:bg-[#4E719C]"
-            >
-              {t("startNow")}
-            </button>
-          </div>
-        )}
+      {practice && (
+        <div className="mt-auto pt-8 text-center">
+          <CognitiveTestReadyButton
+            disabled={!practiceDone}
+            onClick={() => start(false)}
+          >
+            {t("cdReady")}
+          </CognitiveTestReadyButton>
+        </div>
+      )}
 
-        {stage === "probe" && (isPractice || isFormalRunning) && (
-          <div className="flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => handleAnswer(true)}
-              className={`rounded-lg px-4 py-2 text-sm font-medium ${
-                selectedAnswer === true
-                  ? "bg-[#5E81AC] text-white"
-                  : "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
-              }`}
-            >
-              {t("cdAnswerChanged")}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAnswer(false)}
-              className={`rounded-lg px-4 py-2 text-sm font-medium ${
-                selectedAnswer === false
-                  ? "bg-[#5E81AC] text-white"
-                  : "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
-              }`}
-            >
-              {t("cdAnswerNoChange")}
-            </button>
-          </div>
-        )}
+      {!practice && showProbe && (
+        <div className="mt-auto pt-8 text-center">
+          <button
+            ref={nextRef}
+            type="button"
+            className={`${fullScreenMainButtonClass} ${fullScreenGoldButtonClass} text-base focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#1c65b5]`}
+            disabled={!canAdvance}
+            onClick={advanceRound}
+          >
+            {tGame("next")}
+          </button>
+        </div>
+      )}
 
-        {isPractice && (
-          <div className="mt-4 flex justify-end">
-            <button
-              type="button"
-              onClick={startFormal}
-              className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600"
-            >
-              {t("startFormal")}
-            </button>
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  return null;
+      {report && (
+        <ChangeDetectionResultPanel level={level} result={report} onRetry={() => start(true)} onClose={onComplete} />
+      )}
+    </CognitiveTestFrame>
+  );
 }

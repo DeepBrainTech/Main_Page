@@ -1,7 +1,6 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { CognitiveDimensionKey } from "@/types/cognitive";
 
 export type TestChromeScreen = "intro" | "active";
 
@@ -16,50 +15,15 @@ export interface TestChromeState {
 const DEFAULT_CHROME: TestChromeState = { screen: "intro" };
 
 interface TestChromeContextValue {
-  dimension: CognitiveDimensionKey;
-  sessionIndex: number;
-  sessionTotal: number;
-  sessionLabels: string[];
   chrome: TestChromeState;
   setChrome: (state: TestChromeState) => void;
-  onSkipSession: () => void;
 }
 
 const TestChromeContext = createContext<TestChromeContextValue | null>(null);
 
-export function TestChromeProvider({
-  dimension,
-  sessionIndex,
-  sessionTotal,
-  sessionLabels,
-  onSkipSession,
-  children,
-}: {
-  dimension: CognitiveDimensionKey;
-  sessionIndex: number;
-  sessionTotal: number;
-  sessionLabels: string[];
-  onSkipSession: () => void;
-  children: ReactNode;
-}) {
+export function TestChromeProvider({ children }: { children: ReactNode }) {
   const [chrome, setChrome] = useState<TestChromeState>(DEFAULT_CHROME);
-
-  useEffect(() => {
-    setChrome(DEFAULT_CHROME);
-  }, [sessionIndex]);
-
-  const value = useMemo(
-    () => ({
-      dimension,
-      sessionIndex,
-      sessionTotal,
-      sessionLabels,
-      chrome,
-      setChrome,
-      onSkipSession,
-    }),
-    [dimension, sessionIndex, sessionTotal, sessionLabels, chrome, onSkipSession]
-  );
+  const value = useMemo(() => ({ chrome, setChrome }), [chrome]);
 
   return <TestChromeContext.Provider value={value}>{children}</TestChromeContext.Provider>;
 }
@@ -70,7 +34,7 @@ export function useTestChrome() {
   return ctx;
 }
 
-/** 子测试同步顶栏状态（intro → Test History；active → Skip Session + 题号） */
+/** Publishes the current game's progress to the shared frame. */
 export function useReportTestChrome(state: TestChromeState) {
   const { setChrome } = useTestChrome();
   const { screen, questionCurrent, questionTotal, timerLabel } = state;

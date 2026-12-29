@@ -1,390 +1,177 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMixedQuestion, QuestRunContext } from "../quest/QuestRunContext";
+
+import { useContext, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { TestIntroLayout, testIntroRulesClass, useReportTestChrome } from "../test-ui";
+import type { TestLevel } from "../testGames";
+import CognitiveTestFrame from "../test-ui/CognitiveTestFrame";
+import CognitiveTestReadyButton from "../test-ui/CognitiveTestReadyButton";
+import { ageFromBirthday } from "../test-ui/testAge";
+import { fullScreenGoldButtonClass, fullScreenMainButtonClass } from "../test-ui/testTheme";
+import HanoiBoard from "./HanoiBoard";
+import HanoiResultPanel from "./HanoiResultPanel";
+import { createHanoiState, getHanoiAgeGroup, HANOI_AGE_GROUPS, HANOI_LEVELS, HANOI_TIME_LIMIT_MS, hanoiReducer, type HanoiAgeGroup } from "./hanoiRules";
+import styles from "./HanoiPlanning.module.css";
 
-type Phase = "intro" | "practice" | "formal";
-type AgeBandId = "children" | "teens" | "youngAdults" | "middleAged" | "seniors";
+const goldButton = `${fullScreenMainButtonClass} ${fullScreenGoldButtonClass}`;
 
-interface AgeBandNorm {
-  erMin: number;
-  erMax: number;
-  timeFast: number;
-  timeSlow: number;
-}
-
-const PRACTICE_DISK_COUNT = 3;
-const FORMAL_DISK_SEQUENCE = [3, 4] as const;
-const PEG_COUNT = 3;
-
-const AGE_NORMS: Record<AgeBandId, AgeBandNorm> = {
-  children: { erMin: 50, erMax: 70, timeFast: 120, timeSlow: 240 },
-  teens: { erMin: 75, erMax: 90, timeFast: 60, timeSlow: 120 },
-  youngAdults: { erMin: 90, erMax: 100, timeFast: 30, timeSlow: 60 },
-  middleAged: { erMin: 85, erMax: 95, timeFast: 45, timeSlow: 90 },
-  seniors: { erMin: 60, erMax: 80, timeFast: 90, timeSlow: 180 },
-};
-
-function clamp(value: number, min: number, max: number) {
-  if (value < min) return min;
-  if (value > max) return max;
-  return value;
-}
-
-function createInitialPegs(diskCount: number): number[][] {
-  const firstPeg: number[] = [];
-  for (let disk = diskCount; disk >= 1; disk -= 1) firstPeg.push(disk);
-  return [firstPeg, [], []];
-}
-
-function parseAge(dateOfBirth?: string | null) {
-  if (!dateOfBirth) return null;
-  const [yearStr, monthStr, dayStr] = dateOfBirth.split("-");
-  const year = Number(yearStr);
-  const month = Number(monthStr);
-  const day = Number(dayStr);
-  if (!year || !month || !day) return null;
-
-  const now = new Date();
-  let age = now.getFullYear() - year;
-  const monthDiff = now.getMonth() + 1 - month;
-  const dayDiff = now.getDate() - day;
-  if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) age -= 1;
-  return age >= 0 ? age : null;
-}
-
-function resolveAgeBand(age: number | null): AgeBandId | null {
-  if (age == null) return null;
-  if (age >= 7 && age <= 11) return "children";
-  if (age >= 12 && age <= 18) return "teens";
-  if (age >= 19 && age <= 35) return "youngAdults";
-  if (age >= 36 && age <= 64) return "middleAged";
-  if (age >= 65) return "seniors";
-  return null;
-}
-
-function calcMinMoves(diskCount: number) {
-  return 2 ** diskCount - 1;
-}
-
-function normalizeERByAge(er: number, norm: AgeBandNorm | null) {
-  if (!norm) return clamp(er, 0, 100);
-  return Math.round(clamp(((er - norm.erMin) / (norm.erMax - norm.erMin)) * 100, 0, 100));
-}
-
-function normalizeTimeByAge(seconds: number, norm: AgeBandNorm | null) {
-  const fallback = { timeFast: 45, timeSlow: 150 };
-  const base = norm ?? fallback;
-  return Math.round(
-    clamp(((base.timeSlow - seconds) / (base.timeSlow - base.timeFast)) * 100, 0, 100)
-  );
-}
-
-function computeFinalScore(
-  diskCount: number,
-  moves: number,
-  violations: number,
-  totalSeconds: number,
-  norm: AgeBandNorm | null
-) {
-  const minMoves = calcMinMoves(diskCount);
-  const safeMoves = Math.max(minMoves, moves);
-  const er = (minMoves / safeMoves) * 100;
-  const erNorm = normalizeERByAge(er, norm);
-  const timeNorm = normalizeTimeByAge(totalSeconds, norm);
-  const violationNorm = Math.max(0, 100 - violations * 20);
-  const score = Math.round(erNorm * 0.6 + timeNorm * 0.3 + violationNorm * 0.1);
-  return clamp(score, 0, 100);
-}
-
-export default function HanoiPlanning({
-  onComplete,
-  dateOfBirth,
-}: {
-  onComplete: (score: number) => void;
+export default function HanoiPlanning({ onComplete, dateOfBirth, level = 1 }: {
+  onComplete: () => void;
   dateOfBirth?: string | null;
+  level?: TestLevel;
 }) {
-  const t = useTranslations("test.strategy");
-  const [phase, setPhase] = useState<Phase>("intro");
-  const [selectedPeg, setSelectedPeg] = useState<number | null>(null);
-  const [errorHint, setErrorHint] = useState<string>("");
-  const [practiceMoves, setPracticeMoves] = useState(0);
-  const [practiceViolations, setPracticeViolations] = useState(0);
-  const [formalMoves, setFormalMoves] = useState(0);
-  const [formalViolations, setFormalViolations] = useState(0);
-  const [formalStageIndex, setFormalStageIndex] = useState(0);
-  const [formalScores, setFormalScores] = useState<number[]>([]);
-  const [practicePegs, setPracticePegs] = useState<number[][]>(() =>
-    createInitialPegs(PRACTICE_DISK_COUNT)
-  );
-  const [formalPegs, setFormalPegs] = useState<number[][]>(() =>
-    createInitialPegs(FORMAL_DISK_SEQUENCE[0])
-  );
-  const [practiceDone, setPracticeDone] = useState(false);
+  const mixed = useMixedQuestion();
+  const t = useTranslations("test");
+  const h = useTranslations("test.strategy.hanoi");
+  const common = useTranslations("gameDetails");
+  const [state, dispatch] = useReducer(hanoiReducer, level, initial => {
+    const state = createHanoiState(initial);
+    return mixed ? hanoiReducer({ ...state, phase: "practiced" }, { type: "begin", now: performance.now() }) : state;
+  });
+  const [selectedAgeGroup, setSelectedAgeGroup] = useState<HanoiAgeGroup | null>(null);
+  const { phase, board, levelIndex, startedAt, results } = state;
+  const heading = useRef<HTMLHeadingElement>(null);
+  const active = phase === "active";
+  const practice = phase === "intro" || phase === "practice" || phase === "practiced";
 
-  const formalStartTsRef = useRef<number>(0);
-  const ageBand = useMemo(() => resolveAgeBand(parseAge(dateOfBirth)), [dateOfBirth]);
-  const ageNorm = useMemo(() => (ageBand ? AGE_NORMS[ageBand] : null), [ageBand]);
+  useEffect(() => {
+    if (phase === "practice" || phase === "practiced" || phase === "active" || phase === "result") heading.current?.focus();
+  }, [phase]);
 
-  const resetPractice = () => {
-    setPracticePegs(createInitialPegs(PRACTICE_DISK_COUNT));
-    setPracticeMoves(0);
-    setPracticeViolations(0);
-    setSelectedPeg(null);
-    setErrorHint("");
-    setPracticeDone(false);
-  };
+  useLayoutEffect(() => {
+    if (!active) return;
+    const deadline = startedAt + HANOI_TIME_LIMIT_MS;
+    let timer: number;
+    const checkTime = () => {
+      const now = performance.now();
+      if (now >= deadline) dispatch({ type: "timeout", now });
+      else timer = window.setTimeout(checkTime, deadline - now);
+    };
+    const interrupt = () => dispatch({ type: "interrupt", now: performance.now() });
+    checkTime();
+    window.addEventListener("pagehide", interrupt);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pagehide", interrupt);
+    };
+  }, [active, startedAt]);
 
-  const startPractice = () => {
-    resetPractice();
-    setPhase("practice");
-  };
-
-  const startFormal = () => {
-    setPhase("formal");
-    setFormalStageIndex(0);
-    setFormalScores([]);
-    setFormalPegs(createInitialPegs(FORMAL_DISK_SEQUENCE[0]));
-    setFormalMoves(0);
-    setFormalViolations(0);
-    setSelectedPeg(null);
-    setErrorHint("");
-    formalStartTsRef.current = performance.now();
-  };
-
-  const startNextFormalStage = (nextStageIndex: number) => {
-    setFormalStageIndex(nextStageIndex);
-    setFormalPegs(createInitialPegs(FORMAL_DISK_SEQUENCE[nextStageIndex]));
-    setFormalMoves(0);
-    setFormalViolations(0);
-    setSelectedPeg(null);
-    setErrorHint("");
-    formalStartTsRef.current = performance.now();
-  };
-
-  const isSolved = (pegs: number[][], diskCount: number) => {
-    if (pegs[2].length !== diskCount) return false;
-    for (let i = 0; i < diskCount; i += 1) {
-      if (pegs[2][i] !== diskCount - i) return false;
+  const result = results[HANOI_LEVELS[levelIndex]];
+  useEffect(() => {
+    if (mixed && phase === "result" && result && result.status !== "invalid") {
+      mixed.answer(result.status === "completed");
     }
-    return true;
-  };
-
-  const submitFormalScore = (
-    diskCount: number,
-    moves: number,
-    violations: number,
-    forceIncomplete: boolean
-  ) => {
-    const minMoves = calcMinMoves(diskCount);
-    const elapsedMs = Math.max(0, performance.now() - formalStartTsRef.current);
-    const elapsedSec = elapsedMs / 1000;
-
-    const penalizedMoves = forceIncomplete ? Math.max(moves, minMoves * 3) : moves;
-    const penalizedViolations = forceIncomplete ? violations + 5 : violations;
-    const rawScore = computeFinalScore(
-      diskCount,
-      penalizedMoves,
-      penalizedViolations,
-      elapsedSec,
-      ageNorm
-    );
-    const finalScore = forceIncomplete ? Math.max(0, rawScore - 25) : rawScore;
-    const nextScores = [...formalScores, finalScore];
-    setFormalScores(nextScores);
-
-    if (formalStageIndex + 1 >= FORMAL_DISK_SEQUENCE.length) {
-      const avgScore = Math.round(
-        nextScores.reduce((sum, value) => sum + value, 0) / nextScores.length
-      );
-      onComplete(avgScore);
-      return;
-    }
-
-    startNextFormalStage(formalStageIndex + 1);
-  };
-
-  const handleSkipFormal = () => {
-    if (phase !== "formal") return;
-    const currentDiskCount = FORMAL_DISK_SEQUENCE[formalStageIndex];
-    submitFormalScore(currentDiskCount, formalMoves, formalViolations, true);
-  };
-
-  const handleMove = (targetPeg: number) => {
-    const pegs = phase === "practice" ? practicePegs : formalPegs;
-    if (selectedPeg == null) {
-      if (pegs[targetPeg].length === 0) return;
-      setSelectedPeg(targetPeg);
-      setErrorHint("");
-      return;
-    }
-
-    if (selectedPeg === targetPeg) {
-      setSelectedPeg(null);
-      return;
-    }
-
-    const next = pegs.map((peg) => [...peg]);
-    const fromPeg = next[selectedPeg];
-    const toPeg = next[targetPeg];
-    const movingDisk = fromPeg[fromPeg.length - 1];
-    const topTarget = toPeg[toPeg.length - 1];
-
-    if (movingDisk == null) {
-      setSelectedPeg(null);
-      return;
-    }
-
-    if (topTarget != null && topTarget < movingDisk) {
-      setErrorHint(t("illegalMove"));
-      setSelectedPeg(null);
-      if (phase === "practice") {
-        setPracticeViolations((value) => value + 1);
-      } else {
-        setFormalViolations((value) => value + 1);
-      }
-      return;
-    }
-
-    fromPeg.pop();
-    toPeg.push(movingDisk);
-    setSelectedPeg(null);
-    setErrorHint("");
-
-    if (phase === "practice") {
-      const nextMoves = practiceMoves + 1;
-      setPracticePegs(next);
-      setPracticeMoves(nextMoves);
-      if (isSolved(next, PRACTICE_DISK_COUNT)) {
-        setPracticeDone(true);
-      }
-      return;
-    }
-
-    const nextMoves = formalMoves + 1;
-    setFormalPegs(next);
-    setFormalMoves(nextMoves);
-    const currentDiskCount = FORMAL_DISK_SEQUENCE[formalStageIndex];
-    if (isSolved(next, currentDiskCount)) {
-      submitFormalScore(currentDiskCount, nextMoves, formalViolations, false);
-    }
-  };
-
-  const currentPegs = phase === "practice" ? practicePegs : formalPegs;
-  const currentMoves = phase === "practice" ? practiceMoves : formalMoves;
-  const currentViolations = phase === "practice" ? practiceViolations : formalViolations;
-
-  useReportTestChrome(phase === "intro" ? { screen: "intro" } : { screen: "active" });
-
-  if (phase === "intro") {
-    return (
-      <TestIntroLayout
-        title={t("hanoiTitle")}
-        description={t("hanoiDesc")}
-        onStartPractice={startPractice}
-        onStartTest={startFormal}
-        extra={
-          <ul className={testIntroRulesClass}>
-            <li>{t("ruleOneDisk")}</li>
-            <li>{t("ruleNoLargeOnSmall")}</li>
-            <li>{t("rulePractice")}</li>
-            <li>{t("ruleFormal")}</li>
-            <li>{t("ruleAgeScoring")}</li>
-          </ul>
-        }
-      />
-    );
-  }
+  }, [mixed, phase, result]);
+  const finalLevel = levelIndex + 1 === HANOI_LEVELS.length;
+  const completedResults = Object.values(results);
+  const showAllResults = finalLevel && completedResults.length > 1 && result?.status !== "invalid";
+  const visibleResults = showAllResults ? completedResults : result ? [result] : [];
+  const profileAge = ageFromBirthday(dateOfBirth);
+  const needsAgeGroup = profileAge === null || profileAge < 0;
+  const ageGroup = needsAgeGroup ? selectedAgeGroup : getHanoiAgeGroup(profileAge);
+  const quest = useContext(QuestRunContext);
 
   return (
-    <div className="rounded-xl bg-white p-6 shadow-md">
-      <h4 className="mb-2 font-semibold text-gray-800">
-        {phase === "practice" ? t("practiceTitle") : t("formalTitle")}
-      </h4>
-      <span className="mb-3 inline-flex rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600">
-        {phase === "practice" ? t("practiceBadge") : t("formalBadge")}
-      </span>
+    <CognitiveTestFrame
+      title={t("strategy.hanoiTitle")}
+      current={practice ? 0 : levelIndex + 1}
+      total={HANOI_LEVELS.length}
+      practice={practice}
+      onClose={onComplete}
+    >
+      {phase === "result" && result ? (
+        <HanoiResultPanel result={result} ageGroup={ageGroup} needsAgeGroup={needsAgeGroup}
+          previous={visibleResults.filter(item => item.disks !== result.disks)}
+          controls={<>
+          {needsAgeGroup && visibleResults.some((item) => item.status === "completed") && (
+            <label className="flex max-w-sm flex-col gap-2 text-sm font-medium">
+              {h("chooseAgeGroup")}
+              <select
+                className="min-h-11 rounded-lg border border-[#8c919c] bg-white px-3"
+                value={selectedAgeGroup ?? ""}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setSelectedAgeGroup(HANOI_AGE_GROUPS.find(({ id }) => id === value)?.id ?? null);
+                }}
+              >
+                <option value="" disabled>{h("ageGroupPlaceholder")}</option>
+                {HANOI_AGE_GROUPS.map(({ id }) => <option key={id} value={id}>{h(`ageGroups.${id}`)}</option>)}
+              </select>
+            </label>
+          )}
+          </>}
+          note={finalLevel && result.status !== "invalid" && h("benchmarkNote")}>
+            {result.status === "invalid" ? (
+              <button type="button" onClick={() => dispatch({ type: "retry", now: performance.now() })}>
+                {h("retry")}
+              </button>
+            ) : (
+              <>
+                <button type="button" onClick={onComplete}>{h("done")}</button>
+                {!quest && !finalLevel && (
+                  <button type="button" onClick={() => dispatch({ type: "begin", now: performance.now() })}>
+                    {h("nextLevel")}
+                  </button>
+                )}
+              </>
+            )}
+        </HanoiResultPanel>
+      ) : (
+        <div className={styles.content}>
+          <div className={styles.instructions}>
+            <h2 ref={heading} tabIndex={-1} className="text-xl font-medium outline-none">
+              {practice ? common("howToPlay") : h("goal")}
+            </h2>
+            {phase === "intro" ? (
+              <>
+                <p>{t("strategy.hanoiDesc")}</p>
+                <ul className="list-disc space-y-3 ps-6">
+                  {(["oneDisk", "topDisk", "largerDisk", "practiceRule", "testRule", "scoringRule"] as const)
+                    .map((rule) => <li key={rule}>{h(rule)}</li>)}
+                </ul>
+              </>
+            ) : practice ? (
+              <p>{h.rich("practiceGoal", { peg: (text) => <strong className="font-semibold">{text}</strong> })}</p>
+            ) : (
+              <p>{h("levelInstruction", { level: levelIndex + 1, disks: HANOI_LEVELS[levelIndex] })}</p>
+            )}
+          </div>
 
-      <p className="mb-3 text-sm text-gray-600">
-        {phase === "practice" ? t("practiceHint") : t("formalHint")}
-      </p>
-
-      {phase === "formal" && (
-        <p className="mb-3 text-xs text-gray-500">
-          {t("formalProgress", {
-            current: formalStageIndex + 1,
-            total: FORMAL_DISK_SEQUENCE.length,
-            disks: FORMAL_DISK_SEQUENCE[formalStageIndex],
-          })}
-        </p>
-      )}
-
-      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {Array.from({ length: PEG_COUNT }).map((_, pegIndex) => (
-          <button
-            key={pegIndex}
-            type="button"
-            onClick={() => handleMove(pegIndex)}
-            className={`relative min-h-[230px] rounded-xl border-2 p-2 text-left transition-colors ${
-              selectedPeg === pegIndex
-                ? "border-[#5E81AC] bg-[#EFF3F8]"
-                : "border-gray-200 bg-gray-50 hover:border-[#5E81AC]"
-            }`}
-          >
-            <p className="mb-2 text-xs font-semibold text-gray-500">
-              {t("pegLabel", { peg: String.fromCharCode(65 + pegIndex) })}
-            </p>
-            <div className="pointer-events-none absolute inset-x-1/2 bottom-2 top-8 w-1 -translate-x-1/2 rounded bg-gray-300" />
-            <div className="relative z-10 mt-20 flex flex-col-reverse items-center gap-1">
-              {currentPegs[pegIndex].map((disk) => {
-                const width = 48 + disk * 24;
-                return (
-                  <div
-                    key={`${pegIndex}-${disk}`}
-                    className="h-5 rounded bg-[#5E81AC]"
-                    style={{ width }}
-                  />
-                );
-              })}
+          {phase === "intro" ? (
+            <button type="button" data-modal-autofocus className={`${goldButton} ${styles.practiceStart}`} onClick={() => dispatch({ type: "practice" })}>
+              {t("startPractice")}
+            </button>
+          ) : (
+            <div className={styles.play} data-formal={!practice}>
+              <HanoiBoard
+                key={practice ? "practice" : levelIndex}
+                pegs={board.pegs}
+                selected={board.selected}
+                enabled={phase === "practice" || active}
+                onSelect={(peg, input, disk) => dispatch({ type: "select", peg, input, disk, now: performance.now() })}
+              />
+              <div className={styles.counters} aria-live="polite">
+                <span>{h.rich("moves", { value: board.moves, count: (value) => <strong>{value}</strong> })}</span>
+                <span>{h.rich("violations", { value: board.violations, count: (value) => <strong>{value}</strong> })}</span>
+              </div>
+              {board.illegal && <p role="status" className={styles.feedback}>{h(practice ? "practiceIllegal" : "illegal")}</p>}
+              {phase === "practiced" && <p role="status">{h("practiceComplete")}</p>}
             </div>
-          </button>
-        ))}
-      </div>
+          )}
 
-      <div className="rounded-lg bg-gray-50 p-3 text-sm text-gray-700">
-        <p>{t("movesStat", { value: currentMoves })}</p>
-        <p>{t("violationsStat", { value: currentViolations })}</p>
-      </div>
-
-      {errorHint && <p className="mt-3 text-sm font-semibold text-red-600">{errorHint}</p>}
-
-      {phase === "practice" && (
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <p className={`text-sm font-semibold ${practiceDone ? "text-emerald-600" : "text-gray-600"}`}>
-            {practiceDone ? t("practiceDone") : t("practiceNotDone")}
-          </p>
-          <button
-            type="button"
-            onClick={startFormal}
-            className="rounded-lg bg-emerald-500 px-4 py-2 text-white hover:bg-emerald-600"
-          >
-            {t("startFormal")}
-          </button>
+          {practice && (
+            <div className={styles.footer}>
+              <CognitiveTestReadyButton
+                disabled={phase !== "practiced"}
+                onClick={() => dispatch({ type: "begin", now: performance.now() })}
+              >
+                {h("readyToGo")}
+              </CognitiveTestReadyButton>
+            </div>
+          )}
         </div>
       )}
-
-      {phase === "formal" && (
-        <div className="mt-4 flex justify-end">
-          <button
-            type="button"
-            onClick={handleSkipFormal}
-            className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50"
-          >
-            {t("skipFormal")}
-          </button>
-        </div>
-      )}
-    </div>
+    </CognitiveTestFrame>
   );
 }

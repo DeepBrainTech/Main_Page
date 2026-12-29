@@ -19,7 +19,6 @@ interface HomesteadBlockProps {
   userAvatarUrl?: string | null;
   activeCustomizeTab: HomeSystemSlot | null;
   menuOpen: boolean;
-  showChatByDefault: boolean;
   coins: number;
   diamonds: number;
   onMenuOpenChange?: (isOpen: boolean) => void;
@@ -52,7 +51,6 @@ export default function HomesteadBlock({
   userAvatarUrl = null,
   activeCustomizeTab,
   menuOpen,
-  showChatByDefault,
   coins,
   diamonds,
   onMenuOpenChange,
@@ -93,8 +91,7 @@ export default function HomesteadBlock({
   const [chatMessage, setChatMessage] = useState(tHome("wukooMessage"));
   const [chatHistory, setChatHistory] = useState<MonkeyChatMessage[]>([]);
   const [isChatLoading, setIsChatLoading] = useState(false);
-  const [chatPanelOpen, setChatPanelOpen] = useState<boolean | null>(null);
-  const isChatPanelOpen = chatPanelOpen ?? showChatByDefault;
+  const [isChatPanelOpen, setChatPanelOpen] = useState(false);
   const [shouldAnimateLatestAssistant, setShouldAnimateLatestAssistant] = useState(false);
 
   const targetRef = useRef(HOME_POSITION);
@@ -116,6 +113,7 @@ export default function HomesteadBlock({
     if (!message || isChatLoading) return;
 
     const nextHistory: MonkeyChatMessage[] = [...chatHistory, { role: "user" as const, content: message }].slice(-8);
+    setChatPanelOpen(true);
     setChatInput("");
     setChatMessage(tHome("wukooThinking"));
     setChatHistory(nextHistory);

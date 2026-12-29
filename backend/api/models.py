@@ -7,7 +7,7 @@
   MySQL:      ALTER TABLE users ADD COLUMN google_id VARCHAR(255) UNIQUE; ALTER TABLE users MODIFY hashed_password VARCHAR(255) NULL;
               ALTER TABLE users ADD COLUMN membership_trial_used TINYINT(1) NOT NULL DEFAULT 0;
 """
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, Date, Text, ForeignKey, JSON, UniqueConstraint, Index
+from sqlalchemy import CheckConstraint, Column, Integer, String, Boolean, DateTime, Date, Text, ForeignKey, JSON, UniqueConstraint, Index
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from database import Base
@@ -277,20 +277,26 @@ class UserHomeSystemLoadout(Base):
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
 
-class UserCognitiveScores(Base):
-    """用户六维认知分数（雷达图）"""
-    __tablename__ = "user_cognitive_scores"
+class UserQuestProgress(Base):
+    """Highest star rating per completed Quest level."""
 
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, unique=True, index=True)
-    memory = Column(Integer, default=0)
-    logic = Column(Integer, default=0)
-    focus = Column(Integer, default=0)
-    reaction = Column(Integer, default=0)
-    strategy = Column(Integer, default=0)
-    spatial = Column(Integer, default=0)
-    previous_total_rank = Column(Integer, nullable=True)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    __tablename__ = "user_quest_progress"
+    __table_args__ = (
+        CheckConstraint("level BETWEEN 1 AND 84", name="ck_quest_level"),
+        CheckConstraint("stars BETWEEN 0 AND 3", name="ck_quest_stars"),
+    )
+    user_id = Column(Integer, ForeignKey("users.id"), primary_key=True)
+    level = Column(Integer, primary_key=True)
+    stars = Column(Integer, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+
+class UserQuestRank(Base):
+    """Previous overall rank for the leaderboard trend."""
+
+    __tablename__ = "user_quest_ranks"
+    user_id = Column(Integer, ForeignKey("users.id"), primary_key=True)
+    previous_total_rank = Column(Integer, nullable=False)
 
 
 class UserAssessmentSession(Base):

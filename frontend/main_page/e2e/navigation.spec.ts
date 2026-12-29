@@ -68,6 +68,9 @@ test("Dashboard arranges its four statistics and content cards for the viewport"
   await expect(main.locator("dl dd").first()).toHaveText("28");
 
   const chat = main.getByRole("button", { name: en.dashboard.wukooCloseChat });
+  const expandChat = main.getByRole("button", { name: en.dashboard.wukooExpandChat });
+  await expect(chat).toBeHidden();
+  await expect(expandChat).toBeVisible();
   const background = main.getByRole("button", { name: /Background/ }).first();
   const firstStat = (await stats.first().boundingBox())!;
   const lastStat = (await stats.last().boundingBox())!;
@@ -79,7 +82,6 @@ test("Dashboard arranges its four statistics and content cards for the viewport"
     expect(lastStat.y).toBeGreaterThan(firstStat.y);
     expect(tasks.y).toBeGreaterThan(calendar.y);
     expect(brainpower.y).toBeGreaterThan(tasks.y);
-    await expect(chat).toBeHidden();
     await expect(background).toHaveAttribute("aria-expanded", "false");
     return;
   }
@@ -89,6 +91,7 @@ test("Dashboard arranges its four statistics and content cards for the viewport"
   expect(brainpower.y).toBe(firstStat.y + firstStat.height + 24);
   expect(brainpower.x).toBeGreaterThan(tasks.x);
   expect(tasks.y).toBeCloseTo(calendar.y, 0);
+  await expandChat.click();
   await expect(chat).toBeVisible();
   await expect(background).toHaveAttribute("aria-expanded", "false");
   await chat.click();

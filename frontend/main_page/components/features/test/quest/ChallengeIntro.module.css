@@ -1,0 +1,72 @@
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: clamp(1.25rem, 4dvh, 2.5rem);
+  padding-block: 1.5rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.heading {
+  color: #a05d29;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.heading h2 {
+  font: 400 clamp(1.5rem, 5vw, 2rem)/1.25 "Titan One", sans-serif;
+}
+
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  width: min(100%, 38rem);
+  text-align: start;
+  gap: .75rem 1.25rem;
+}
+
+.games li, .badge {
+  display: flex;
+  gap: .875rem;
+  align-items: center;
+  padding: .75rem 1rem;
+  background: #fff6da;
+  border-radius: 1rem;
+}
+
+.games img, .badge img {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  padding: .5rem;
+  object-fit: contain;
+}
+
+.games span, .badge { color: #a05d29; font-weight: 600; }
+.games strong { display: block; font-weight: 500; }
+.badge span { border-inline-start: 1px solid #e9b77f; padding-inline-start: .875rem; }
+.instructions { width: min(100%, 32rem); font-size: 1.125rem; }
+.hint { font-size: 1rem; color: #646975; }
+
+.keys, .example {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block: 1.25rem;
+}
+
+.keys kbd { font-family: inherit; font-weight: 600; color: #2478dc; }
+.example > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: min(22%, 5.5rem);
+  gap: .2rem;
+}
+.example span { aspect-ratio: 1; border-radius: .25rem; background: #f7f7f7; border: 1px solid #d9d9d9; }
+.example span[data-lit="true"] { background: #f1b65e; border-color: #e38827; }

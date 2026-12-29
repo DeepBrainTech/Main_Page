@@ -1,0 +1,136 @@
+.start {
+  margin-block-start: clamp(2rem, 9.85dvh, 5rem);
+}
+
+.board {
+  display: grid;
+  inline-size: 10.25rem;
+  min-block-size: 10.25rem;
+  margin-block-start: clamp(2rem, 10dvh, 5.25rem);
+  align-self: center;
+  place-items: center;
+  border: 1px solid #d9d9d9;
+  border-radius: 1rem;
+  background: #fcfcfc;
+  padding: 0.625rem;
+  text-align: center;
+}
+
+.board:focus {
+  outline: none;
+}
+
+.board[data-practice="false"] {
+  margin-block-start: clamp(3rem, 14dvh, 7.25rem);
+}
+
+.stimulus {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.stimulus > :last-child:not(.symbol) {
+  position: absolute;
+  inset-block-start: 100%;
+}
+
+.symbol {
+  display: grid;
+  inline-size: 6rem;
+  aspect-ratio: 1;
+  place-items: center;
+}
+
+.controls {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  margin-block-start: clamp(1.25rem, 5.3dvh, 2.6875rem);
+}
+
+.keyboard {
+  display: grid;
+  grid-template-columns: repeat(3, 3.375rem);
+  grid-template-areas: ". up ." "left down right";
+  gap: 1.25rem clamp(0.75rem, 2.25vw, 2rem);
+}
+
+.key {
+  display: grid;
+  block-size: 3.375rem;
+  place-items: center;
+  border: 2px solid #ffb42380;
+  border-radius: 1rem;
+  background: white;
+  box-shadow: 0 4px 4px #ffb42340;
+}
+
+.keyArrow {
+  --font-zh-ui: var(--font-outfit);
+  color: #333;
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: normal;
+}
+
+/* The bundled Outfit subset has vertical arrows only. */
+.key[data-direction="left"] .keyArrow { rotate: -90deg; }
+.key[data-direction="right"] .keyArrow { rotate: 90deg; }
+
+.key[data-direction="up"] { grid-area: up; }
+.key[data-direction="left"] { grid-area: left; }
+.key[data-direction="down"] { grid-area: down; }
+.key[data-direction="right"] { grid-area: right; }
+
+.key[aria-disabled="false"]:hover {
+  background: #fff7dd;
+}
+
+.key:focus-visible,
+.switch:has(input:focus-visible) {
+  outline: 2px solid #1c65b5;
+  outline-offset: 3px;
+}
+
+.switch {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.switchTrack {
+  position: relative;
+  display: inline-block;
+  inline-size: 2rem;
+  block-size: 1.25rem;
+  border: 1.5px solid #818181;
+  border-radius: 999px;
+}
+
+.switchTrack::before {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0.21875rem;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border-radius: 50%;
+  background: #818181;
+  content: "";
+  translate: 0 -50%;
+}
+
+.switch input:checked + .switchTrack {
+  border-color: #3692f6;
+  background: #3692f6;
+}
+
+.switch input:checked + .switchTrack::before {
+  inset-inline-start: auto;
+  inset-inline-end: 0.21875rem;
+  background: white;
+}

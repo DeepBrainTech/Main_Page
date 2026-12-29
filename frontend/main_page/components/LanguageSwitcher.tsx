@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/lib/i18n-navigation";
@@ -21,7 +22,6 @@ export default function LanguageSwitcher() {
     router.replace(currentHref(pathname || "/"), { locale: newLocale, scroll: false });
   };
 
-  const nextLocale = currentLocale === "zh" ? "en" : "zh";
   const currentLocaleLabel =
     currentLocale === "zh" ? tCommon("localeZh") : tCommon("localeEn");
 
@@ -30,29 +30,39 @@ export default function LanguageSwitcher() {
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
-        className="font-app-body inline-flex h-11 items-center justify-center gap-2 rounded-lg px-5 text-base font-normal text-[#1c1917] transition hover:bg-slate-50"
+        className="font-app-body inline-flex h-11 items-center justify-center gap-1 rounded-lg px-1 text-base font-normal text-[#101010] transition hover:bg-slate-50 sm:gap-2 sm:px-5"
         aria-expanded={isOpen}
         aria-haspopup="menu"
-        aria-label={`Select language, current ${currentLocaleLabel}`}
+        aria-label={`${tCommon("localeZh")} / ${tCommon("localeEn")} · ${currentLocaleLabel}`}
       >
-        <span className="relative size-5 shrink-0 overflow-hidden rounded-sm bg-[repeating-linear-gradient(to_bottom,#fff_0,#fff_2px,#b91c1c_2px,#b91c1c_4px)]" aria-hidden="true"><span className="absolute left-0 top-0 size-2.5 bg-[#075985]" /></span>
+        {currentLocale === "zh" ? (
+          <span aria-hidden="true">🇨🇳</span>
+        ) : (
+          <Image src="/landing/blog/en.svg" width={20} height={20} alt="" />
+        )}
         <span className="leading-none">{currentLocale.toUpperCase()}</span>
-        <span
-          aria-hidden="true"
-          className={`mb-1 size-2.5 rotate-45 border-b-[1.5px] border-r-[1.5px] border-[#27272a] transition-transform ${isOpen ? "rotate-[225deg]" : ""}`}
+        <Image
+          src="/landing/blog/chevron.svg"
+          width={20}
+          height={20}
+          alt=""
+          className={isOpen ? "rotate-180" : ""}
         />
       </button>
       {isOpen && (
         <div role="menu" className="font-app-body absolute left-0 top-[calc(100%+0.375rem)] z-50 min-w-28 overflow-hidden rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => switchLanguage(nextLocale)}
-            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-[#1c1917] transition hover:bg-[#edf4fa]"
-          >
-            <span aria-hidden="true">{nextLocale === "zh" ? "🇨🇳" : "🇺🇸"}</span>
-            {nextLocale === "zh" ? tCommon("localeZh") : tCommon("localeEn")}
-          </button>
+          {["en", "zh"].map((locale) => (
+            <button
+              key={locale}
+              type="button"
+              role="menuitem"
+              onClick={() => switchLanguage(locale)}
+              className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-[#1c1917] transition hover:bg-[#edf4fa]"
+            >
+              <span aria-hidden="true">{locale === "zh" ? "🇨🇳" : "🇺🇸"}</span>
+              {locale === "zh" ? tCommon("localeZh") : tCommon("localeEn")}
+            </button>
+          ))}
         </div>
       )}
     </div>

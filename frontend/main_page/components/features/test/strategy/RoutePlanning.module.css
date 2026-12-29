@@ -1,0 +1,104 @@
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-block-start: 0.75rem;
+  line-height: 1.3;
+}
+
+.begin {
+  align-self: center;
+  margin-block-start: clamp(2rem, 8.4dvh, 4.25rem);
+}
+
+.footer {
+  display: flex;
+  justify-content: center;
+  margin-block-start: auto;
+  padding-block-start: 1.5rem;
+}
+
+.graph {
+  position: relative;
+  width: min(100%, 34rem);
+  aspect-ratio: 3 / 2;
+  margin: clamp(1rem, 4dvh, 2rem) auto 0;
+  container-type: inline-size;
+}
+
+.graph button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 11%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 1px solid #b0b0b0;
+  border-radius: 50%;
+  background: white;
+  font-size: clamp(0.75rem, 4cqi, 1.1rem);
+  font-weight: 500;
+}
+
+.graph button[data-endpoint="true"],
+.graph button[aria-pressed="true"] {
+  border-color: #ffb423;
+  background: #fff0b6;
+}
+
+.graph button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px #ffb4234d;
+}
+
+.graph button:enabled:hover {
+  border-color: #a05d29;
+}
+
+.monster {
+  width: 76%;
+  aspect-ratio: 864 / 821;
+  background: url(/test/route/monster.png) 53.12% 11.39% / 316.34% 249.58% no-repeat;
+}
+
+.house {
+  position: relative;
+  width: 76%;
+  aspect-ratio: 45 / 41;
+}
+
+.house span {
+  position: absolute;
+  aspect-ratio: 1;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .graph button[aria-pressed="true"] .house {
+    animation: arriveHome 720ms ease-out;
+  }
+
+  .graph button[aria-pressed="true"]:has(.house)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 5px 4px #ffb423;
+    pointer-events: none;
+    animation: goalGlow 720ms ease-out both;
+  }
+}
+
+@keyframes arriveHome {
+  0%, 100% { transform: none; }
+  18% { transform: translateY(1px) scale(1.04, 0.96); }
+  45% { transform: translateY(-6px) scale(1.1); }
+  75% { transform: scale(1.02, 0.98); }
+}
+
+@keyframes goalGlow {
+  0% { opacity: 0; transform: scale(1); }
+  20% { opacity: 0.6; }
+  100% { opacity: 0; transform: scale(1.35); }
+}

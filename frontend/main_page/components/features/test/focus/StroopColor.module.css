@@ -1,0 +1,89 @@
+.board[data-practice="true"] {
+  margin-block-start: clamp(2rem, 12.35dvh, 6.25rem);
+}
+
+.ink {
+  font-size: min(3rem, 13cqi);
+  font-weight: 600;
+}
+
+.fruit {
+  display: flex;
+  align-items: center;
+  gap: 5cqi;
+  font-size: min(2rem, 8cqi);
+  font-weight: 600;
+}
+
+.fruit img {
+  inline-size: 20cqi;
+  block-size: 20cqi;
+  object-fit: contain;
+}
+
+.board[data-level="3"] {
+  display: grid;
+  grid-template-areas:
+    ". up ."
+    "left center right"
+    ". down .";
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  place-items: center;
+  inline-size: min(100%, 19.625rem);
+  aspect-ratio: 1;
+  border: 0;
+  margin-block-start: clamp(1.5rem, 6dvh, 3rem);
+}
+
+.directionFrame {
+  inline-size: 100%;
+  block-size: min(100%, 4.25rem);
+  border: 2px solid #ffb423;
+  border-radius: 14px;
+  background: white;
+}
+
+.direction {
+  font-size: min(1.5rem, 7.5cqi);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.board[data-level="3"] > p {
+  grid-area: center;
+  text-align: center;
+}
+
+@media (max-height: 38rem) {
+  .spatialTask {
+    gap: 1rem;
+  }
+
+  .board[data-level="3"] {
+    inline-size: min(100%, max(13.5rem, 40dvh));
+    gap: 0.5rem;
+    margin-block-start: 0.75rem;
+  }
+}
+
+.choices {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.5rem, 4vw, 2.5rem);
+}
+
+@media (max-width: 34rem) {
+  .choices {
+    display: grid;
+    inline-size: min(100%, 21rem);
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  .choices button {
+    padding-inline: 0.5rem;
+  }
+}

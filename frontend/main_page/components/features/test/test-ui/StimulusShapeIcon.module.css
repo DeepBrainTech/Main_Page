@@ -1,0 +1,42 @@
+.shape {
+  inline-size: 70%;
+  aspect-ratio: 1;
+  color: #000;
+  background: currentColor;
+  -webkit-mask: center / 138% no-repeat;
+  mask: center / 138% no-repeat;
+  forced-color-adjust: none;
+}
+
+@media (forced-colors: active) {
+  .shape {
+    background-color: CanvasText;
+  }
+}
+
+/* Center halfway between each SVG's visible bounds and its alpha-weighted centroid. */
+.shape[data-stimulus-shape="☾"] {
+  mask-position: 14.11% center;
+}
+
+.shape[data-stimulus-shape="⬟"],
+.shape[data-stimulus-shape="★"] {
+  mask-position: center 43.84%;
+}
+
+.shape[data-stimulus-shape="▼"] {
+  mask-position: center 67.29%;
+}
+
+.shape[data-stimulus-shape="▲"] {
+  /* Match the visible width of the circle and square masks. */
+  mask-size: 97% auto;
+}
+
+.shape[data-stimulus-shape="✿"] {
+  mask-position: center 46.32%;
+}
+
+.shape[data-stimulus-shape="♥"] {
+  mask-position: center 45.14%;
+}

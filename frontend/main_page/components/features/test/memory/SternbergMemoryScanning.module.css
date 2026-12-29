@@ -1,0 +1,23 @@
+.practiceGap {
+  margin-block-start: clamp(2.5rem, 9.88dvh, 5rem);
+}
+
+.formalGap {
+  margin-block-start: clamp(4rem, 19.75dvh, 10rem);
+}
+
+.iconRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(0.5rem, 2.5vw, 1rem);
+}
+
+.icon {
+  display: grid;
+  inline-size: clamp(3.5rem, 15vw, 5rem);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 2px solid #d9d9d9;
+  border-radius: 1rem;
+}

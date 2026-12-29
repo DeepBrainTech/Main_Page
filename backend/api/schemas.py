@@ -232,26 +232,8 @@ class GamePlayRecordIn(BaseModel):
     game_key: str = Field(..., min_length=1, max_length=100)
 
 
-class CognitiveScoresBody(BaseModel):
-    """六维分数（单维或全量）"""
-
-    memory: Optional[int] = None
-    logic: Optional[int] = None
-    focus: Optional[int] = None
-    reaction: Optional[int] = None
-    strategy: Optional[int] = None
-    spatial: Optional[int] = None
-
-
-class CognitiveScoresResponse(BaseModel):
-    """六维分数响应"""
-
-    memory: int = 0
-    logic: int = 0
-    focus: int = 0
-    reaction: int = 0
-    strategy: int = 0
-    spatial: int = 0
+class QuestLevelCompletion(BaseModel):
+    stars: int = Field(..., strict=True, ge=0, le=3)
 
 
 class HomeSystemLoadoutBody(BaseModel):

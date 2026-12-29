@@ -1,316 +1,207 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMixedQuestion } from "../quest/QuestRunContext";
+
+import { useEffect, useLayoutEffect, useReducer, useRef, type MouseEvent } from "react";
 import { useTranslations } from "next-intl";
-import { useReportTestChrome } from "../test-ui";
+import CognitiveTestFrame from "../test-ui/CognitiveTestFrame";
+import CognitiveTestReadyButton from "../test-ui/CognitiveTestReadyButton";
+import { fullScreenGoldButtonClass, fullScreenMainButtonClass } from "../test-ui/testTheme";
+import SimpleReactionResultPanel from "./SimpleReactionResultPanel";
+import { MIN_REACTION_MS, PRACTICE_TRIALS, SCORED_TRIALS, scoreSimpleReaction, type Trial } from "./simpleReactionMetrics";
+import styles from "./ReactionClick.module.css";
 
-type Phase = "intro" | "practice" | "formal";
-type ScreenState = "idle" | "waiting" | "ready" | "tooSoon" | "recorded";
-type AgeBandId = "teens" | "youngAdults" | "midAge" | "olderAdults";
+type Stage = "intro" | "waiting" | "cue" | "feedback" | "practiceDone" | "result";
 
-interface AgeNormRange {
-  min: number;
-  max: number;
-}
-
-const FORMAL_TRIAL_COUNT = 5;
-const TOO_SOON_FLASH_MS = 900;
-const INTER_TRIAL_DELAY_MS = 800;
-
-const AGE_NORMS: Record<AgeBandId, AgeNormRange> = {
-  teens: { min: 400, max: 560 },
-  youngAdults: { min: 190, max: 250 },
-  midAge: { min: 250, max: 350 },
-  olderAdults: { min: 350, max: 500 },
+type Run = {
+  stage: Stage;
+  practice: boolean;
+  trials: Trial[];
+  input: string | null;
+  hidden: boolean;
 };
 
-function clamp(value: number, min: number, max: number) {
-  if (value < min) return min;
-  if (value > max) return max;
-  return value;
+type Action =
+  | { type: "start"; practice: boolean; hidden: boolean }
+  | { type: "showCue" | "advance" }
+  | { type: "respond"; input: string; elapsed: number }
+  | { type: "visibility"; hidden: boolean };
+
+const initialRun: Run = { stage: "intro", practice: true, trials: [], input: null, hidden: false };
+const PANEL_FEEDBACK_MS = 1000;
+
+function finishTrial(run: Run, trial: Trial): Run {
+  return { ...run, stage: "feedback", trials: [...run.trials, trial] };
 }
 
-function parseAge(dateOfBirth?: string | null) {
-  if (!dateOfBirth) return null;
-  const [yearStr, monthStr, dayStr] = dateOfBirth.split("-");
-  const year = Number(yearStr);
-  const month = Number(monthStr);
-  const day = Number(dayStr);
-  if (!year || !month || !day) return null;
-
-  const now = new Date();
-  let age = now.getFullYear() - year;
-  const monthDiff = now.getMonth() + 1 - month;
-  const dayDiff = now.getDate() - day;
-  if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) age -= 1;
-  return age >= 0 ? age : null;
-}
-
-function resolveAgeBand(age: number | null): AgeBandId | null {
-  if (age == null) return null;
-  if (age >= 13 && age <= 19) return "teens";
-  if (age >= 20 && age <= 30) return "youngAdults";
-  if (age >= 31 && age <= 50) return "midAge";
-  if (age >= 60) return "olderAdults";
-  return null;
-}
-
-function mean(values: number[]) {
-  if (values.length === 0) return 0;
-  return values.reduce((sum, value) => sum + value, 0) / values.length;
-}
-
-function median(values: number[]) {
-  if (values.length === 0) return 0;
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
-}
-
-function computeStabilityScore(values: number[]) {
-  if (values.length <= 1) return 100;
-  const avg = mean(values);
-  const variance = values.reduce((sum, value) => sum + (value - avg) ** 2, 0) / values.length;
-  const std = Math.sqrt(variance);
-  return Math.round(100 * clamp((120 - std) / 120, 0, 1));
-}
-
-function mapReactionToScore(rtMs: number, ageBand: AgeBandId | null) {
-  if (ageBand == null) {
-    return Math.round(100 * clamp((450 - rtMs) / (450 - 220), 0, 1));
+function transition(run: Run, action: Action): Run {
+  switch (action.type) {
+    case "start":
+      return { ...initialRun, stage: "waiting", practice: action.practice, hidden: action.hidden };
+    case "visibility":
+      return { ...run, hidden: action.hidden };
+    case "showCue":
+      return run.stage === "waiting" && !run.hidden ? { ...run, stage: "cue" } : run;
+    case "respond": {
+      if (run.hidden || (run.stage !== "waiting" && run.stage !== "cue")) return run;
+      const input = run.input ?? action.input;
+      if (action.elapsed < 0) return finishTrial({ ...run, input }, { kind: "tooSoon" });
+      if (!run.practice && input !== action.input) return finishTrial(run, { kind: "changedInput" });
+      const trial: Trial = action.elapsed < MIN_REACTION_MS
+        ? { kind: "anticipatory" }
+        : { kind: "recorded", ms: action.elapsed };
+      return finishTrial({ ...run, input }, trial);
+    }
+    case "advance": {
+      if (run.stage !== "feedback" || run.hidden) return run;
+      if (run.trials.length < (run.practice ? PRACTICE_TRIALS : SCORED_TRIALS)) return { ...run, stage: "waiting" };
+      if (run.practice && run.trials.every(({ kind }) => kind === "tooSoon")) {
+        return { ...run, stage: "waiting", trials: [] };
+      }
+      return { ...run, stage: run.practice ? "practiceDone" : "result" };
+    }
   }
-
-  const norm = AGE_NORMS[ageBand];
-  const normalized = clamp((norm.max - rtMs) / (norm.max - norm.min), 0, 1);
-  return Math.round(20 + normalized * 80);
 }
 
 export default function ReactionClick({
   onComplete,
   dateOfBirth,
 }: {
-  onComplete: (score: number) => void;
+  onComplete: () => void;
   dateOfBirth?: string | null;
 }) {
+  const mixed = useMixedQuestion();
   const t = useTranslations("test.reaction");
-  const [phase, setPhase] = useState<Phase>("intro");
-  const [screenState, setScreenState] = useState<ScreenState>("idle");
-  const [formalIndex, setFormalIndex] = useState(0);
-  const [trialResults, setTrialResults] = useState<number[]>([]);
-  const [practiceResult, setPracticeResult] = useState<number | null>(null);
-
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lockRef = useRef(false);
-  const startTimeRef = useRef<number | null>(null);
-
-  const ageBand = useMemo(() => resolveAgeBand(parseAge(dateOfBirth)), [dateOfBirth]);
-
-  useReportTestChrome(
-    phase === "intro"
-      ? { screen: "intro" }
-      : {
-          screen: "active",
-          questionCurrent: phase === "formal" ? formalIndex + 1 : 1,
-          questionTotal: phase === "formal" ? FORMAL_TRIAL_COUNT : 1,
-        }
-  );
+  const tTest = useTranslations("test");
+  const tGame = useTranslations("gameDetails");
+  const [run, dispatch] = useReducer(transition, mixed ? { ...initialRun, practice: false, stage: "waiting" } : initialRun);
+  const { stage, practice, trials, hidden } = run;
+  const panelRef = useRef<HTMLButtonElement>(null);
+  const practiceHeading = useRef<HTMLHeadingElement>(null);
+  const onset = useRef<number | null>(null);
+  const elapsedBeforeHide = useRef(0);
+  const remainingDelay = useRef<number | null>(null);
 
   useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
+    const onVisibilityChange = () => dispatch({ type: "visibility", hidden: document.hidden });
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
   }, []);
 
-  const clearPendingTimer = () => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
+  useLayoutEffect(() => {
+    if (hidden) return;
+    if (stage === "waiting" || stage === "feedback") {
+      const delay = remainingDelay.current ?? (stage === "waiting" ? 1500 + Math.random() * 2500 : PANEL_FEEDBACK_MS);
+      const deadline = performance.now() + delay;
+      const timer = window.setTimeout(
+        () => {
+          if (stage === "feedback" && mixed?.answer(trials[trials.length - 1].kind === "recorded")) return;
+          dispatch({ type: stage === "waiting" ? "showCue" : "advance" });
+        },
+        delay,
+      );
+      return () => {
+        window.clearTimeout(timer);
+        remainingDelay.current = document.hidden ? Math.max(0, deadline - performance.now()) : null;
+      };
     }
-  };
-
-  const scheduleRound = () => {
-    clearPendingTimer();
-    lockRef.current = false;
-    startTimeRef.current = null;
-    setScreenState("waiting");
-
-    const delay = 2000 + Math.random() * 3000;
-    timerRef.current = setTimeout(() => {
-      setScreenState("ready");
-      startTimeRef.current = performance.now();
-    }, delay);
-  };
-
-  const finishFormal = (results: number[]) => {
-    const medianRt = Math.round(median(results));
-    const bestRt = Math.round(Math.min(...results));
-    const medianScore = mapReactionToScore(medianRt, ageBand);
-    const bestScore = mapReactionToScore(bestRt, ageBand);
-    const stabilityScore = computeStabilityScore(results);
-    const finalScore = Math.round(medianScore * 0.7 + bestScore * 0.2 + stabilityScore * 0.1);
-    timerRef.current = setTimeout(() => {
-      onComplete(clamp(finalScore, 0, 100));
-    }, INTER_TRIAL_DELAY_MS);
-  };
-
-  const startPractice = () => {
-    setPracticeResult(null);
-    setTrialResults([]);
-    setFormalIndex(0);
-    setPhase("practice");
-    scheduleRound();
-  };
-
-  const startFormal = () => {
-    setTrialResults([]);
-    setFormalIndex(0);
-    setPhase("formal");
-    scheduleRound();
-  };
-
-  const flashTooSoon = () => {
-    clearPendingTimer();
-    lockRef.current = true;
-    startTimeRef.current = null;
-    setScreenState("tooSoon");
-    timerRef.current = setTimeout(() => {
-      lockRef.current = false;
-      if (phase === "practice" || phase === "formal") scheduleRound();
-    }, TOO_SOON_FLASH_MS);
-  };
-
-  const recordReaction = (rtMs: number) => {
-    clearPendingTimer();
-    lockRef.current = true;
-    setScreenState("recorded");
-
-    if (phase === "practice") {
-      setPracticeResult(rtMs);
-      timerRef.current = setTimeout(() => {
-        lockRef.current = false;
-        scheduleRound();
-      }, INTER_TRIAL_DELAY_MS);
-      return;
+    if (stage === "cue") {
+      // Sample the clock in the rendering frame after React commits the cue.
+      const frame = window.requestAnimationFrame(() => {
+        onset.current = performance.now() - elapsedBeforeHide.current;
+      });
+      return () => {
+        window.cancelAnimationFrame(frame);
+        if (!document.hidden) elapsedBeforeHide.current = 0;
+        else if (onset.current !== null) elapsedBeforeHide.current = performance.now() - onset.current;
+        onset.current = null;
+      };
     }
+  }, [hidden, mixed, stage, trials]);
 
-    const nextResults = [...trialResults, rtMs];
-    setTrialResults(nextResults);
+  useEffect(() => {
+    if (stage === "waiting") panelRef.current?.focus({ preventScroll: true });
+    if (stage === "practiceDone") practiceHeading.current?.focus({ preventScroll: true });
+  }, [stage]);
 
-    if (formalIndex + 1 >= FORMAL_TRIAL_COUNT) {
-      finishFormal(nextResults);
-      return;
-    }
-
-    timerRef.current = setTimeout(() => {
-      lockRef.current = false;
-      setFormalIndex((value) => value + 1);
-      scheduleRound();
-    }, INTER_TRIAL_DELAY_MS);
+  const start = (isPractice: boolean) => {
+    dispatch({ type: "start", practice: isPractice, hidden: document.hidden });
   };
 
-  const handleClick = () => {
-    if (phase !== "practice" && phase !== "formal") return;
-    if (lockRef.current) return;
-
-    if (screenState === "waiting") {
-      flashTooSoon();
-      return;
-    }
-
-    if (screenState !== "ready" || startTimeRef.current == null) return;
-
-    const rtMs = Math.round(Math.max(0, performance.now() - startTimeRef.current));
-    recordReaction(rtMs);
+  const respond = (event: MouseEvent<HTMLButtonElement>) => {
+    if (document.hidden) return;
+    const native = event.nativeEvent;
+    const pointer = "pointerType" in native ? native.pointerType : null;
+    const input = event.detail === 0 ? "keyboard" : typeof pointer === "string" && pointer ? pointer : "mouse";
+    const elapsed = onset.current === null ? -1 : performance.now() - onset.current;
+    dispatch({ type: "respond", input, elapsed });
   };
 
-  const screenClass =
-    screenState === "waiting"
-      ? "bg-gray-300 text-gray-800"
-      : screenState === "ready"
-        ? "bg-emerald-500 text-white"
-        : screenState === "tooSoon"
-          ? "bg-red-500 text-white"
-          : screenState === "recorded"
-            ? "bg-sky-500 text-white"
-            : "bg-gray-200 text-gray-700";
-
-  const screenLabel =
-    screenState === "waiting"
-      ? t("waiting")
-      : screenState === "ready"
-        ? t("clickNow")
-        : screenState === "tooSoon"
-          ? t("tooSoon")
-          : screenState === "recorded"
-            ? t("recorded")
-            : t("readyToStart");
-
-  if (phase === "intro") {
-    return (
-      <div className="rounded-xl bg-white p-6 shadow-md">
-        <h4 className="mb-2 font-semibold text-gray-800">{t("title")}</h4>
-        <p className="mb-3 text-sm text-gray-600">{t("desc")}</p>
-        <ul className="mb-4 list-disc space-y-1 pl-5 text-sm text-gray-600">
-          <li>{t("rulePractice")}</li>
-          <li>{t("ruleFormal")}</li>
-          <li>{t("ruleNoEarly")}</li>
-          <li>{t("ruleReference")}</li>
-        </ul>
-        <button
-          type="button"
-          onClick={startPractice}
-          className="rounded-lg bg-[#5E81AC] px-4 py-2 text-white"
-        >
-          {t("startPractice")}
-        </button>
-      </div>
-    );
-  }
+  const intro = stage === "intro";
+  const last = trials[trials.length - 1];
+  const panelState = stage === "feedback" || stage === "practiceDone" ? last.kind : stage;
+  const panelLabels = {
+    waiting: "waiting",
+    cue: "clickNow",
+    tooSoon: "simpleTooSoon",
+  } as const;
+  const panelLabel = panelState in panelLabels ? panelLabels[panelState as keyof typeof panelLabels] : panelState;
 
   return (
-    <div className="rounded-xl bg-white p-6 shadow-md">
-      <h4 className="mb-2 font-semibold text-gray-800">
-        {phase === "practice" ? t("practiceTitle") : t("title")}
-      </h4>
-      <span className="mb-3 inline-flex rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600">
-        {phase === "practice" ? t("practiceBadge") : t("formalBadge")}
-      </span>
-
-      {phase === "practice" && <p className="mb-3 text-sm text-gray-600">{t("practiceDesc")}</p>}
-      {phase === "formal" && (
-        <p className="mb-2 text-xs text-gray-500">
-          {t("formalProgress", { current: formalIndex + 1, total: FORMAL_TRIAL_COUNT })}
-        </p>
-      )}
-
-      <button
-        type="button"
-        onPointerDown={handleClick}
-        className={`h-48 w-full rounded-xl transition ${screenClass}`}
-      >
-        <span className="text-xl font-semibold">{screenLabel}</span>
-      </button>
-
-      {phase === "practice" && (
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <div className="text-sm">
-            {practiceResult == null ? (
-              <p className="font-semibold text-gray-600">{t("practiceHint")}</p>
-            ) : (
-              <p className="font-semibold text-emerald-600">
-                {t("practiceResult", { value: practiceResult })}
-              </p>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={startFormal}
-            className="rounded-lg bg-emerald-500 px-4 py-2 text-white hover:bg-emerald-600"
-          >
-            {t("startFormal")}
-          </button>
+    <CognitiveTestFrame title={tTest("gameHub.reactionClick")} current={practice ? 0 : trials.length} total={SCORED_TRIALS} practice={practice} onClose={onComplete}>
+      {practice && (
+        <div className="mt-3 space-y-3 leading-[normal]">
+          <h2 ref={practiceHeading} tabIndex={-1} className="text-xl leading-[normal] font-medium outline-none">{tGame("howToPlay")}</h2>
+          <p>{t(intro ? "desc" : "practiceDesc")}</p>
+          {intro && (
+            <ul className="list-disc space-y-3 ps-6">
+              <li>{t("rulePractice", { count: PRACTICE_TRIALS })}</li>
+              <li>{t("ruleFormal", { count: SCORED_TRIALS })}</li>
+              <li>{t("ruleNoEarly")}</li>
+              <li>{t("ruleReference")}</li>
+            </ul>
+          )}
         </div>
       )}
-    </div>
+
+      {intro && (
+        <button
+          type="button"
+          data-modal-autofocus
+          className={`${fullScreenMainButtonClass} ${fullScreenGoldButtonClass} ${styles.practiceSpacing} self-center`}
+          onClick={() => start(true)}
+        >
+          {tTest("startPractice")}
+        </button>
+      )}
+
+      {!intro && stage !== "result" && (
+        <button
+          ref={panelRef}
+          type="button"
+          className={`${styles.panel} ${practice ? styles.practiceSpacing : styles.formalSpacing}`}
+          data-state={panelState}
+          aria-disabled={hidden || stage === "feedback" || stage === "practiceDone"}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && event.repeat) event.preventDefault();
+          }}
+          onClick={respond}
+        >
+          <span aria-live="polite">{t(panelLabel)}</span>
+        </button>
+      )}
+
+      {practice && (
+        <div className="mt-auto pt-8 text-center">
+          <CognitiveTestReadyButton disabled={stage !== "practiceDone"} onClick={() => start(false)}>
+            {t("readyButton")}
+          </CognitiveTestReadyButton>
+        </div>
+      )}
+
+      {stage === "result" && (
+        <SimpleReactionResultPanel result={scoreSimpleReaction(trials, dateOfBirth)} onClose={onComplete} />
+      )}
+    </CognitiveTestFrame>
   );
 }

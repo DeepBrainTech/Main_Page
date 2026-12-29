@@ -18,7 +18,7 @@ export default function LandingFooter() {
       { label: t("tests"), href: "/test" },
     ] },
     { title: t("about"), links: [
-      { label: t("aboutUs") }, { label: t("leadership") }, { label: t("careers") }, { label: t("blog") },
+      { label: t("aboutUs") }, { label: t("leadership") }, { label: t("careers") }, { label: t("blog"), href: "/blog" },
       { label: t("contact"), href: `mailto:${SUPPORT_CONTACT_EMAIL}` },
     ] },
   ];

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTypewriterText } from "@/hooks/useTypewriterText";
 import { useScrollActivity } from "@/hooks/useScrollActivity";
 import scrollStyles from "@/components/ui/ScrollArea.module.css";
@@ -47,7 +47,9 @@ export default function WukooConversationPanel({
     return -1;
   })();
   const lastMessage = messages[messages.length - 1]?.content ?? "";
-  const userAvatarSrc = userAvatarUrl || "/dashboard/default.png";
+  const [failedAvatar, setFailedAvatar] = useState<string | null>(null);
+  const avatar = userAvatarUrl?.trim();
+  const userAvatarSrc = avatar && avatar !== failedAvatar ? avatar : "/dashboard/default.png";
 
   useEffect(() => {
     scrollToBottom("smooth");
@@ -120,9 +122,15 @@ export default function WukooConversationPanel({
                   />
                 </div>
                 {!isAssistant ? (
-                  <img
+                  <Image
+                    key={userAvatarSrc}
                     src={userAvatarSrc}
+                    unoptimized
                     alt=""
+                    referrerPolicy="no-referrer"
+                    onError={userAvatarSrc === avatar ? () => setFailedAvatar(avatar) : undefined}
+                    width={32}
+                    height={32}
                     className="mt-1 h-8 w-8 shrink-0 rounded-full object-cover"
                     aria-hidden
                   />

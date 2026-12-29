@@ -14,7 +14,7 @@ export type { RewardsData } from "@/services/rewardsApi";
 export { fetchRewards, postCheckIn, claimTask, fetchAssets } from "@/services/rewardsApi";
 
 export type { CognitiveScoresData } from "@/services/cognitiveApi";
-export { fetchCognitiveScores, updateCognitiveScores } from "@/services/cognitiveApi";
+export { fetchCognitiveScores } from "@/services/cognitiveApi";
 
 export { fetchShopItems, fetchShopInventory, redeemShopItem } from "@/services/shopApi";
 

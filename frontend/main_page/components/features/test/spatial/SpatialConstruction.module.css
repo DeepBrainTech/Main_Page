@@ -1,0 +1,345 @@
+.content {
+  line-height: normal;
+}
+
+.task {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+}
+
+.task h2 {
+  font-size: 1.25rem;
+  font-weight: 500;
+  outline: none;
+}
+
+.task h3,
+.feedback strong {
+  font-weight: 600;
+}
+
+.task > button {
+  margin-top: auto;
+  align-self: center;
+}
+
+.demo,
+.prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.demo {
+  margin-top: clamp(0.5rem, 3.5dvh, 1.75rem);
+  gap: 1rem;
+}
+
+.demo h3:nth-of-type(2) {
+  margin-top: clamp(0.25rem, 3dvh, 1.5rem);
+}
+
+.net,
+.scene {
+  --side: 49px;
+  width: calc(4 * var(--side));
+  height: calc(3 * var(--side));
+}
+
+.net {
+  display: grid;
+  grid-template-columns: repeat(4, var(--side));
+  grid-template-rows: repeat(3, var(--side));
+}
+
+.net span {
+  display: grid;
+  place-items: center;
+  border: 1px solid #333;
+  background: white;
+  grid-row: 2;
+}
+
+.net .top {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.net .bottom {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+.net [data-symbol="circle"]::before,
+.net [data-symbol="square"]::before {
+  content: "";
+  width: 48%;
+  aspect-ratio: 1;
+  border: 1px solid #333;
+  background: white;
+}
+
+.net [data-symbol="circle"]::before {
+  border-radius: 50%;
+}
+
+.scene {
+  position: relative;
+  perspective: 550px;
+}
+
+.scene div {
+  position: absolute;
+  width: var(--side);
+  height: var(--side);
+  transform-style: preserve-3d;
+  animation-duration: 8.77s;
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+}
+
+.center {
+  top: var(--side);
+  left: var(--side);
+  animation-name: center;
+}
+
+.tilt {
+  animation-name: tilt;
+}
+
+.spin {
+  animation-name: spin;
+}
+
+.front {
+  transform: translateZ(24.5px);
+}
+
+.front,
+.left {
+  background: #3487d9;
+}
+
+.right,
+.back {
+  background: #a3d571;
+}
+
+.lid,
+.base {
+  background: white;
+}
+
+.front,
+.front div {
+  outline: 1px solid #333;
+  outline-offset: -1px;
+}
+
+.right,
+.back {
+  left: var(--side);
+  transform-origin: left center;
+  animation-name: right;
+}
+
+.back {
+  animation-name: back;
+}
+
+.left {
+  right: var(--side);
+  transform-origin: right center;
+  animation-name: left;
+}
+
+.lid {
+  bottom: var(--side);
+  transform-origin: center bottom;
+  animation-name: lid;
+}
+
+.base {
+  top: var(--side);
+  transform-origin: center top;
+  animation-name: base;
+}
+
+@keyframes center {
+  0%, 8.55% { transform: translate3d(0, 0, -24.5px); animation-timing-function: ease-in-out; }
+  25.88%, 100% { transform: translate3d(24.5px, 0, -24.5px); }
+}
+
+@keyframes tilt {
+  0%, 1.37% { transform: rotateX(0deg); animation-timing-function: ease-in-out; }
+  14.6%, 100% { transform: rotateX(-24deg); }
+}
+
+@keyframes spin {
+  0%, 1.37% { transform: rotateY(0deg); animation-timing-function: ease-in-out; }
+  16.53% { transform: rotateY(-28deg); }
+  25.88% { transform: rotateY(-28deg); animation-timing-function: ease-in; }
+  33.87% { transform: rotateY(1deg); }
+  100% { transform: rotateY(332deg); }
+}
+
+@keyframes right {
+  0%, 3.42% { transform: rotateY(0deg); animation-timing-function: ease-in-out; }
+  20.87%, 100% { transform: rotateY(90deg); }
+}
+
+@keyframes back {
+  0%, 8.32% { transform: rotateY(0deg); animation-timing-function: ease-in-out; }
+  25.88%, 100% { transform: rotateY(90deg); }
+}
+
+@keyframes left {
+  0%, 5.36% { transform: rotateY(0deg); animation-timing-function: ease-in-out; }
+  21.32%, 100% { transform: rotateY(-90deg); }
+}
+
+@keyframes lid {
+  0%, 3.65% { transform: rotateX(0deg); animation-timing-function: ease-in-out; }
+  18.59%, 100% { transform: rotateX(90deg); }
+}
+
+@keyframes base {
+  0%, 4.9% { transform: rotateX(0deg); animation-timing-function: ease-in-out; }
+  20.18%, 100% { transform: rotateX(-90deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene div {
+    animation-delay: -2.27s;
+    animation-play-state: paused;
+  }
+}
+
+.target {
+  display: grid;
+  place-items: center;
+  margin-block: clamp(0.5rem, 4dvh, 2rem);
+}
+
+.task[data-practice="false"] .target {
+  margin-top: clamp(1.5rem, 7dvh, 3.5rem);
+}
+
+.figure {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background-size: 500% 100%;
+  background-repeat: no-repeat;
+  mix-blend-mode: multiply;
+}
+
+.target .figure {
+  width: min(13.75rem, 58vw);
+}
+
+.options {
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.5rem, 4vw, 2.5rem);
+  margin-top: 0.25rem;
+}
+
+.task[data-practice="false"] .options {
+  margin-block: auto clamp(1.5rem, 8.4dvh, 4.25rem);
+}
+
+.task[data-practice="false"] .options + button {
+  margin-top: 0;
+}
+
+.options button {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  width: 6.25rem;
+  aspect-ratio: 1;
+  padding: 0.625rem;
+  border: 2px solid #ffb42380;
+  border-radius: 1rem;
+  background: white;
+  box-shadow: 0 4px 4px #ffb42340;
+}
+
+.options button:hover {
+  background: #fff0b680;
+}
+
+.options button[aria-pressed="true"] {
+  background: #ffe47a;
+}
+
+.options button[data-feedback="true"] {
+  border-color: #7ccf00;
+  background: #7ccf001a;
+  box-shadow: 0 2px 2px 2px #7ccf0080;
+}
+
+.options button[data-feedback="false"] {
+  border-color: #ef4444;
+  background: #ef44441a;
+  box-shadow: 0 2px 2px 2px #ef444480;
+}
+
+.feedback {
+  margin-block: 1.75rem 1rem;
+  text-align: center;
+}
+
+@media (max-width: 34rem) {
+  .options {
+    gap: 0.5rem;
+  }
+
+  .options button {
+    padding: 0.25rem;
+    border-radius: 0.75rem;
+  }
+
+  .options svg {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+@media (max-height: 43rem) {
+  .demo,
+  .demo h3:nth-of-type(2),
+  .feedback {
+    margin-top: 0.5rem;
+  }
+
+  .demo,
+  .task {
+    gap: 0.5rem;
+  }
+
+  .target {
+    margin-block: 0.5rem;
+  }
+
+  .feedback {
+    margin-bottom: 0.5rem;
+  }
+}
+
+@media (max-height: 40rem) and (max-width: 34rem) {
+  .task .net {
+    --side: 40px;
+  }
+
+  .task[data-practice="true"] > p {
+    margin-block: 0;
+  }
+}

@@ -1,450 +1,294 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
-import {
-  TestIntroLayout,
-  TestActiveLayout,
-  TestDualChoiceButtons,
-  formatTimerMmSs,
-  useReportTestChrome,
-} from "../test-ui";
+import { useMixedQuestion } from "../quest/QuestRunContext";
 
-type SetSize = 3 | 5 | 7;
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
+import { useTranslations } from "next-intl";
+import CognitiveTestFrame from "../test-ui/CognitiveTestFrame";
+import CognitiveTestReadyButton from "../test-ui/CognitiveTestReadyButton";
+import MemoryAnswerOptions from "../test-ui/MemoryAnswerOptions";
+import StimulusShapeIcon from "../test-ui/StimulusShapeIcon";
+import { sternbergShapes } from "../test-ui/stimulusShapes";
+import { formatTimerMmSs } from "../test-ui";
+import { fullScreenChoiceButtonClass, fullScreenGoldButtonClass, fullScreenMainButtonClass } from "../test-ui/testTheme";
+import SternbergResultPanel from "./SternbergResultPanel";
+import { useSternbergResults } from "./SternbergResultsContext";
+import {
+  buildSternbergTrials,
+  DELAY_MS,
+  ITEM_MS,
+  scoreSternbergLevel,
+  TRIAL_COUNT,
+  type SternbergLevel,
+  type SternbergResponse,
+  type SternbergResult,
+  type SternbergShape,
+} from "./sternbergMemoryMetrics";
+import styles from "./SternbergMemoryScanning.module.css";
 
 interface SternbergMemoryScanningProps {
-  onComplete: (score: number) => void;
+  onComplete: () => void;
   dateOfBirth?: string | null;
+  level?: SternbergLevel;
 }
 
-interface Trial {
-  setSize: SetSize;
-  memorySet: string[];
-  probe: string;
-  isTarget: boolean;
-}
+type Stage = "intro" | "memorize" | "delay" | "probe" | "answered" | "result";
 
-interface AggregateStats {
-  correct: number;
-  total: number;
-  rtSum: number;
-  rtCount: number;
-  correctRtPairs: Array<{ setSize: SetSize; rtMs: number }>;
-}
+const FRAME_PREVIEW_MS = 200;
 
-type AgeBandId = "children" | "teens" | "youngAdults" | "middleAged" | "seniors";
-
-const SYMBOL_POOL = ["A", "B", "C", "D", "E", "F", "G", "H", "I"];
-const FORMAL_COUNTS: Record<SetSize, number> = { 3: 8, 5: 8, 7: 8 };
-const MEMORIZE_MS = 4000;
-const DELAY_MS = 800;
-const FEEDBACK_MS = 700;
-const PRACTICE_SEED = 20260319;
-const FORMAL_SEED = 20260320;
-
-const AGE_NORMS_STERNBERG: Record<
-  AgeBandId,
-  { slopeMsPerItem: [number, number]; interceptMs: [number, number] }
-> = {
-  children: { slopeMsPerItem: [35, 65], interceptMs: [600, 800] },
-  teens: { slopeMsPerItem: [35, 45], interceptMs: [450, 550] },
-  youngAdults: { slopeMsPerItem: [30, 40], interceptMs: [350, 450] },
-  middleAged: { slopeMsPerItem: [35, 50], interceptMs: [400, 550] },
-  seniors: { slopeMsPerItem: [50, 75], interceptMs: [600, 900] },
-};
-
-function clampScore(value: number, min: number, max: number) {
-  if (value < min) return min;
-  if (value > max) return max;
-  return value;
-}
-
-function mulberry32(seed: number) {
-  let t = seed >>> 0;
-  return () => {
-    t += 0x6d2b79f5;
-    let r = Math.imul(t ^ (t >>> 15), t | 1);
-    r ^= r + Math.imul(r ^ (r >>> 7), r | 61);
-    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function shuffle<T>(arr: T[], rand: () => number) {
-  const out = [...arr];
-  for (let i = out.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(rand() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
-
-function buildTrial(rand: () => number, setSize: SetSize, isTarget: boolean): Trial {
-  const memorySet = shuffle(SYMBOL_POOL, rand).slice(0, setSize);
-  const probe = isTarget
-    ? memorySet[Math.floor(rand() * memorySet.length)]
-    : shuffle(
-        SYMBOL_POOL.filter((item) => !memorySet.includes(item)),
-        rand
-      )[0];
-  return { setSize, memorySet, probe, isTarget };
-}
-
-function buildPracticeTrials(seed: number): Trial[] {
-  return [buildTrial(mulberry32(seed), 3, true)];
-}
-
-function buildFormalTrials(seed: number): Trial[] {
-  const rand = mulberry32(seed);
-  const sizes: SetSize[] = [3, 5, 7];
-  const trials: Trial[] = [];
-  sizes.forEach((size) => {
-    const block: Trial[] = [];
-    const total = FORMAL_COUNTS[size];
-    for (let i = 0; i < total; i += 1) {
-      block.push(buildTrial(rand, size, i < total / 2));
-    }
-    trials.push(...shuffle(block, rand));
-  });
-  return trials;
-}
-
-function normalizeLinear(value: number, min: number, max: number) {
-  if (max <= min) return 50;
-  return clampScore(((value - min) / (max - min)) * 100, 0, 100);
-}
-
-function normalizeReverse(value: number, min: number, max: number) {
-  return 100 - normalizeLinear(value, min, max);
-}
-
-function parseAge(dateOfBirth?: string | null) {
-  if (!dateOfBirth) return null;
-  const [yearStr, monthStr, dayStr] = dateOfBirth.split("-");
-  const year = Number(yearStr);
-  const month = Number(monthStr);
-  const day = Number(dayStr);
-  if (!year || !month || !day) return null;
-  const now = new Date();
-  let age = now.getFullYear() - year;
-  const monthDiff = now.getMonth() + 1 - month;
-  const dayDiff = now.getDate() - day;
-  if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) age -= 1;
-  return age >= 0 ? age : null;
-}
-
-function resolveAgeBand(age: number | null): AgeBandId | null {
-  if (age == null) return null;
-  if (age >= 8 && age <= 12) return "children";
-  if (age >= 13 && age <= 18) return "teens";
-  if (age >= 19 && age <= 30) return "youngAdults";
-  if (age >= 60) return "seniors";
-  if (age >= 31 && age <= 59) return "middleAged";
-  return null;
-}
-
-function regressSlopeIntercept(points: Array<{ setSize: number; rtMs: number }>) {
-  if (points.length < 3) return null;
-  const n = points.length;
-  let sumX = 0;
-  let sumY = 0;
-  let sumXY = 0;
-  let sumX2 = 0;
-  for (const p of points) {
-    sumX += p.setSize;
-    sumY += p.rtMs;
-    sumXY += p.setSize * p.rtMs;
-    sumX2 += p.setSize * p.setSize;
-  }
-  const denominator = n * sumX2 - sumX * sumX;
-  if (Math.abs(denominator) < 1e-6) return null;
-  const slope = (n * sumXY - sumX * sumY) / denominator;
-  const intercept = (sumY - slope * sumX) / n;
-  return { slope, intercept };
-}
-
-export default function SternbergMemoryScanning({ onComplete, dateOfBirth }: SternbergMemoryScanningProps) {
-  const t = useTranslations("test.memory");
-
-  const practiceTrials = useMemo(() => buildPracticeTrials(PRACTICE_SEED), []);
-  const formalTrials = useMemo(() => buildFormalTrials(FORMAL_SEED), []);
-
-  const [phase, setPhase] = useState<"intro" | "practice" | "formal">("intro");
-  const [stage, setStage] = useState<"memorize" | "delay" | "probe" | "feedback">("memorize");
-  const [practiceIndex, setPracticeIndex] = useState(0);
-  const [formalIndex, setFormalIndex] = useState(0);
-  const [practiceCorrect, setPracticeCorrect] = useState<boolean | null>(null);
-  const [selectedAnswer, setSelectedAnswer] = useState<boolean | null>(null);
-  const [memorizeRemainMs, setMemorizeRemainMs] = useState(MEMORIZE_MS);
-
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const probeStartRef = useRef<number>(0);
-  const aggRef = useRef<AggregateStats>({
-    correct: 0,
-    total: 0,
-    rtSum: 0,
-    rtCount: 0,
-    correctRtPairs: [],
-  });
-
-  const isPractice = phase === "practice";
-  const isFormal = phase === "formal";
-  const currentTrial = isPractice
-    ? practiceTrials[Math.min(practiceIndex, practiceTrials.length - 1)]
-    : formalTrials[Math.min(formalIndex, formalTrials.length - 1)];
-
-  const progressCurrent = isPractice ? practiceIndex + 1 : formalIndex + 1;
-  const progressTotal = isPractice ? practiceTrials.length : formalTrials.length;
-
-  useReportTestChrome(
-    phase === "intro"
-      ? { screen: "intro" }
-      : {
-          screen: "active",
-          questionCurrent: isFormal ? formalIndex + 1 : progressCurrent,
-          questionTotal: isFormal ? formalTrials.length : progressTotal,
-          timerLabel:
-            stage === "memorize" ? formatTimerMmSs(memorizeRemainMs) : stage === "probe" ? "00:00" : undefined,
-        }
+function StimulusIcon({ symbol }: { symbol?: SternbergShape }) {
+  return (
+    <span className={styles.icon} data-sternberg-frame="" aria-hidden={symbol === undefined ? true : undefined}>
+      {symbol !== undefined && (
+        <>
+          <StimulusShapeIcon shape={symbol} />
+          <span className="sr-only">{symbol}</span>
+        </>
+      )}
+    </span>
   );
+}
 
-  const resetAggregator = () => {
-    aggRef.current = { correct: 0, total: 0, rtSum: 0, rtCount: 0, correctRtPairs: [] };
-  };
-
-  const startPractice = () => {
-    setPracticeIndex(0);
-    setPracticeCorrect(null);
-    setSelectedAnswer(null);
-    setMemorizeRemainMs(MEMORIZE_MS);
-    setStage("memorize");
-    setPhase("practice");
-  };
-
-  const startFormal = () => {
-    setFormalIndex(0);
-    setPracticeCorrect(null);
-    setSelectedAnswer(null);
-    setMemorizeRemainMs(MEMORIZE_MS);
-    setStage("memorize");
-    resetAggregator();
-    setPhase("formal");
-  };
-
-  const finalizeFormal = () => {
-    const accuracy = aggRef.current.total > 0 ? aggRef.current.correct / aggRef.current.total : 0;
-    const avgRt = aggRef.current.rtCount > 0 ? aggRef.current.rtSum / aggRef.current.rtCount : 0;
-    const regression = regressSlopeIntercept(aggRef.current.correctRtPairs);
-    const slopeMs = regression?.slope ?? 55;
-    const interceptMs = regression?.intercept ?? (avgRt > 0 ? avgRt : 750);
-
-    const accuracyScore = accuracy * 100;
-    const slopeScore = normalizeReverse(slopeMs, 25, 90);
-    const interceptScore = normalizeReverse(interceptMs, 300, 1100);
-    const abilityScore = Math.round(accuracyScore * 0.5 + slopeScore * 0.3 + interceptScore * 0.2);
-
-    const ageBand = resolveAgeBand(parseAge(dateOfBirth));
-    const agePercentile =
-      ageBand == null
-        ? null
-        : Math.round(
-            accuracyScore * 0.5 +
-              normalizeReverse(
-                slopeMs,
-                AGE_NORMS_STERNBERG[ageBand].slopeMsPerItem[0],
-                AGE_NORMS_STERNBERG[ageBand].slopeMsPerItem[1]
-              ) *
-                0.3 +
-              normalizeReverse(
-                interceptMs,
-                AGE_NORMS_STERNBERG[ageBand].interceptMs[0],
-                AGE_NORMS_STERNBERG[ageBand].interceptMs[1]
-              ) *
-                0.2
-          );
-
-    const computedDisplay = clampScore(
-      Math.round(abilityScore * 0.7 + (agePercentile ?? abilityScore) * 0.3),
-      0,
-      100
-    );
-
-    onComplete(computedDisplay);
-  };
-
-  const recordFormalAnswer = (answer: boolean | null, rtMs: number | null) => {
-    const isCorrect = answer !== null && answer === currentTrial.isTarget;
-    aggRef.current.total += 1;
-    if (isCorrect) aggRef.current.correct += 1;
-    if (rtMs !== null) {
-      aggRef.current.rtSum += rtMs;
-      aggRef.current.rtCount += 1;
-      if (isCorrect && rtMs >= 150 && rtMs <= 3000) {
-        aggRef.current.correctRtPairs.push({ setSize: currentTrial.setSize, rtMs });
-      }
-    }
-  };
-
-  const moveFormalNext = () => {
-    if (formalIndex + 1 >= formalTrials.length) {
-      finalizeFormal();
-    } else {
-      setFormalIndex((idx) => idx + 1);
-      setSelectedAnswer(null);
-      setMemorizeRemainMs(MEMORIZE_MS);
-      setStage("memorize");
-    }
-  };
-
-  const movePracticeNext = (correct: boolean) => {
-    setPracticeCorrect(correct);
-    setStage("feedback");
-  };
-
-  const handleAnswer = (answerInSet: boolean) => {
-    if (stage !== "probe") return;
-    const rtMs = Math.max(0, performance.now() - probeStartRef.current);
-    setSelectedAnswer(answerInSet);
-
-    if (isPractice) {
-      movePracticeNext(answerInSet === currentTrial.isTarget);
-      return;
-    }
-
-    recordFormalAnswer(answerInSet, rtMs);
-    moveFormalNext();
-  };
+export default function SternbergMemoryScanning({
+  onComplete,
+  dateOfBirth,
+  level: initialLevel = 1,
+}: SternbergMemoryScanningProps) {
+  const mixed = useMixedQuestion();
+  const t = useTranslations("test.memory");
+  const tTest = useTranslations("test");
+  const gameDetails = useTranslations("gameDetails");
+  const promptRef = useRef<HTMLParagraphElement>(null);
+  const practiceHeading = useRef<HTMLHeadingElement>(null);
+  const continueRef = useRef<HTMLButtonElement>(null);
+  const [level, setLevel] = useState(initialLevel);
+  const [practice, setPractice] = useState(!mixed);
+  const [stage, setStage] = useState<Stage>(mixed ? "memorize" : "intro");
+  const [trials, setTrials] = useState<ReturnType<typeof buildSternbergTrials>>(() => mixed ? buildSternbergTrials(level) : []);
+  const [trialIndex, setTrialIndex] = useState(0);
+  const [itemIndex, setItemIndex] = useState<number | null>(null);
+  const [response, setResponse] = useState<SternbergResponse | null>(null);
+  const [result, setResult] = useState<SternbergResult | null>(null);
+  const responses = useRef<SternbergResponse[]>([]);
+  const probeStartedAt = useRef<number | null>(null);
+  const roundAdvanced = useRef(false);
+  const trial = trials[trialIndex];
+  const isAnswered = stage === "answered";
+  const showProbe = stage === "probe" || isAnswered;
+  const storedResults = useSternbergResults();
+  const recordResult = storedResults?.recordResult;
 
   useEffect(() => {
-    if (phase !== "practice" && phase !== "formal") {
-      if (timerRef.current) clearTimeout(timerRef.current);
-      if (countdownRef.current) clearInterval(countdownRef.current);
+    Object.values(sternbergShapes).forEach((src) => preload(src, { as: "image", crossOrigin: "anonymous" }));
+  }, []);
+
+  const start = (nextLevel: SternbergLevel, isPractice = false) => {
+    responses.current = [];
+    roundAdvanced.current = false;
+    setLevel(nextLevel);
+    setPractice(isPractice);
+    // Use a present trial for the guided example, regardless of the chosen level.
+    const nextTrials = buildSternbergTrials(nextLevel);
+    setTrials(isPractice ? nextTrials.filter(({ isTarget }) => isTarget).slice(0, 1) : nextTrials);
+    setTrialIndex(0);
+    setItemIndex(null);
+    setResponse(null);
+    setResult(null);
+    setStage("memorize");
+  };
+
+  const selectAnswer = (answer: boolean) => {
+    const startedAt = probeStartedAt.current;
+    const rtMs = startedAt === null ? null : performance.now() - startedAt;
+    setResponse((current) => {
+      if (current?.answer === answer) return current;
+      return { isTarget: trial.isTarget, answer, rtMs };
+    });
+    setStage("answered");
+  };
+
+  const advanceRound = () => {
+    if (!isAnswered || !response || roundAdvanced.current) return;
+    roundAdvanced.current = true;
+    if (mixed?.answer(response.answer === trial.isTarget)) return;
+    responses.current.push(response);
+    if (trialIndex + 1 === TRIAL_COUNT) {
+      const completed = scoreSternbergLevel(level, responses.current, dateOfBirth);
+      recordResult?.(level, completed);
+      setResult(completed);
+      setStage("result");
       return;
     }
 
-    if (timerRef.current) clearTimeout(timerRef.current);
-    if (countdownRef.current) clearInterval(countdownRef.current);
+    setTrialIndex(trialIndex + 1);
+    setItemIndex(null);
+    setResponse(null);
+    setStage("memorize");
+  };
 
+  useLayoutEffect(() => {
     if (stage === "memorize") {
-      const endAt = Date.now() + MEMORIZE_MS;
-      setMemorizeRemainMs(MEMORIZE_MS);
-      countdownRef.current = setInterval(() => {
-        setMemorizeRemainMs(Math.max(0, endAt - Date.now()));
-      }, 100);
-      timerRef.current = setTimeout(() => {
-        if (countdownRef.current) clearInterval(countdownRef.current);
-        setMemorizeRemainMs(0);
-        setStage("delay");
-      }, MEMORIZE_MS);
-    } else if (stage === "delay") {
-      timerRef.current = setTimeout(() => {
-        probeStartRef.current = performance.now();
-        setStage("probe");
-      }, DELAY_MS);
-    } else if (stage === "feedback" && isPractice) {
-      timerRef.current = setTimeout(() => {
-        setSelectedAnswer(null);
-        setPracticeCorrect(null);
-        setMemorizeRemainMs(MEMORIZE_MS);
-        setStage("memorize");
-      }, FEEDBACK_MS);
+      const nextIndex = itemIndex === null ? 0 : itemIndex + 1;
+      const timer = window.setTimeout(() => {
+        if (nextIndex === trial.memorySet.length) setStage("delay");
+        else setItemIndex(nextIndex);
+      }, itemIndex === null ? FRAME_PREVIEW_MS : ITEM_MS);
+      return () => window.clearTimeout(timer);
     }
 
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-      if (countdownRef.current) clearInterval(countdownRef.current);
-    };
-  }, [phase, stage, isPractice]);
+    if (stage === "delay") {
+      const timer = window.setTimeout(() => setStage("probe"), DELAY_MS);
+      return () => window.clearTimeout(timer);
+    }
+  }, [itemIndex, stage, trial]);
 
-  const renderMemorySet = (items: string[]) => (
-    <div className="flex flex-wrap justify-center gap-3">
-      {items.map((item, idx) => (
-        <div
-          key={`${item}-${idx}`}
-          className="flex h-16 w-16 items-center justify-center rounded-[20px] border-[3px] border-[#045e96] bg-white text-3xl font-medium text-[#045e96] sm:h-20 sm:w-20 sm:text-[40px]"
-        >
-          {item}
-        </div>
-      ))}
-    </div>
+  useLayoutEffect(() => {
+    if (!showProbe || practice) return;
+    roundAdvanced.current = false;
+    const frame = window.requestAnimationFrame(() => {
+      probeStartedAt.current = performance.now();
+    });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      probeStartedAt.current = null;
+    };
+  }, [practice, showProbe]);
+
+  useEffect(() => {
+    if (stage === "memorize" || stage === "probe") promptRef.current?.focus();
+    if (stage === "answered") (practice ? practiceHeading : continueRef).current?.focus();
+  }, [practice, stage]);
+
+  const progress = practice ? 0 : Math.min(TRIAL_COUNT, trialIndex + 1);
+  const selectedChoiceClass = practice ? "border-[#d25244] bg-[#fdefed]" : "border-[#ffb42380] bg-[#fff0b6]";
+  const answerOptions = (
+    <MemoryAnswerOptions onReset={practice ? () => start(level, true) : undefined}>
+      {[true, false].map((answer) => {
+        const selected = isAnswered && response?.answer === answer;
+        const correctChoice = practice && selected && trial.isTarget === answer;
+        const selectedClass = correctChoice
+          ? "border-[#7ccf00] bg-[#7ccf001a] shadow-[0_2px_2px_2px_#7ccf0080]"
+          : selected
+            ? selectedChoiceClass
+            : "border-[#ffb42380] bg-white shadow-[0_4px_4px_#ffb42340] enabled:hover:bg-[#fff7dd]";
+        return (
+          <button
+            key={String(answer)}
+            type="button"
+            aria-pressed={selected}
+            className={`${fullScreenChoiceButtonClass} ${selectedClass}`}
+            onClick={() => selectAnswer(answer)}
+          >
+            {t(answer ? "sternbergAnswerYes" : "sternbergAnswerNo")}
+          </button>
+        );
+      })}
+    </MemoryAnswerOptions>
   );
 
-  if (phase === "intro") {
-    return (
-      <TestIntroLayout
-        title={t("sternbergTitle")}
-        description={t("sternbergIntro")}
-        onStartPractice={startPractice}
-        onStartTest={startFormal}
-      />
-    );
-  }
-
-  const prompt =
-    stage === "memorize"
-      ? t("sternbergMemorizeLabel")
-      : stage === "delay"
-        ? t("sternbergDelayLabel")
-        : t("sternbergProbeQuestion");
-
-  const timerLabel =
-    stage === "memorize"
-      ? formatTimerMmSs(memorizeRemainMs)
-      : stage === "probe"
-        ? "00:00"
-        : undefined;
-
-  const dualSelected =
-    selectedAnswer === true ? "left" : selectedAnswer === false ? "right" : null;
-
   return (
-    <TestActiveLayout
-      title={t("sternbergTitle")}
-      prompt={prompt}
-      timerLabel={timerLabel}
-      footer={
-        <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-4">
-          {stage === "probe" && (
-            <TestDualChoiceButtons
-              leftLabel={t("sternbergAnswerYes")}
-              rightLabel={t("sternbergAnswerNo")}
-              selected={dualSelected}
-              onLeft={() => handleAnswer(true)}
-              onRight={() => handleAnswer(false)}
-            />
+    <CognitiveTestFrame title={t("sternbergTitle")} current={progress} total={TRIAL_COUNT} practice={practice} onClose={onComplete}>
+      {practice && (
+        <div className="mt-3 space-y-3">
+          <h2 ref={practiceHeading} tabIndex={-1} className="text-xl font-medium outline-none">{gameDetails("howToPlay")}</h2>
+          <p>{t("sternbergIntro")}</p>
+        </div>
+      )}
+
+      {stage === "intro" && (
+        <button
+          type="button"
+          data-modal-autofocus
+          className={`${fullScreenMainButtonClass} ${fullScreenGoldButtonClass} ${styles.practiceGap} self-center`}
+          onClick={() => start(level, true)}
+        >
+          {tTest("startPractice")}
+        </button>
+      )}
+
+      {trial && stage !== "result" && (
+        <div
+          className={`${practice ? styles.practiceGap : styles.formalGap} grid justify-items-center gap-6 text-center`}
+          data-sternberg-stimulus={stage === "delay" ? "delay" : undefined}
+        >
+          {stage !== "delay" && (
+            <p ref={promptRef} tabIndex={-1} className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-medium outline-none">
+              {t(showProbe ? "sternbergProbeQuestion" : "sternbergMemorizeLabel")}
+              {stage === "memorize" && (
+                <span className="min-w-[4.125rem] rounded-full bg-[#2478dc] px-3 py-0.5 font-semibold tabular-nums text-white">
+                  {formatTimerMmSs(itemIndex === null
+                    ? trial.memorySet.length * ITEM_MS + FRAME_PREVIEW_MS
+                    : (trial.memorySet.length - itemIndex) * ITEM_MS)}
+                </span>
+              )}
+            </p>
           )}
-          {isPractice && (
-            <div className="flex w-full flex-wrap items-center justify-between gap-3">
-              {stage === "feedback" && (
-                <p
-                  className={`text-xl font-semibold ${
-                    practiceCorrect ? "text-emerald-600" : "text-red-600"
-                  }`}
-                >
-                  {practiceCorrect ? t("practiceFeedbackCorrect") : t("practiceFeedbackWrong")}
+
+          {stage === "memorize" && (
+            <div className={styles.iconRow}>
+              {trial.memorySet.map((symbol, index) => (
+                <div key={index} data-sternberg-stimulus={index === itemIndex ? "memorize" : undefined}>
+                  <StimulusIcon symbol={index === itemIndex ? symbol : undefined} />
+                </div>
+              ))}
+            </div>
+          )}
+          {showProbe && (
+            <div data-sternberg-stimulus={stage === "probe" ? "probe" : "answered"}>
+              <StimulusIcon symbol={trial.probe} />
+            </div>
+          )}
+          {practice && showProbe && (
+            <div className="mt-8 space-y-3">
+              {answerOptions}
+              {response && (
+                <p role="status" className="text-sm">
+                  {t(response.answer === response.isTarget ? "practiceFeedbackCorrect" : "practiceFeedbackWrong")}
                 </p>
               )}
-              <button
-                type="button"
-                onClick={startFormal}
-                className="ml-auto rounded-2xl bg-[#EE664A] px-5 py-2.5 text-base font-bold text-white hover:bg-[#e0553a]"
-              >
-                {t("startFormal")}
-              </button>
             </div>
           )}
         </div>
-      }
-    >
-      {stage === "memorize" && renderMemorySet(currentTrial.memorySet)}
-      {stage === "delay" && (
-        <p className="text-xl font-medium text-[#045e96]/70">{t("sternbergDelayLabel")}</p>
       )}
-      {(stage === "probe" || stage === "feedback") && (
-        <div className="flex h-16 w-16 items-center justify-center rounded-xl border-2 border-[#003366] bg-white text-2xl font-bold text-[#003366] sm:h-20 sm:w-20 sm:text-3xl">
-          {currentTrial.probe}
+
+      {practice && (
+        <div className="mt-auto pt-8 text-center">
+          <CognitiveTestReadyButton
+            disabled={!isAnswered}
+            onClick={() => start(level)}
+          >
+            {t("sternbergReady")}
+          </CognitiveTestReadyButton>
         </div>
       )}
-    </TestActiveLayout>
+
+      {!practice && showProbe && (
+        <div className="mt-auto grid w-full justify-items-center gap-[clamp(2rem,9.88dvh,5rem)] pt-8">
+          {answerOptions}
+          <button
+            ref={continueRef}
+            type="button"
+            className={`${fullScreenMainButtonClass} ${fullScreenGoldButtonClass} text-base focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#1c65b5]`}
+            disabled={!isAnswered}
+            onClick={advanceRound}
+          >
+            {gameDetails("next")}
+          </button>
+        </div>
+      )}
+
+      {result && (
+        <div className="mt-8">
+          <SternbergResultPanel
+            level={level}
+            result={result}
+            results={storedResults?.results ?? { [level]: result }}
+            onStartLevel={start}
+            onClose={onComplete}
+          />
+        </div>
+      )}
+    </CognitiveTestFrame>
   );
 }

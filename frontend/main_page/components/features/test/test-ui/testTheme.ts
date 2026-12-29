@@ -6,7 +6,7 @@ export const testColors = {
   text: "#045e96",
 } as const;
 
-/** Session 1/2/3、Question n/m、Skip Session、Test History */
+/** Small labels for progress and status. */
 export const testTypeSession = "text-[18px] leading-5";
 
 /** 测试标题，如 Sternberg Memory Scanning */
@@ -31,16 +31,6 @@ export const testShellClass =
   "w-full rounded-[32px] border border-white/60 bg-white/60 p-6 shadow-[0px_10px_15px_0px_rgba(0,0,0,0.1),0px_4px_6px_0px_rgba(0,0,0,0.1)] sm:p-8";
 
 export const testInnerPanelClass = `w-full rounded-2xl bg-white/90 p-6 sm:p-10 lg:p-12 ${testTypeBody} text-[#045e96]`;
-
-export const testSessionPillBase = `inline-flex h-12 min-h-12 items-center justify-center rounded-[14px] px-5 font-normal sm:h-[60px] sm:px-6 ${testTypeSession}`;
-
-export const testSessionPillActive = `${testSessionPillBase} bg-[#045e96] text-white`;
-
-export const testSessionPillIdle = `${testSessionPillBase} bg-[#edf4fc] text-[#045e96]`;
-
-export const testSessionPillDone = `${testSessionPillBase} bg-[#edf4fc] text-[#045e96]/80`;
-
-export const testChromeButtonClass = `inline-flex h-12 min-h-12 items-center justify-center rounded-[14px] bg-[#edf4fc] px-5 font-normal text-[#045e96] transition hover:bg-[#dceaf8] sm:h-[60px] sm:px-6 ${testTypeSession}`;
 
 export const testCtaSecondaryClass = `flex flex-1 items-center justify-center rounded-[14px] bg-[#edf4fc] px-6 py-4 font-medium text-[#045e96] transition hover:bg-[#dceaf8] sm:h-[60px] ${testTypeCta}`;
 
@@ -74,3 +64,10 @@ export const testAnswerBtnClass = `test-answer-btn inline-flex items-center just
 export const testAnswerBtnSelected = `${testAnswerBtnClass} bg-[#045e96] text-white`;
 
 export const testAnswerBtnIdle = `${testAnswerBtnClass} border-2 border-[#045e96]/20 bg-[#edf4fc] text-[#045e96] hover:bg-[#dceaf8]`;
+
+export const fullScreenMainButtonClass =
+  "min-h-12 w-full max-w-[18.75rem] rounded-[14px] border px-4 py-2 font-bold";
+export const fullScreenGoldButtonClass = "border-transparent bg-[#fff0b6] text-[#a05d29] enabled:hover:bg-[#ffe493] disabled:border-transparent disabled:bg-[#d9d9d9] disabled:text-[#646975]";
+export const fullScreenReadyButtonClass = "border-[#8dbdeb] bg-[#c7e5ff] text-[#2478dc] hover:bg-[#b5dbff]";
+export const fullScreenChoiceButtonClass =
+  "min-h-11 rounded-2xl border-2 px-4 py-1.5 text-lg font-medium text-[#333]";

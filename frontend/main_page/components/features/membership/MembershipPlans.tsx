@@ -237,6 +237,7 @@ export default function MembershipPlans({
 }: MembershipPlansProps) {
   const locale = useLocale();
   const t = useTranslations("membership");
+  const tLanding = useTranslations("figmaHome");
   const tCommon = useTranslations("common");
   const isLanding = variant === "landing";
   const periodKey = billingInterval === "annual" ? "perYear" : "perMonth";
@@ -269,7 +270,7 @@ export default function MembershipPlans({
               : "font-app-body text-3xl font-bold leading-tight text-[#0070C8] sm:text-4xl lg:text-5xl"
           }
         >
-          {t("title")}
+          {isLanding ? tLanding("pricingTitle") : t("title")}
         </h1>
         <p
           className={
@@ -278,7 +279,7 @@ export default function MembershipPlans({
               : "mt-2 font-app-body text-sm font-normal leading-6 text-sky-700 sm:text-lg"
           }
         >
-          {t("subtitle")}
+          {isLanding ? tLanding("pricingSubtitle") : t("subtitle")}
         </p>
       </div>
 

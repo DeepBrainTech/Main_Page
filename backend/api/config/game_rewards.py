@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from config.cognitive import LEVEL_DIMENSIONS
+
 
 @dataclass(frozen=True)
 class LevelRewardRule:
@@ -12,6 +14,7 @@ class LevelRewardRule:
 
 
 GAME_LEVEL_REWARDS: dict[str, LevelRewardRule] = {
+    "deepbrain_quest": LevelRewardRule(first_level=1, last_level=len(LEVEL_DIMENSIONS), rewards={"coins": 50}),
     "chessmater": LevelRewardRule(
         first_level=1,
         last_level=105,

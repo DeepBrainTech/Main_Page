@@ -11,21 +11,21 @@ from models import User
 from schemas import (
     APIResponse,
     AssessmentSessionCreate,
-    CognitiveScoresBody,
     HomeSystemLoadoutBody,
     LearningPracticeReportUpsert,
     LearningQuestionAttemptCreate,
     LearningStudyTimeCreate,
     LearningTopicProgressReset,
     MentalMathUnlockDiamondsBody,
+    QuestLevelCompletion,
 )
 from services import chessmater_inventory, tourmaster_inventory, game_purchases
+from services import quest
 from config.game_catalog import SUPPORTED_GAME_KEYS
 from config.game_commerce import get_game_inventory_delivery_for_item
 from services import (
     assessments,
     assets,
-    cognitive_scores,
     cosmetics,
     inventory,
     learning_commerce,
@@ -351,18 +351,26 @@ async def get_cognitive_scores(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
 ):
-    return await cognitive_scores.get_cognitive_scores(current_user=current_user, db=db)
+    state = quest.get_quest_progress(current_user.id, db)
+    return APIResponse(success=True, message="ok", data=state.data["scores"])
 
 
-@router.put("/cognitive-scores", response_model=APIResponse)
-async def update_cognitive_scores(
-    body: CognitiveScoresBody,
+@router.get("/quest/progress", response_model=APIResponse)
+def get_quest_progress(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
 ):
-    return await cognitive_scores.update_cognitive_scores(
-        body=body, current_user=current_user, db=db
-    )
+    return quest.get_quest_progress(current_user.id, db)
+
+
+@router.post("/quest/levels/{level}/complete", response_model=APIResponse)
+def complete_quest_level(
+    level: int,
+    body: QuestLevelCompletion,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    return quest.complete_quest_level(current_user.id, level, body.stars, db)
 
 
 @router.post("/tasks/claim", response_model=APIResponse)

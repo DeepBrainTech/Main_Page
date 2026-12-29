@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import HomesteadBlock from "./HomesteadBlock";
 import CheckInCalendar from "./CheckInCalendar";
@@ -24,18 +24,6 @@ import {
 interface HomeTabProps {
   username?: string;
   avatarUrl?: string | null;
-}
-
-const wideDashboardQuery = "(min-width: 96rem)";
-
-function subscribeToWideDashboard(onChange: () => void) {
-  const query = window.matchMedia(wideDashboardQuery);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-
-function isWideDashboard() {
-  return window.matchMedia(wideDashboardQuery).matches;
 }
 
 /**
@@ -62,7 +50,6 @@ export default function HomeTab({ username = "", avatarUrl = null }: HomeTabProp
     claimTaskReward,
   } = useRewards();
   const { scores: radarScores } = useCognitiveScores();
-  const wideDashboard = useSyncExternalStore(subscribeToWideDashboard, isWideDashboard, () => false);
   const [activeHomesteadTab, setActiveHomesteadTab] = useState<HomeSystemSlot | null>(null);
   const [homesteadMenuOpen, setHomesteadMenuOpen] = useState(false);
   const [showStreakRewardDialog, setShowStreakRewardDialog] = useState(false);
@@ -162,7 +149,6 @@ export default function HomeTab({ username = "", avatarUrl = null }: HomeTabProp
               diamonds={diamonds}
               activeCustomizeTab={activeHomesteadTab}
               menuOpen={homesteadMenuOpen}
-              showChatByDefault={wideDashboard}
               onMenuOpenChange={setHomesteadMenuOpen}
               onCustomizeTabChange={setActiveHomesteadTab}
             />

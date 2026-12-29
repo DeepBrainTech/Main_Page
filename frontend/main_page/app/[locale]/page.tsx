@@ -45,14 +45,10 @@ export default function Home() {
     router.push("/login");
   };
 
-  const goRegister = () => {
-    router.push("/register");
-  };
-
   return (
     <div id="top" className="min-h-screen overflow-hidden bg-white">
       <div>
-        <LandingHeader onLogin={goLogin} onRegister={goRegister} />
+        <LandingHeader />
 
         <main>
           <FigmaHero onStart={goLogin} />

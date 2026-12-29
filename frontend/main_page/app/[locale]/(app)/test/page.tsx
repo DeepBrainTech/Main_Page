@@ -1,9 +1,12 @@
 "use client";
 
-import TestTab from "@/components/features/test/TestTab";
-import { useAuthedUser } from "@/components/layout/AuthedUserContext";
+import Quest from "@/components/features/test/quest/Quest";
+import { SternbergResultsProvider } from "@/components/features/test/memory/SternbergResultsContext";
 
 export default function TestPage() {
-  const { dateOfBirth } = useAuthedUser();
-  return <TestTab dateOfBirth={dateOfBirth} />;
+  return (
+    <SternbergResultsProvider>
+      <Quest />
+    </SternbergResultsProvider>
+  );
 }

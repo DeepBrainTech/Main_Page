@@ -21,7 +21,7 @@ export default function FigmaHero({ onStart }: FigmaHeroProps) {
   const t = useTranslations("figmaHome");
 
   return (
-    <section className="relative isolate overflow-hidden bg-white px-5 pb-24 pt-36 sm:px-8 md:pb-36 md:pt-48">
+    <section className="relative isolate overflow-hidden bg-white px-5 pb-24 pt-8 sm:px-8 md:pb-36 md:pt-16 lg:pt-[5.75rem]">
       <CheckerBackground />
       <div className="relative mx-auto flex w-full max-w-[873px] flex-col items-center text-center">
         <div className="mb-7 flex h-12 items-center gap-5" aria-label="DeepBrain game pieces">

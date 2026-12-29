@@ -1,0 +1,215 @@
+.content {
+  max-width: 50rem;
+  line-height: normal;
+}
+
+.task {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+}
+
+.task > button, .actions {
+  align-self: center;
+  margin-top: auto;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.task:has(.instruction) {
+  width: 100%;
+  max-width: 45.5rem;
+  margin-inline: auto;
+}
+
+.task:has(.instruction) .board {
+  width: min(100% + 4.5rem, 50rem);
+  align-self: center;
+}
+
+.instruction {
+  text-align: center;
+  margin-top: 0.5rem;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  width: 100%;
+  margin: 0 auto 1rem;
+}
+
+.map, .dial {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1;
+  user-select: none;
+}
+
+.map span, .label, .ring, .arrow {
+  position: absolute;
+  translate: -50% -50%;
+}
+
+.map img, .label img {
+  width: auto;
+  max-width: none;
+  height: auto;
+  transform: scale(min(1, tan(atan2(100cqw, 400px))));
+}
+
+.dial {
+  touch-action: none;
+  cursor: crosshair;
+  --center: 48.35%;
+}
+
+.dial[data-locked="true"] {
+  cursor: default;
+}
+
+.dial::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5%;
+  height: 90%;
+  border-left: 1.44px solid #3333;
+}
+
+.ring, .arrow, .dot {
+  left: 50%;
+  top: var(--center);
+  width: 64.36%;
+  pointer-events: none;
+}
+
+.dot {
+  position: absolute;
+  translate: -50% -50%;
+  width: 9%;
+  cursor: grab;
+}
+
+.dial[data-dragging="true"], .dial[data-dragging="true"] .dot {
+  cursor: grabbing;
+}
+
+.arrow {
+  width: 32.96%;
+  top: 32.83%;
+  rotate: -90deg;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  font-size: clamp(0.6875rem, 3cqw, 0.75rem);
+  color: black;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.label[data-position="standing"] {
+  top: 52.5%;
+  right: 50%;
+  translate: -1cqw -50%;
+}
+
+.label[data-position="facing"] {
+  top: 12.5%;
+  left: 46%;
+}
+
+.label img {
+  max-width: 8cqw;
+  max-height: 8.6cqw;
+  transform: none;
+}
+
+.label[data-position="target"] {
+  --x: calc(50cqw + 39cqw * sin(var(--direction)));
+  left: 0;
+  top: calc(var(--center) - 39% * cos(var(--direction)));
+  translate: clamp(0px, var(--x) - 50%, 100cqw - 100%) -50%;
+}
+
+.ray {
+  position: absolute;
+  top: var(--center);
+  left: 50%;
+  width: 32%;
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.line {
+  position: absolute;
+  width: 100%;
+  translate: 0 -50%;
+}
+
+.correct {
+  position: absolute;
+  inset: -1px 0 auto;
+  border-top: 2px solid #15803d;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dial[data-tutorial="true"] .line {
+    transform-origin: left;
+    animation: connect 400ms linear;
+  }
+}
+
+@keyframes connect {
+  from { transform: scaleX(0); }
+}
+
+.feedback {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+@media (width < 43rem) {
+  .actions {
+    gap: 0.5rem;
+  }
+
+  .board, .task:has(.instruction) .board {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: min(100%, 22rem, max(14rem, 32dvh));
+    margin-bottom: 0;
+  }
+
+  .task {
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+  }
+
+  .feedback {
+    font-size: 0.875rem;
+    margin-bottom: 0;
+    gap: 0.25rem 1rem;
+  }
+
+  .dial::before {
+    height: 0;
+    width: 100%;
+    top: 0;
+    border-top: 1px solid #3333;
+  }
+}

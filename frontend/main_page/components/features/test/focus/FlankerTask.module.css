@@ -1,0 +1,34 @@
+.board[data-aligned="true"] {
+  border: 0;
+  background: url("/test/flanker-arrow.svg") center / contain no-repeat;
+}
+
+.board[data-aligned="true"] .arrow {
+  background: none;
+}
+
+.symbol {
+  display: grid;
+  place-items: center;
+  inline-size: 12%;
+  aspect-ratio: 1;
+  color: #a05d29;
+  font-size: 9cqi;
+  font-weight: 500;
+}
+
+/* Keep the original five-arrow asset aligned with the individual response slots. */
+.arrow {
+  background: url("/test/flanker-arrow.svg") center / 833.333% auto no-repeat;
+}
+
+.left,
+.board[data-aligned="true"][data-direction="left"] {
+  transform: scaleX(-1);
+}
+
+.color {
+  inline-size: 75%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}

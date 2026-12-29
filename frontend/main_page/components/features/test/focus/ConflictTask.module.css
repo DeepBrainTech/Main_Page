@@ -1,0 +1,49 @@
+.task {
+  min-block-size: min(39.75rem, 79dvh);
+  line-height: normal;
+}
+
+.board {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: min(100%, 25rem);
+  aspect-ratio: 4;
+  margin-block-start: clamp(2rem, 11.75dvh, 5.9375rem);
+  border: 2px solid #d9d9d9;
+  border-radius: 1rem;
+  container-type: inline-size;
+}
+
+.board[data-practice="false"] {
+  margin-block-start: clamp(2rem, 14.2dvh, 7.1875rem);
+}
+
+.choice {
+  border-color: #ffb42380;
+  padding-inline: 1rem;
+  box-shadow: 0 4px 4px #ffb42340;
+}
+
+.choice:enabled:hover {
+  background-color: #fff0b6;
+}
+
+.choice:enabled:active {
+  transform: scale(0.97);
+}
+
+.controls {
+  min-block-size: 10.6875rem;
+}
+
+.controls > button:disabled {
+  color: #8c919c;
+}
+
+@media (max-height: 38rem) {
+  .controls {
+    min-block-size: 0;
+    gap: 1.25rem;
+  }
+}

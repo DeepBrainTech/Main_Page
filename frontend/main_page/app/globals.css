@@ -44,6 +44,12 @@ body {
   background-attachment: fixed;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html:has(#plans:target) {
+    scroll-behavior: smooth;
+  }
+}
+
 /** App shell under `/zh`: 整页与中栏导航共用 `--font-zh-ui`（含 Outfit 替代的 `font-app-body`）。 */
 .locale-zh,
 .locale-zh .font-app-body {

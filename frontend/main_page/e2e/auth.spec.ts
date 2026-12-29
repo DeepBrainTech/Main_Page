@@ -19,17 +19,30 @@ for (const [locale, messages] of [["en", en], ["zh", zh]] as const) {
   });
 
   test(`${locale}: logo opens Dashboard and Logout returns to Landing`, async ({ page, api }) => {
+    await page.setViewportSize({ width: 1920, height: 1024 });
     await page.goto(`/${locale}/learning`, { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: messages.learning.home.coursesHeading, exact: true })).toBeVisible();
     await page.locator("header").getByRole("link", { name: messages.dashboard.dashboardTab, exact: true }).click();
     await expect(page).toHaveURL(`/${locale}/dashboard`);
+    const expandChat = page.getByRole("button", { name: messages.dashboard.wukooExpandChat });
+    const closeChat = page.getByRole("button", { name: messages.dashboard.wukooCloseChat });
+    await expect(closeChat).toBeHidden();
+    await expandChat.click();
+    await expect(closeChat).toBeVisible();
     await page.getByRole("button", { name: messages.nav.profile, exact: true }).click();
     await page.getByRole("button", { name: messages.common.logout, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/${locale}/?$`));
-    await expect(page.getByRole("button", { name: messages.common.login, exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: messages.common.login, exact: true })).toBeVisible();
     expect(api.logoutCalls).toBe(1);
     await page.reload({ waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("button", { name: messages.common.login, exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: messages.common.login, exact: true })).toBeVisible();
+    await page.getByRole("link", { name: messages.common.login, exact: true }).click();
+    await page.locator("#username").fill("ci-user");
+    await page.locator("#password").fill("ci-password");
+    await page.locator('button[type="submit"]').click();
+    await expect(page).toHaveURL(`/${locale}/dashboard`);
+    await expect(expandChat).toBeVisible();
+    await expect(closeChat).toBeHidden();
   });
 }
 

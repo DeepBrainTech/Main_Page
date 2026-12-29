@@ -1,0 +1,63 @@
+.button {
+  position: relative;
+  border-width: 1.5px;
+  text-align: center;
+}
+
+.button:focus-visible {
+  outline: 2px solid #1c65b5;
+  outline-offset: 3px;
+}
+
+@supports (mask-composite: exclude) {
+  .button:enabled {
+    border-color: transparent;
+  }
+
+  .ring {
+    position: absolute;
+    inset: -1.5px;
+    overflow: hidden;
+    padding: 1.5px;
+    border-radius: inherit;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .ring::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    inline-size: calc(100% + 3rem);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: conic-gradient(
+      from 0deg var(--ready-ring-color-space,),
+      #8dbdeb 0%,
+      rgb(213 229 239 / 60%) 28%,
+      #8dbdeb 59%,
+      rgb(215 236 248 / 60%) 92%,
+      #8dbdeb 100%
+    );
+    content: "";
+  }
+}
+
+@supports (background: conic-gradient(in oklab, black, white)) {
+  .ring {
+    --ready-ring-color-space: in oklab;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ring::before {
+    animation: readyRingTurn 2.2s linear infinite;
+  }
+}
+
+@keyframes readyRingTurn {
+  to {
+    rotate: 1turn;
+  }
+}
