@@ -85,7 +85,7 @@ export default function StroopColor({ onComplete, dateOfBirth, level = 1 }: {
     <CognitiveTestFrame title={t("stroopTitle")} current={practice ? 0 : responses.length}
       total={trialCount} practice={practice} onClose={onComplete}>
       {!practice && finished ? (
-        <ConflictResultPanel game="stroop" level={level} report={stroopReport(level, responses, dateOfBirth)} onClose={onComplete} />
+        <ConflictResultPanel game="stroop" report={stroopReport(level, responses, dateOfBirth)} onClose={onComplete} />
       ) : (
         <div className={`${shared.task} ${level === 3 ? styles.spatialTask : ""} flex flex-col items-center justify-between gap-8`}>
           <div className="flex w-full flex-col items-center">

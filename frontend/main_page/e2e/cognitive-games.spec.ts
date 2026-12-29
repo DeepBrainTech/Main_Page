@@ -329,7 +329,8 @@ test("Hanoi gates the scored levels on practice and reports timing outcomes", as
   await expect(dialog.getByRole("img", { name: "2 stars out of 3" })).toBeVisible();
   await expect(dialog.getByText("15 sec", { exact: true })).toBeVisible();
   await dialog.getByRole("button", { name: messages.quest.result.details, exact: true }).click();
-  await expect(dialog.getByText("Star thresholds for Young Adults (19–35)")).toBeVisible();
+  await expect(dialog.getByText(copy.starRating, { exact: true })).toBeVisible();
+  await expect(dialog.getByText(copy.ageGroups.youngAdults, { exact: true })).toBeVisible();
   for (const seconds of [23, 18, 14]) {
     await expect(dialog.getByText(`≤ ${seconds} sec`, { exact: true })).toBeVisible();
   }
@@ -517,7 +518,7 @@ test("N-Back scores 20 grid trials at the selected level", async ({ page }) => {
   }
   expect(targets).toBe(6);
 
-  await expect(dialog.getByRole("heading", { name: "3-Back Memory" })).toBeFocused();
+  await expect(dialog.getByRole("heading", { name: messages.memory.nBackResultTitle, exact: true })).toBeFocused();
   await expect(dialog.getByRole("img", { name: "3 stars out of 3" })).toBeVisible();
   await expect(dialog.getByText("100%", { exact: true })).toBeVisible();
   await dialog.getByText(messages.quest.result.details, { exact: true }).click();
@@ -601,10 +602,13 @@ test("Simple Reaction uses the green cue, scores valid trials, and returns witho
   await expect(dialog.getByRole("img", { name: /stars? out of 3/ })).toBeVisible();
   const fastest = dialog.getByText(messages.reaction.fastestRt, { exact: true });
   await expect(fastest).toBeHidden();
+  await expect(dialog.getByText(messages.memory.ageGroupLabel)).toBeHidden();
   await dialog.getByRole("button", { name: messages.quest.result.details, exact: true }).click();
   await expect(fastest).toBeVisible();
+  await expect(dialog.getByText(messages.memory.ageGroupLabel)).toBeVisible();
   await dialog.getByRole("button", { name: messages.quest.result.hideDetails }).click();
   await expect(fastest).toBeHidden();
+  await expect(dialog.getByText(messages.memory.ageGroupLabel)).toBeHidden();
   await dialog.getByRole("button", { name: messages.reaction.done, exact: true }).click();
   await expect(launchButton).toBeFocused();
   expect(scoreWrites).toEqual([]);
@@ -838,7 +842,7 @@ test("Sternberg accepts revised answers and waits for Next without a deadline", 
   }
 
   expect(presentCount).toBe(5);
-  await expect(dialog.getByRole("heading", { name: messages.memory.sternbergLevelTitle.replace("{level}", "3").replace("{size}", "7") })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: messages.memory.sternbergResultTitle, exact: true })).toBeVisible();
   await expect(dialog.getByRole("img", { name: "3 stars out of 3" })).toBeVisible();
   await dialog.getByText(messages.quest.result.details, { exact: true }).click();
   await expect(dialog.getByText("10 of 10").first()).toBeVisible();
@@ -983,7 +987,7 @@ test("Change Detection submits the final selection only after Next", async ({ pa
   }
 
   expect(changeCounts).toEqual([10, 10]);
-  await expect(dialog.getByRole("heading", { name: /Level 3.*Feature-Binding Change/ })).toBeFocused();
+  await expect(dialog.getByRole("heading", { name: messages.memory.cdResultTitle, exact: true })).toBeFocused();
   await expect(dialog.getByRole("img", { name: "3 stars out of 3" })).toBeVisible();
   await dialog.getByText(messages.quest.result.details, { exact: true }).click();
   await expect(dialog.getByText("20 of 20").first()).toBeVisible();

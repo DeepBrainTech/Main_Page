@@ -7,7 +7,6 @@ import { QuestRunContext } from "../quest/QuestRunContext";
 import { useContext } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import {
-  SET_SIZES,
   STERNBERG_LEVELS,
   TRIAL_COUNT,
   type SternbergLevel,
@@ -34,7 +33,6 @@ export default function SternbergResultPanel({
   const t = useTranslations("test.memory");
   const format = useFormatter();
   const nextLevel = STERNBERG_LEVELS.find((option) => option !== level && !results[option]?.valid);
-  const levelLabel = (option: SternbergLevel) => t("sternbergLevelTitle", { level: option, size: SET_SIZES[option] });
   const formattedTime = (value: number) => format.number(value, { maximumFractionDigits: 0 });
   const typical = result.typicalRt === null
     ? t("sternbergUnavailable")
@@ -57,7 +55,7 @@ export default function SternbergResultPanel({
 
   return (
     <ResultCard questScore={result.valid ? { ...result, total: TRIAL_COUNT, averageMs: result.meanRt } : null}
-      title={levelLabel(level)} stars={result.stars} notice={!result.valid && t("sternbergInvalid")}
+      title={t("sternbergResultTitle")} stars={result.stars} ageBand={result.ageBand} notice={!result.valid && t("sternbergInvalid")}
       summary={summary} details={details}>
       <button type="button" onClick={onClose}>
         {t("sternbergDone")}

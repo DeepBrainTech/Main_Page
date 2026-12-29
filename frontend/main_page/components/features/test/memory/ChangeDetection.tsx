@@ -259,7 +259,7 @@ export default function ChangeDetection({ onComplete, dateOfBirth, level = 1 }: 
       )}
 
       {report && (
-        <ChangeDetectionResultPanel level={level} result={report} onRetry={() => start(true)} onClose={onComplete} />
+        <ChangeDetectionResultPanel result={report} onRetry={() => start(true)} onClose={onComplete} />
       )}
     </CognitiveTestFrame>
   );

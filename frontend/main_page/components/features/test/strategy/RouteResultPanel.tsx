@@ -38,7 +38,8 @@ export default function RouteResultPanel({ result, level, dateOfBirth, onComplet
 
   return (
     <ResultCard questScore={group ? { stars, correct: Number(result.actual === result.optimal), total: 1, averageMs: result.total } : null}
-      title={t("level", { level })} stars={stars}
+      title={t("result")} stars={stars}
+      ageBand={group ? t(`ageGroups.${group}`) : undefined}
       notice={!needsGroup && !group && common("ageUnavailable")}
       subtitle={<p className="text-xl font-semibold">{t("efficiency", { value: number(percent) })}</p>}
       controls={needsGroup && (
@@ -51,8 +52,7 @@ export default function RouteResultPanel({ result, level, dateOfBirth, onComplet
             </select>
           </label>
       )}
-      summary={metrics.slice(0, 2)} details={metrics.slice(2)}
-      extra={group && t("ageGroups." + group)}>
+      summary={metrics.slice(0, 2)} details={metrics.slice(2)}>
       <button type="button" onClick={onComplete}>{common("done")}</button>
       {onNext && <button type="button" onClick={onNext}>{common("next")}</button>}
     </ResultCard>

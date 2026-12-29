@@ -1,10 +1,8 @@
 import ResultCard from "../test-ui/ResultCard";
 import { useFormatter, useTranslations } from "next-intl";
-import type { TestLevel } from "../testGames";
 import { trialCount, type conflictReport } from "./conflictMetrics";
 
-export default function ConflictResultPanel({ game, level, report, onClose }: {
-  level: TestLevel;
+export default function ConflictResultPanel({ game, report, onClose }: {
   game: "flanker" | "stroop";
   report: ReturnType<typeof conflictReport>;
   onClose: () => void;
@@ -20,12 +18,8 @@ export default function ConflictResultPanel({ game, level, report, onClose }: {
         ...report.overall,
         total: trialCount,
         stars: report.stars,
-      } : null} title={t(game === "stroop" ? "stroopResult" : "flankerResult")} stars={report.stars}
+      } : null} title={t(game === "stroop" ? "stroopResult" : "flankerResult")} stars={report.stars} ageBand={report.ageBand}
       notice={report.stars === null && (report.valid ? test("reaction.ageUnavailable") : t("conflictInvalid"))}
-      subtitle={<div className="text-center">
-        <p>{test("gameHub.level", { level })} {t(game + "Levels." + level)}</p>
-        {report.ageBand && <p>{t("conflictAgeBand", { band: report.ageBand })}</p>}
-      </div>}
       summary={[
         [test("reaction.choiceCorrectResponses"), report.overall.correct + "/" + trialCount],
         [test("reaction.choiceAccuracy"), percent(report.overall.accuracy)],

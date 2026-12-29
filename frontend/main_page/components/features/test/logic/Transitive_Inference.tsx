@@ -159,7 +159,7 @@ export default function TransitiveInference({ onComplete, level = 1, dateOfBirth
             if (!mixed?.answer(response.correct)) setResponses([...responses, response]);
           }} />
       ) : (
-        <ReasoningResult title={t("result")} difficulty={t(`levels.${level}`)} level={level} report={transitiveReport(level, responses, dateOfBirth)} onClose={onComplete} />
+        <ReasoningResult title={t("result")} report={transitiveReport(level, responses, dateOfBirth)} onClose={onComplete} />
       )}
     </CognitiveTestFrame>
   );

@@ -206,8 +206,8 @@ export default function SpatialOrientation({ onComplete, level = 1, dateOfBirth 
       ) : current ? (
         <Trial key={index} question={current} practice={practice} onNext={advance} />
       ) : (
-        <ReasoningResult title={t("orientation.result")} difficulty={t(`orientation.levels.${level}`)}
-          report={report} level={level} onClose={onComplete} metrics={<Metrics report={report} />}>
+        <ReasoningResult title={t("orientation.result")}
+          report={report} onClose={onComplete} metrics={<Metrics report={report} />}>
           {!active && <p>{t("orientation.inactive")}</p>}
         </ReasoningResult>
       )}

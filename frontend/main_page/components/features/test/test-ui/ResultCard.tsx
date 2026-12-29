@@ -50,6 +50,7 @@ function Stars({ count }: { count: number }) {
 export interface ResultPresentation {
   summary: (string | number)[][];
   details: (string | number)[][];
+  ageBand?: string;
   extra?: ReactNode;
   notice?: ReactNode;
   subtitle?: ReactNode;
@@ -66,13 +67,14 @@ interface ResultCardProps extends ResultPresentation {
 }
 
 export default function ResultCard({
-  title, stars, summary, details, extra, notice, subtitle, questScore, reward, controls, children, titleId,
+  title, stars, summary, details, ageBand, extra, notice, subtitle, questScore, reward, controls, children, titleId,
 }: ResultCardProps) {
   const t = useTranslations("test.quest.result");
+  const memory = useTranslations("test.memory");
   const detailsId = useId();
   const [expanded, setExpanded] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
-  useQuestResult(questScore ? { ...questScore, presentation: { summary, details, extra, notice, subtitle } } : null);
+  useQuestResult(questScore ? { ...questScore, presentation: { summary, details, ageBand, extra, notice, subtitle } } : null);
   useEffect(() => {
     heading.current?.focus();
   }, []);
@@ -103,6 +105,7 @@ export default function ResultCard({
           </button>
           <div id={detailsId} hidden={!expanded}>
             <dl>
+              {ageBand && <div><dt>{memory("ageGroupLabel")}</dt><dd>{ageBand}</dd></div>}
               {details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
             </dl>
             {extra && <div className="mt-3 space-y-2">{extra}</div>}

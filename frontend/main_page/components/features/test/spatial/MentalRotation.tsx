@@ -151,7 +151,7 @@ function Result({ level, responses, birthday, onClose }: {
     style: "unit", unit: "millisecond", maximumFractionDigits: 0,
   });
   return (
-    <ReasoningResult title={t("result")} difficulty={t(`levels.${level}`)} report={report} level={level} onClose={onClose}>
+    <ReasoningResult title={t("result")} report={report} onClose={onClose}>
       <p>{t("wrong")} {responses.length - report.correct}</p>
       <p>{t("fastest")} {time(report.fastest)}</p>
       <p>{t("slowest")} {time(report.slowest)}</p>

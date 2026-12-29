@@ -4,17 +4,15 @@ import ResultCard from "../test-ui/ResultCard";
 
 
 import { useFormatter, useTranslations } from "next-intl";
-import type { TestLevel } from "../testGames";
 import { CHANGE_DETECTION_TRIALS, type ChangeDetectionResult } from "./changeDetectionMetrics";
 
 interface ChangeDetectionResultPanelProps {
-  level: TestLevel;
   result: ChangeDetectionResult;
   onRetry: () => void;
   onClose: () => void;
 }
 
-export default function ChangeDetectionResultPanel({ level, result, onRetry, onClose }: ChangeDetectionResultPanelProps) {
+export default function ChangeDetectionResultPanel({ result, onRetry, onClose }: ChangeDetectionResultPanelProps) {
   const t = useTranslations("test.memory");
   const format = useFormatter();
   const percent = (value: number) => format.number(value, { style: "percent" });
@@ -22,7 +20,6 @@ export default function ChangeDetectionResultPanel({ level, result, onRetry, onC
   const typicalTime = result.medianRt === null
     ? t("cdUnavailable")
     : t("cdMilliseconds", { value: format.number(result.medianRt, { maximumFractionDigits: 0 }) });
-  const task = t(level === 1 ? "cdColorChange" : level === 2 ? "cdPositionChange" : "cdBindingChange");
 
 
   const summary = [
@@ -43,7 +40,7 @@ export default function ChangeDetectionResultPanel({ level, result, onRetry, onC
 
   return (
     <ResultCard questScore={result.valid ? { ...result, total: CHANGE_DETECTION_TRIALS } : null}
-      title={t("cdLevelTitle", { level, task })} stars={result.stars} notice={!result.valid && t("cdInvalid")}
+      title={t("cdResultTitle")} stars={result.stars} ageBand={result.ageBand} notice={!result.valid && t("cdInvalid")}
       summary={summary} details={details}>
       <button type="button" onClick={onClose}>{t("cdDone")}</button>
       <button type="button" onClick={onRetry}>{t("cdRetry")}</button>

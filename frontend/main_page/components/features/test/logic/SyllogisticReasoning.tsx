@@ -188,8 +188,8 @@ export default function SyllogisticReasoning({ onComplete, level = 1, dateOfBirt
             if (!mixed?.answer(response.correct)) setResponses([...responses, response]);
           }} />
       ) : (
-        <ReasoningResult title={t("syllogism.result")} difficulty={t(`syllogism.levels.${level}`)}
-          level={level} report={syllogismReport(level, responses, dateOfBirth)} onClose={onComplete} />
+        <ReasoningResult title={t("syllogism.result")}
+          report={syllogismReport(level, responses, dateOfBirth)} onClose={onComplete} />
       )}
     </CognitiveTestFrame>
   );

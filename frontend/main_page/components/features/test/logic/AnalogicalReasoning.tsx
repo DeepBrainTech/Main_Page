@@ -155,8 +155,8 @@ export default function AnalogicalReasoning({ onComplete, level = 1, dateOfBirth
             if (!mixed?.answer(response.correct)) setResponses([...responses, response]);
           }} />
       ) : (
-        <ReasoningResult title={t("analogy.result")} difficulty={t(`analogy.levels.${level}`)}
-          level={level} report={analogyReport(level, responses, dateOfBirth)} onClose={onComplete} />
+        <ReasoningResult title={t("analogy.result")}
+          report={analogyReport(level, responses, dateOfBirth)} onClose={onComplete} />
       )}
     </CognitiveTestFrame>
   );

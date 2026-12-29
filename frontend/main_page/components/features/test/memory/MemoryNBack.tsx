@@ -240,7 +240,7 @@ export default function MemoryNBack({ onComplete, dateOfBirth, level = 1 }: Memo
         </div>
       )}
 
-      {result && <NBackResultPanel level={level} result={result} onClose={onComplete} onRetry={() => begin(true)} />}
+      {result && <NBackResultPanel result={result} onClose={onComplete} onRetry={() => begin(true)} />}
     </CognitiveTestFrame>
   );
 }

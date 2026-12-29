@@ -1,6 +1,6 @@
 import { averageTime } from "../quest/QuestRunContext";
 import type { TestLevel } from "../testGames";
-import { ageFromBirthday } from "../test-ui/testAge";
+import { ageFromBirthday, scoringAgeBand } from "../test-ui/testAge";
 
 export interface NBackTrial {
   value: number;
@@ -28,12 +28,6 @@ const STAR_THRESHOLDS = {
   2: [[55, 75, 95], [60, 75, 95], [65, 80, 95], [70, 85, 95], [65, 80, 95], [55, 75, 95]],
   3: [[45, 65, 90], [50, 65, 90], [55, 70, 90], [60, 75, 90], [55, 70, 90], [45, 65, 90]],
 } satisfies Record<TestLevel, number[][]>;
-
-function getAgeGroup(birthday?: string | null) {
-  const age = ageFromBirthday(birthday);
-  if (age === null || age < 6) return 3;
-  return [9, 12, 18, 35, 59, Infinity].findIndex((maximum) => age <= maximum);
-}
 
 export function buildNBackTrials(level: TestLevel, practice = false): NBackTrial[] {
   const poolSize = NBACK_GRID_SIDE ** 2;
@@ -112,8 +106,10 @@ export function scoreNBack(level: TestLevel, responses: NBackResponse[], birthda
   const hitTimes = hits.flatMap(({ rtMs }) => rtMs === null ? [] : [rtMs]).sort((a, b) => a - b);
   const middle = Math.floor(hitTimes.length / 2);
 
+  const band = scoringAgeBand(ageFromBirthday(birthday), [6, 10, 13, 19, 36, 60]);
   return {
-    stars: valid ? STAR_THRESHOLDS[level][getAgeGroup(birthday)].filter((threshold) => correct * 100 >= threshold * responses.length).length : 0,
+    ageBand: band?.label,
+    stars: valid ? STAR_THRESHOLDS[level][band?.index ?? 3].filter((threshold) => correct * 100 >= threshold * responses.length).length : 0,
     valid,
     failedFalseAlarmLimit,
     accuracy,

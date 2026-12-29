@@ -40,7 +40,8 @@ export default function LondonResultPanel({ results, level, dateOfBirth, onNext,
 
   return (
     <ResultCard questScore={summary.completed > 0 && group ? { stars, correct: summary.completed, total: results.length, averageMs: summary.total } : null}
-      title={t("level", { level, balls: level + 2 })} stars={stars}
+      title={t("result")} stars={stars}
+      ageBand={group ? t(`ageGroups.${group}`) : undefined}
       notice={!needsGroup && !group && t("ageUnavailable")}
       subtitle={<p className="text-xl font-semibold">{t("score", { value: number(summary.score) })}</p>}
       controls={needsGroup && (
@@ -53,8 +54,7 @@ export default function LondonResultPanel({ results, level, dateOfBirth, onNext,
             </select>
           </label>
       )}
-      summary={metrics.slice(0, 2)} details={metrics.slice(2)}
-      extra={group && t("ageGroups." + group)}>
+      summary={metrics.slice(0, 2)} details={metrics.slice(2)}>
       <button type="button" onClick={onComplete}>{t("done")}</button>
       {onNext && <button type="button" onClick={onNext}>{t("next")}</button>}
     </ResultCard>

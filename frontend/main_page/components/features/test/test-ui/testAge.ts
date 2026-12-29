@@ -14,3 +14,11 @@ export function ageFromBirthday(birthday: string | null | undefined): number | n
     today.getMonth() + 1 > month || (today.getMonth() + 1 === month && today.getDate() >= day);
   return today.getFullYear() - year - Number(!birthdayHasPassed);
 }
+
+export function scoringAgeBand(age: number | null, minimums: readonly number[]) {
+  if (age === null || age < minimums[0]) return undefined;
+  const index = minimums.findLastIndex(minimum => age >= minimum);
+  const next = minimums[index + 1];
+  const label = String(minimums[index]) + (next === undefined ? "+" : "\u2013" + (next - 1));
+  return { index, label };
+}

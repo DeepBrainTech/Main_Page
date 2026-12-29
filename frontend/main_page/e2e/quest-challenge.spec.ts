@@ -131,3 +131,24 @@ test("Every world finale previews six skills and closes without a score", async 
     await page.getByRole("button", { name: quest.back, exact: true }).click();
   }
 });
+
+test("Flanker shows the age group only in details and omits difficulty", async ({ page }) => {
+  await enterWorld(page, 1);
+  await page.route("**/api/user/quest/levels/1/complete", route => route.fulfill({
+    json: { success: true, data: { progress: Array(42).fill(2), scores, coins: 0 } },
+  }));
+  await page.getByRole("button", { name: /^Level 1 / }).click();
+  const dialog = page.getByRole("dialog");
+  const left = dialog.getByRole("button", { name: en.test.focus.flankerLeft, exact: true });
+  for (let i = 0; i < 3; i++) await left.click();
+  await dialog.getByRole("button", { name: reaction.readyButton }).click();
+  for (let i = 0; i < 15; i++) await left.click();
+  const result = dialog.locator("[data-test-result]");
+  await expect(result.getByRole("heading", { name: "Level 1", exact: true })).toBeVisible();
+  const age = result.getByText(memory.ageGroupLabel);
+  await expect(age).toBeHidden();
+  await result.getByRole("button", { name: quest.result.details }).click();
+  await expect(result).not.toContainText("Level 1 Arrows");
+  await expect(age).toBeVisible();
+  await expect(age.locator("..")).toContainText("18\u201330");
+});

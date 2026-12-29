@@ -170,9 +170,12 @@ test("settings language changes preserve query and anchor without adding history
 
 test("Landing language and footer navigation use real destinations", async ({ page, api }) => {
   api.signedIn = false;
+  // The landing page starts its auth check after React attaches the menu handlers.
+  const ready = page.waitForResponse(response => new URL(response.url()).pathname === "/api/auth/verify");
   await page.goto("/en?campaign=smoke#contact", { waitUntil: "domcontentloaded" });
-  await page.getByRole("button", { name: /Select language/ }).click();
-  await page.getByRole("menuitem").click();
+  await ready;
+  await page.getByRole("banner").getByRole("button", { name: en.common.localeEn }).click();
+  await page.getByRole("menuitem", { name: en.common.localeZh, exact: true }).click();
   await expect(page).toHaveURL("/zh?campaign=smoke#contact");
   await expect(page.locator('footer a[href="#"]')).toHaveCount(0);
   await expect(page.locator('footer a[href="/zh/learning"]')).toHaveCount(1);

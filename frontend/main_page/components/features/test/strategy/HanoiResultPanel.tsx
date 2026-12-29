@@ -28,16 +28,17 @@ export default function HanoiResultPanel({ result, ageGroup, needsAgeGroup, prev
   ];
 
   return (
-    <ResultCard title={t("resultLevel", { level: disks - 2, disks })} stars={rating?.stars ?? null}
+    <ResultCard title={t("result")} stars={rating?.stars ?? null}
       questScore={status === "completed" && ageGroup
         ? { stars: rating?.stars ?? null, correct: 1, total: 1, averageMs: elapsedMs } : null}
+      ageBand={ageGroup ? t(`ageGroups.${ageGroup}`) : undefined}
       notice={status === "completed" && !rating ? t(needsAgeGroup ? "ratingPending" : "ageUnavailable")
         : t(rating?.stars === 0 ? "belowThreshold" : status)}
       controls={controls} summary={metrics.slice(0, 2)} details={metrics.slice(2)}
       extra={<>
         {rating && ageGroup && (
           <div className="space-y-2 border-t border-[#d9d9d9] pt-3 text-sm">
-            <p className="font-medium">{t("thresholdsForAge", { ageGroup: t(`ageGroups.${ageGroup}`) })}</p>
+            <p className="font-medium">{t("starRating")}</p>
             <ul className="flex flex-wrap gap-2">
               {rating.thresholds.map((value, index) => (
                 <li key={value} className="rounded-md bg-[#fff0b6] px-2 py-1">
@@ -53,7 +54,7 @@ export default function HanoiResultPanel({ result, ageGroup, needsAgeGroup, prev
           const previousRating = getHanoiRating(item, ageGroup);
           return (
             <div key={item.disks}>
-              <h3>{t("resultLevel", { level: item.disks - 2, disks: item.disks })}</h3>
+              <h3>{t("diskCount", { count: item.disks })}</h3>
               <p>{t(item.status)} {previousRating &&
                 t("stars", { count: previousRating.stars })}</p>
               <p>{t("completionTime")} {item.status === "completed" ? t("seconds", { value: format.number(item.elapsedMs / 1000) }) : unavailable}</p>

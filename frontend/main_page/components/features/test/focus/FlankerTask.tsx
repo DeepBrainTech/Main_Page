@@ -68,7 +68,7 @@ export default function FlankerTask({ onComplete, dateOfBirth, level = 1 }: {
     <CognitiveTestFrame title={t("flankerTitle")} current={practice ? 0 : responses.length}
       total={trialCount} practice={practice} onClose={onComplete}>
       {!practice && finished ? (
-        <ConflictResultPanel game="flanker" level={level} report={flankerReport(level, responses, dateOfBirth)} onClose={onComplete} />
+        <ConflictResultPanel game="flanker" report={flankerReport(level, responses, dateOfBirth)} onClose={onComplete} />
       ) : (
         <div className={`${shared.task} flex flex-col items-center justify-between gap-8`}>
           <div className="flex w-full flex-col items-center">

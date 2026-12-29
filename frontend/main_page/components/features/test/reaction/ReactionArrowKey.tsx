@@ -255,10 +255,9 @@ export default function ReactionArrowKey({ onComplete, dateOfBirth, level = 1 }:
       )}
 
       {report && (
-        <ResultCard title={t("choiceResult")} stars={report.stars}
+        <ResultCard title={t("choiceResult")} stars={report.stars} ageBand={report.ageBand}
           questScore={!report.lowAccuracy && report.median !== null ? { ...report, total: CHOICE_TRIAL_COUNT } : null}
           notice={report.stars === null && t(report.lowAccuracy ? "choiceLowAccuracy" : report.median === null ? "choiceNoTimes" : "ageUnavailable")}
-          extra={report.ageBand && t("ageBand", { band: report.ageBand })}
           summary={[
               [t("choiceMedian"), time(report.median)],
               [t("choiceAccuracy"), format.number(report.accuracy, { style: "percent" })],

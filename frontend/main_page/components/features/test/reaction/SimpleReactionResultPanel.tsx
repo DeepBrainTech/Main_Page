@@ -28,10 +28,9 @@ export default function SimpleReactionResultPanel({
 
   return (
     <ResultCard questScore={!result.invalidReason ? { stars: result.stars, correct: result.validCount, total: SCORED_TRIALS, averageMs: result.averageMs } : null}
-      title={t("resultTitle")} stars={result.stars}
+      title={t("resultTitle")} stars={result.stars} ageBand={result.ageBand}
       notice={(result.invalidReason || result.stars === null) && t(result.invalidReason ?? "ageUnavailable")}
-      summary={summary} details={details}
-      extra={result.ageBand && t("ageBand", { band: result.ageBand })}>
+      summary={summary} details={details}>
       <button type="button" onClick={onClose}>{t("done")}</button>
     </ResultCard>
   );

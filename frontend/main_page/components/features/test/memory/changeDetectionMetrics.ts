@@ -1,6 +1,6 @@
 import { averageTime } from "../quest/QuestRunContext";
 import type { TestLevel } from "../testGames";
-import { ageFromBirthday } from "../test-ui/testAge";
+import { ageFromBirthday, scoringAgeBand } from "../test-ui/testAge";
 
 export const GRID_CELLS = 16;
 export const CHANGE_DETECTION_TRIALS = 20;
@@ -85,15 +85,6 @@ export function buildChangeDetectionTrials(level: TestLevel, practice: boolean, 
   ));
 }
 
-function getThresholds(level: TestLevel, dateOfBirth?: string | null) {
-  const age = ageFromBirthday(dateOfBirth);
-  if (age !== null && ((age >= 6 && age <= 9) || age >= 60)) return childAndSeniorThresholds[level];
-  if (age !== null && ((age >= 10 && age <= 18) || (age >= 31 && age <= 59))) {
-    return teenAndMiddleAgeThresholds[level];
-  }
-  return adultThresholds[level];
-}
-
 export function scoreChangeDetection(level: TestLevel, responses: ChangeResponse[], dateOfBirth?: string | null) {
   const changed = responses.filter(({ trial }) => trial.hasChange);
   const unchanged = responses.filter(({ trial }) => !trial.hasChange);
@@ -130,9 +121,13 @@ export function scoreChangeDetection(level: TestLevel, responses: ChangeResponse
     return sum + sizeK * (present.length + absent.length);
   }, 0);
 
+  const band = scoringAgeBand(ageFromBirthday(dateOfBirth), [6, 10, 19, 31, 60]);
+  const thresholds = [childAndSeniorThresholds, teenAndMiddleAgeThresholds, adultThresholds,
+    teenAndMiddleAgeThresholds, childAndSeniorThresholds];
   return {
+    ageBand: band?.label,
     valid,
-    stars: valid ? getThresholds(level, dateOfBirth).filter((threshold) => correct >= threshold).length : 0,
+    stars: valid ? thresholds[band?.index ?? 2][level].filter((threshold) => correct >= threshold).length : 0,
     correct,
     answered: answered.length,
     accuracy: correct / CHANGE_DETECTION_TRIALS,

@@ -1,4 +1,4 @@
-import { ageFromBirthday } from "../test-ui/testAge";
+import { ageFromBirthday, scoringAgeBand } from "../test-ui/testAge";
 
 export type SternbergLevel = 1 | 2 | 3;
 
@@ -25,6 +25,7 @@ export interface SternbergResponse {
 }
 
 export interface SternbergResult {
+  ageBand?: string;
   accuracy: number;
   answered: number;
   correct: number;
@@ -89,11 +90,12 @@ export function scoreSternbergLevel(
   const meanRt = correctTimes.length
     ? correctTimes.reduce((sum, rt) => sum + rt, 0) / correctTimes.length
     : null;
-  const age = ageFromBirthday(birthday);
-  const usesLowerThreshold = age !== null && ((age >= 6 && age <= 12) || age >= 60);
+  const band = scoringAgeBand(ageFromBirthday(birthday), [6, 13, 60]);
+  const usesLowerThreshold = band?.index === 0 || band?.index === 2;
   const thresholds = level === 1 ? [usesLowerThreshold ? 6 : 7, 8, 9] : [6, 7, 8];
 
   return {
+    ageBand: band?.label,
     accuracy: (correct / TRIAL_COUNT) * 100,
     answered,
     correct,

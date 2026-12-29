@@ -4,17 +4,15 @@ import ResultCard from "../test-ui/ResultCard";
 
 
 import { useFormatter, useTranslations } from "next-intl";
-import type { TestLevel } from "../testGames";
 import type { NBackResult } from "./nBackMetrics";
 
 interface NBackResultPanelProps {
-  level: TestLevel;
   result: NBackResult;
   onClose: () => void;
   onRetry: () => void;
 }
 
-export default function NBackResultPanel({ level, result, onClose, onRetry }: NBackResultPanelProps) {
+export default function NBackResultPanel({ result, onClose, onRetry }: NBackResultPanelProps) {
   const t = useTranslations("test.memory");
   const format = useFormatter();
   const typicalTime = result.medianRt === null
@@ -37,7 +35,7 @@ export default function NBackResultPanel({ level, result, onClose, onRetry }: NB
 
   return (
     <ResultCard questScore={result.valid ? { ...result, total: result.completed } : null}
-      title={t("nBackReportTitle", { level })} stars={result.stars} notice={!result.valid && feedback}
+      title={t("nBackResultTitle")} stars={result.stars} ageBand={result.ageBand} notice={!result.valid && feedback}
       summary={summary} details={details} extra={t("nBackReportDisclaimer")}>
       <button type="button" onClick={onClose}>{t("cdDone")}</button>
       <button type="button" onClick={onRetry}>{t("cdRetry")}</button>
