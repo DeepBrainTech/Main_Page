@@ -2,7 +2,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 
 const sections = [
-  { key: "intro", image: "games", position: "center 16%" },
+  { key: "intro", image: "games" },
   { key: "challenge" },
   { key: "freefall", image: "freefall" },
   { key: "classic", image: "classic-tour", position: "top" },
@@ -37,7 +37,9 @@ export default function BrainGamesArticle() {
               ))}
             </div>
             {"image" in section && (
-              <div className="relative mt-10 aspect-[40/19] overflow-hidden rounded-[1.25rem] lg:mt-[3.75rem]">
+              <div className={`relative mt-10 overflow-hidden rounded-[1.25rem] lg:mt-[3.75rem] ${
+                section.key === "intro" ? "aspect-[2527/1102]" : "aspect-[40/19]"
+              }`}>
                 <Image
                   src={`/landing/blog/${section.image}.png`}
                   alt={t(`${section.key}.alt`)}
