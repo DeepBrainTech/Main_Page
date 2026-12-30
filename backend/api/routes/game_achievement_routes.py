@@ -1,5 +1,7 @@
 """Authenticated achievement reads and game-server unlock delivery."""
 
+import logging
+
 from fastapi import APIRouter, Depends, Header, HTTPException, Response
 from sqlalchemy.orm import Session
 
@@ -10,6 +12,7 @@ from schemas import APIResponse
 from services.game_achievements import get_game_achievements, receive_achievement_events, sync_game_achievements
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 @router.get("/{api_slug}/achievements", response_model=APIResponse)
@@ -31,4 +34,11 @@ def achievement_events(api_slug: str, response: Response, authorization: str | N
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="achievement_token_required")
     response.headers["Cache-Control"] = "no-store"
-    return APIResponse(success=True, message="ok", data=receive_achievement_events(db, authorization[7:], api_slug))
+    try:
+        data = receive_achievement_events(db, authorization[7:], api_slug)
+    except HTTPException as exc:
+        if exc.status_code == 503:
+            reason = exc.detail if exc.detail in ("achievement_signing_not_configured", "account_busy") else "unavailable"
+            logger.warning("Achievement delivery unavailable game=%s reason=%s", api_slug, reason)
+        raise
+    return APIResponse(success=True, message="ok", data=data)

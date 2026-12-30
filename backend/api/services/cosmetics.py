@@ -21,9 +21,7 @@ from utils.home_system_entitlements import (
 )
 
 
-async def get_home_system(current_user: User, db: Session):
-    """Return the cosmetic catalog, ownership, and current loadout."""
-    lock_account(db, current_user.id)
+def _read_home_system(current_user: User, db: Session):
     owned_rows = (
         db.query(UserHomeSystemInventory.item_id)
         .filter(UserHomeSystemInventory.user_id == current_user.id)
@@ -39,23 +37,27 @@ async def get_home_system(current_user: User, db: Session):
 
     loadout_row = (
         db.query(UserHomeSystemLoadout)
+        .populate_existing()
         .filter(UserHomeSystemLoadout.user_id == current_user.id)
         .first()
     )
-    loadout = {
-        "head": loadout_row.head_item_id if loadout_row else None,
-        "body": loadout_row.body_item_id if loadout_row else None,
-        "hand": loadout_row.hand_item_id if loadout_row else None,
-        "background": loadout_row.background_item_id if loadout_row else None,
-        "limited": loadout_row.limited_item_id if loadout_row else None,
-    }
-    valid_loadout = sanitize_cosmetic_loadout(
-        loadout, owned_item_ids, membership_item_ids
-    )
-    if loadout_row and valid_loadout != loadout:
-        for slot, item_id in valid_loadout.items():
-            setattr(loadout_row, f"{slot}_item_id", item_id)
-    loadout = valid_loadout
+    loadout = _home_system_loadout_dict(loadout_row)
+    valid = sanitize_cosmetic_loadout(loadout, owned_item_ids, membership_item_ids)
+    repair = loadout_row if valid != loadout else None
+    return owned_item_ids, membership_item_ids, valid, repair
+
+
+async def get_home_system(current_user: User, db: Session):
+    """Return the cosmetic catalog, ownership, and current loadout."""
+    owned_item_ids, membership_item_ids, loadout, repair = _read_home_system(current_user, db)
+    if repair is not None:
+        # A concurrent purchase or membership change can make the repair obsolete.
+        lock_account(db, current_user.id)
+        db.refresh(current_user)
+        owned_item_ids, membership_item_ids, loadout, repair = _read_home_system(current_user, db)
+        if repair is not None:
+            for slot, item_id in loadout.items():
+                setattr(repair, f"{slot}_item_id", item_id)
     items = [
         {
             "item_id": item_id,
@@ -87,9 +89,9 @@ async def get_home_system(current_user: User, db: Session):
     return response
 
 
-def _home_system_loadout_dict(loadout: UserHomeSystemLoadout) -> dict:
+def _home_system_loadout_dict(loadout: UserHomeSystemLoadout | None) -> dict:
     return {
-        slot: getattr(loadout, f"{slot}_item_id")
+        slot: getattr(loadout, f"{slot}_item_id") if loadout else None
         for slot in ("head", "body", "hand", "background", "limited")
     }
 

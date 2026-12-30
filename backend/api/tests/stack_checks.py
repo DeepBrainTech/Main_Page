@@ -7,9 +7,12 @@ import unittest
 from uuid import uuid4
 
 import httpx
+from fastapi import HTTPException
+from sqlalchemy import text
 from database import SessionLocal
 from models import AssetTransaction, UserRewards, StripeCheckoutFulfillment, UserGamePlayByDay
 from services import rewards
+from services.assets import lock_account
 from services.stripe_checkout import fulfill_asset_checkout
 from utils.notification_events import notification_channel
 from utils.verification_service import verification_service
@@ -45,6 +48,40 @@ class StackTests(unittest.TestCase):
         self.uid, cookies = register("user" + uuid4().hex[:7])
         self.api = self.enterContext(httpx.Client(base_url=os.environ["PORTAL_TEST_API"] + "/api/",
                                                   cookies=cookies, timeout=10, trust_env=False))
+
+    def test_account_lock_limit_and_recovery(self):
+        with SessionLocal() as blocker, SessionLocal() as waiter:
+            blocker.execute(text("SET LOCAL lock_timeout = 0"))
+            lock_account(blocker, self.uid)
+            self.assertEqual(blocker.scalar(text("SHOW lock_timeout")), "3s")
+            # A normal dashboard read must not wait for an account writer.
+            self.api.get("user/home-system").raise_for_status()
+            waiter.execute(text("SET LOCAL lock_timeout = '80ms'"))
+            with self.assertLogs("services.assets", level="WARNING") as logs:
+                with self.assertRaises(HTTPException) as error:
+                    lock_account(waiter, self.uid)
+            self.assertEqual(error.exception.status_code, 503)
+            self.assertEqual(error.exception.detail, "account_busy")
+            self.assertIn("Account lock timeout", logs.output[0])
+            self.assertFalse(waiter.in_transaction())
+            blocker.rollback()
+            waiter.execute(text("SET LOCAL lock_timeout = '80ms'"))
+            lock_account(waiter, self.uid)
+            self.assertEqual(waiter.scalar(text("SHOW lock_timeout")), "80ms")
+            waiter.commit()
+            self.assertEqual(waiter.scalar(text("SHOW lock_timeout")), "3s")
+
+    def test_blocked_check_in_returns_busy_without_awarding_twice(self):
+        with SessionLocal() as blocker:
+            lock_account(blocker, self.uid)
+            with self.assertLogs("services.assets", level="WARNING") as logs:
+                response = self.api.post("user/check-in")
+            self.assertEqual(response.status_code, 503)
+            self.assertEqual(response.json()["detail"], "account_busy")
+            self.assertIn("route=routes.user_rewards.do_check_in", " ".join(logs.output))
+        self.api.post("user/check-in").raise_for_status()
+        with SessionLocal() as db:
+            self.assertEqual(db.query(AssetTransaction).filter_by(user_id=self.uid).count(), 1)
 
     def test_concurrent_quest_and_check_in(self):
         for path, body in (("user/check-in", {}), ("user/quest/levels/1/complete", {"stars": 2})):

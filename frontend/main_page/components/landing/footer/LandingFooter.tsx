@@ -11,7 +11,10 @@ export default function LandingFooter() {
   const t = useTranslations("figmaHome");
   const tSettings = useTranslations("settings");
   const groups: { title: string; links: FooterLink[] }[] = [
-    { title: t("districts"), links: [{ label: t("districtTechnology"), href: "/" }, { label: t("districtAcademy") }] },
+    { title: t("districts"), links: [
+      { label: t("districtTechnology"), href: "/" },
+      { label: t("districtAcademy"), href: "https://deepbrainacademy.org/" },
+    ] },
     { title: t("browse"), links: [
       { label: t("games"), href: "/braingames" },
       { label: t("courses"), href: "/learning" },
@@ -51,7 +54,11 @@ export default function LandingFooter() {
               <ul className="mt-5 flex flex-col gap-5 text-[clamp(1rem,1.0417vw,1.25rem)] font-medium leading-[1.4]">
                 {group.links.map((link) => (
                   <li key={link.label}>
-                    {link.href ? (
+                    {link.href?.startsWith("https://") ? (
+                      <a href={link.href} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-[#ffdd65]">
+                        {link.label}
+                      </a>
+                    ) : link.href ? (
                       <Link href={link.href} className="transition-colors hover:text-[#ffdd65]">{link.label}</Link>
                     ) : (
                       <span aria-disabled="true" title={tSettings("legalLinkComingSoon")} className="cursor-default text-white/60">{link.label}</span>
@@ -64,9 +71,10 @@ export default function LandingFooter() {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-5 text-[clamp(0.875rem,1.0417vw,1.25rem)] font-extralight leading-[1.4] text-white">
           <p>{t("copyright")}</p>
-          <div className="flex items-center gap-[clamp(1.5rem,2.0833vw,2.5rem)]">
+          <div className="flex flex-wrap items-center gap-x-[clamp(1.5rem,2.0833vw,2.5rem)] gap-y-3">
+            <Link href="/terms-of-service" className="transition-colors hover:text-[#ffdd65]">{tSettings("termsOfService")}</Link>
             <Link href="/privacy-policy" className="transition-colors hover:text-[#ffdd65]">{t("policy")}</Link>
-            <span aria-disabled="true" title={tSettings("legalLinkComingSoon")} className="cursor-default text-white/60">{t("terms")}</span>
+            <Link href="/cookie-policy" className="transition-colors hover:text-[#ffdd65]">{tSettings("cookiePolicy")}</Link>
           </div>
         </div>
       </div>

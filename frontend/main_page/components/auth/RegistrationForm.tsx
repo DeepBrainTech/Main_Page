@@ -218,7 +218,12 @@ export default function RegistrationForm() {
             />
             <label htmlFor="agreeTerms">
               <span>{t("register.termsAgreementPrefix")} </span>
-              <span className="font-medium text-[#3692f6]">{t("register.termsOfService")}</span>
+              <Link
+                href="/terms-of-service"
+                className="font-medium text-[#3692f6] underline-offset-2 hover:underline"
+              >
+                {t("register.termsOfService")}
+              </Link>
               <span> {t("register.termsAgreementAnd")} </span>
               <Link
                 href="/privacy-policy"

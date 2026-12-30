@@ -133,8 +133,6 @@ function computeRibbonTopThree(
   return out.slice(0, 3);
 }
 
-/** Featured + ranking row unified min-height (prior ~280→308, then +≈10% for breathing room). */
-const FEATURE_ROW_MIN_H_PX = 339;
 const CATEGORY_ORDER: (typeof COGNITIVE_DIMENSION_KEYS)[number][] = [
   "strategy",
   "spatial",
@@ -167,27 +165,27 @@ const CATEGORY_META: Record<
 > = {
   memory: {
     sticker: "/brain-games/Memory.svg",
-    bgClass: "from-[#59A8F0] to-[#0D5FA4]",
+    bgClass: "from-[#B6DBFF] to-[#034A8D]",
   },
   logic: {
     sticker: "/brain-games/Logic.svg",
-    bgClass: "from-[#F0B16F] to-[#CB7A12]",
+    bgClass: "from-[#FFBE7E] to-[#A95700]",
   },
   focus: {
     sticker: "/brain-games/Focus.svg",
-    bgClass: "from-[#C37AF0] to-[#8B2BC4]",
+    bgClass: "from-[#D491E2] to-[#84199A]",
   },
   reaction: {
     sticker: "/brain-games/Reaction.svg",
-    bgClass: "from-[#8DDCD2] to-[#11A68F]",
+    bgClass: "from-[#AEE9DD] to-[#00886D]",
   },
   strategy: {
     sticker: "/brain-games/Chess.svg",
-    bgClass: "from-[#DFC267] to-[#B38813]",
+    bgClass: "from-[#E8CA83] to-[#986F0D]",
   },
   spatial: {
     sticker: "/brain-games/Spatial.svg",
-    bgClass: "from-[#E45B43] to-[#9F1508]",
+    bgClass: "from-[#E25F4E] to-[#7C1D10]",
   },
 };
 
@@ -223,12 +221,12 @@ export default function BrainGamesTab({ onLaunchGame }: BrainGamesTabProps) {
     activeCategory === null ? ALL_PORTAL_GAMES : (GAMES_BY_DIMENSION[activeCategory] ?? []);
 
   return (
-    <div className="space-y-5 pb-8 font-app-body">
-      <section className="flex flex-col gap-3 lg:flex-row lg:gap-4 lg:items-stretch">
-        <div className="flex min-h-0 min-w-0 flex-[1.89] flex-col gap-2">
-          <div className="flex min-h-[32px] items-center justify-between gap-3">
-            <h2 className="text-[22px] font-semibold leading-tight text-[#106FAA]">{tBrain("ribbon.newIn")}</h2>
-            <div className="flex shrink-0 items-center gap-[6px]" role="tablist" aria-label="Featured games">
+    <div className="@container space-y-8 pb-8 font-app-body xl:space-y-10">
+      <section className="grid gap-6 @min-[900px]:grid-cols-[minmax(0,1063fr)_minmax(290px,490fr)]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex h-7 items-center justify-between gap-3">
+            <h2 className="text-xl font-semibold leading-tight text-[#106FAA]">{tBrain("ribbon.newIn")}</h2>
+            <div className="flex shrink-0 items-center gap-[6px]" role="tablist" aria-label={tBrain("ribbon.newIn")}>
               {FEATURED_GAMES.map((_, i) => (
                 <button
                   key={i}
@@ -251,8 +249,7 @@ export default function BrainGamesTab({ onLaunchGame }: BrainGamesTabProps) {
             </div>
           </div>
           <div
-            className="relative min-h-[308px] flex-1 overflow-hidden rounded-[32px] border border-white/60 bg-white/80 shadow-[0px_10px_15px_0px_rgba(0,0,0,0.1),0px_4px_6px_0px_rgba(0,0,0,0.1)]"
-            style={{ minHeight: FEATURE_ROW_MIN_H_PX }}
+            className="@container/hero grid flex-1 @min-[1300px]:min-h-[369px] overflow-hidden rounded-[32px] border border-white/60 bg-white/80 shadow-[0px_10px_15px_0px_rgba(0,0,0,0.1),0px_4px_6px_0px_rgba(0,0,0,0.1)]"
           >
             {FEATURED_GAMES.map((feature, idx) => {
               const imageSrc = GAME_COVER_MAP[feature.key];
@@ -261,39 +258,41 @@ export default function BrainGamesTab({ onLaunchGame }: BrainGamesTabProps) {
               return (
                 <div
                   key={feature.key}
-                  className={`absolute inset-0 flex h-full min-h-0 flex-col transition-opacity duration-700 sm:flex-row sm:items-stretch ${
+                  inert={!isActive}
+                  aria-hidden={!isActive}
+                  className={`col-start-1 row-start-1 grid min-w-0 transition-opacity duration-700 motion-reduce:transition-none @min-[540px]/hero:grid-cols-2 ${
                     isActive ? "opacity-100" : "pointer-events-none opacity-0"
                   }`}
                 >
-                  <div className="flex min-h-0 min-w-0 flex-1 flex-col justify-center bg-[#F6FAFE] p-5 sm:max-w-[min(56%,520px)] sm:flex-[1.15] sm:p-6 sm:pr-5">
+                  <div className="flex min-w-0 flex-col justify-center p-5 @min-[720px]/hero:p-8 @min-[960px]/hero:px-[54px]">
                     <span className="inline-flex w-fit rounded-full bg-[#EDF4FC] px-4 py-1.5 text-[14px] font-semibold text-[#045E96]">
                       {tBrain("ribbon.strategyBadge")}
                     </span>
-                    <h3 className="mt-2 font-['Titan_One'] text-[40px] leading-[1.1] text-[#045E96] sm:text-[48px] sm:leading-[60px]">
+                    <h3 className="mt-4 font-['Titan_One'] text-[clamp(2rem,5cqi,3rem)] leading-tight text-[#045E96]">
                       {feature.key === "fogchess" ? tHome("startFogChess") : tHome("quantumGo")}
                     </h3>
                     <p className="mt-3 max-w-[420px] text-[16px] leading-5 text-[#106FAA]">
                       {tBrain("ribbon.featuredIntro")}
                     </p>
-                    <div className="mt-4 flex flex-wrap gap-3">
+                    <div className="mt-6 flex flex-wrap gap-3 @min-[960px]/hero:mt-9">
                       {launchEntry ? (
                         <button
                           type="button"
                           onClick={() => onLaunchGame(launchEntry)}
-                          className="h-[45px] min-w-[125px] rounded-full bg-[#045E96] px-6 text-[16px] font-semibold text-white shadow-[0px_3.2px_4.8px_rgba(4,94,150,0.3)]"
+                          className="min-h-[45px] rounded-full bg-[#045E96] px-4 @min-[720px]/hero:px-7 text-[16px] font-semibold text-white shadow-[0px_3.2px_4.8px_rgba(4,94,150,0.3)]"
                         >
                           {tBrain("ribbon.playNow")}
                         </button>
                       ) : null}
                       <Link
                         href={getGameDetailHref(feature.key, activeCategory)}
-                        className="inline-flex h-[45px] min-w-[129px] items-center justify-center rounded-full bg-[#DDEDFF] px-6 text-[16px] font-semibold text-[#045E96]"
+                        className="inline-flex min-h-[45px] items-center justify-center rounded-full bg-[#DDEDFF] px-4 @min-[720px]/hero:px-6 text-[16px] font-semibold text-[#045E96]"
                       >
                         {tBrain("ribbon.learnMore")}
                       </Link>
                     </div>
                   </div>
-                  <div className="relative min-h-[220px] w-full flex-1 overflow-hidden bg-slate-100 sm:min-h-0 sm:min-w-0 sm:flex-[0.95]">
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100 @min-[540px]/hero:aspect-auto">
                     {imageSrc ? (
                       <Image
                         src={imageSrc}
@@ -311,12 +310,9 @@ export default function BrainGamesTab({ onLaunchGame }: BrainGamesTabProps) {
           </div>
         </div>
 
-        <div className="flex min-h-0 min-w-[260px] flex-1 flex-col gap-2 lg:max-w-none">
-          <h2 className="text-[22px] font-semibold text-[#106FAA]">{tBrain("ribbon.topRanking")}</h2>
-          <div
-            className="flex min-h-0 flex-1 flex-col justify-evenly gap-2"
-            style={{ minHeight: FEATURE_ROW_MIN_H_PX }}
-          >
+        <div className="flex min-w-0 flex-col gap-4">
+          <h2 className="text-xl font-semibold text-[#106FAA]">{tBrain("ribbon.topRanking")}</h2>
+          <div className="grid flex-1 auto-rows-fr gap-4 @min-[1300px]:gap-6">
             {rankedTopKeys.map((gameKey, index) => {
               const rankingEntry = findBrainGameEntry(gameKey);
               const imageSrc = GAME_COVER_MAP[gameKey] ?? `/brain-games/${gameKey}.gif`;
@@ -326,9 +322,9 @@ export default function BrainGamesTab({ onLaunchGame }: BrainGamesTabProps) {
                 <Link
                   key={gameKey}
                   href={getGameDetailHref(rankingEntry.key, activeCategory)}
-                  className="flex w-full shrink-0 items-center gap-3 rounded-[16px] border border-white/80 bg-white p-3 text-left shadow-[0px_10px_15px_0px_rgba(0,0,0,0.10)] transition hover:translate-y-[-1px]"
+                  className="flex min-w-0 items-center gap-3 rounded-3xl border border-white/60 bg-white/80 p-3 text-left shadow-[0_10px_15px_#0000001a,0_4px_6px_#0000001a] @min-[1250px]:gap-6 @min-[1250px]:px-6 transition hover:translate-y-[-1px]"
                 >
-                  <div className="relative h-8 w-8 shrink-0">
+                  <div className="relative h-[29px] w-[27px] shrink-0">
                     <Image
                       src={RANK_MEDAL_SRC[index]}
                       alt=""
@@ -336,11 +332,11 @@ export default function BrainGamesTab({ onLaunchGame }: BrainGamesTabProps) {
                       className="object-contain"
                     />
                   </div>
-                  <div className="relative h-[50px] w-[68px] shrink-0 overflow-hidden rounded-[10px] bg-slate-200">
+                  <div className="relative aspect-[118/80] w-16 @min-[1100px]:w-20 @min-[1400px]:w-[118px] shrink-0 overflow-hidden rounded-[10px] bg-slate-200">
                     {imageSrc ? (
                       <Image
                         src={imageSrc}
-                        alt={tHome(rankingEntry.nameKey)}
+                        alt=""
                         fill
                         className="object-cover"
                         unoptimized
@@ -348,11 +344,11 @@ export default function BrainGamesTab({ onLaunchGame }: BrainGamesTabProps) {
                     ) : null}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-slate-800">
+                    <p className="text-base font-semibold leading-tight text-[#045E96] @min-[1250px]:text-lg">
                       {tHome(rankingEntry.nameKey)}
                     </p>
                   </div>
-                  <span className="shrink-0 text-xl text-[#0B6FB4]">›</span>
+                  <span aria-hidden="true" className="shrink-0 text-xl text-[#0B6FB4]">›</span>
                 </Link>
               );
             })}
@@ -361,86 +357,36 @@ export default function BrainGamesTab({ onLaunchGame }: BrainGamesTabProps) {
       </section>
 
       <section className="relative">
-        <h2 className="relative z-20 pb-0 text-[22px] font-semibold leading-tight text-[#106FAA]">
+        <h2 className="relative z-20 pb-0 text-xl font-semibold leading-tight text-[#106FAA]">
           {tBrain("ribbon.gameCategories")}
         </h2>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-10 pb-px pt-0 mt-[1cm] md:grid-cols-3 xl:grid-cols-6">
-        {CATEGORY_ORDER.map((dimKey) => {
-          const meta = CATEGORY_META[dimKey];
-          const isActive = activeCategory === dimKey;
-          return (
-            <button
-              key={dimKey}
-              type="button"
-              onClick={() =>
-                setCategory(category === dimKey ? "all" : dimKey)
-              }
-              className={`group relative w-full cursor-pointer overflow-visible text-left outline-none transition ${
-                isActive ? "" : "hover:-translate-y-0.5"
-              }`}
-            >
-              <div className="relative w-full">
-                {/* 贴图层：absolute；负 top 只够叠在卡片圆角附近，不把实体插画伸到标题行 */}
-                <div
-                  className={`pointer-events-none absolute right-2 z-20 ml-auto flex w-[85%] items-end justify-end drop-shadow-[0_6px_14px_rgba(0,0,0,0.18)] sm:w-[129px] ${
-                    dimKey === "spatial"
-                      ? "-top-[4.25rem] h-[138px] max-w-[140px]"
-                      : "-top-[2.875rem] h-[124px] max-w-[129px]"
-                  }`}
-                >
-                  {dimKey === "memory" ? (
-                    <div className="relative h-[115px] w-full max-w-[129px]">
-                      <Image
-                        src={meta.sticker}
-                        alt=""
-                        fill
-                        className="object-contain"
-                        sizes="120px"
-                      />
-                      <div className="absolute bottom-0 right-8 z-10 h-[101px] w-[90px] rotate-[8deg] -scale-x-100 opacity-90">
-                        <Image
-                          src={meta.sticker}
-                          alt=""
-                          fill
-                          className="object-contain"
-                          sizes="88px"
-                        />
-                      </div>
-                    </div>
-                  ) : (
-                    <div
-                      className={`relative ${
-                        dimKey === "logic"
-                          ? "h-[109px] w-[109px]"
-                          : dimKey === "spatial"
-                            ? "h-[138px] w-[138px]"
-                            : "h-[115px] w-[115px]"
-                      }`}
-                    >
-                      <Image
-                        src={meta.sticker}
-                        alt=""
-                        fill
-                        className="object-contain"
-                        sizes="108px"
-                      />
-                    </div>
-                  )}
-                </div>
-
-                <div
-                  className={`relative z-10 flex min-h-[118px] flex-col justify-end rounded-[21.75px] border-[0.75px] border-white/60 bg-gradient-to-b px-4 pb-4 pt-11 text-white shadow-[0px_7.25px_10.877px_0px_rgba(0,0,0,0.1),0px_2.9px_4.351px_0px_rgba(0,0,0,0.1)] ${meta.bgClass} ${
-                    isActive ? "ring-2 ring-sky-200 ring-offset-2 ring-offset-slate-100/80" : ""
-                  }`}
-                >
-                  <h3 className="text-[16px] font-semibold leading-snug">
-                    {tBrain(`categoryChip.${dimKey}` as "categoryChip.memory")}
-                  </h3>
-                </div>
-              </div>
-            </button>
-          );
-        })}
+        <div className="mt-9 grid grid-cols-2 gap-x-3 gap-y-9 @min-[540px]:grid-cols-3 @min-[900px]:grid-cols-6 @min-[1250px]:gap-x-[18px]">
+          {CATEGORY_ORDER.map((dimKey) => {
+            const meta = CATEGORY_META[dimKey];
+            const isActive = activeCategory === dimKey;
+            return (
+              <button
+                key={dimKey}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => setCategory(isActive ? "all" : dimKey)}
+                className={`relative flex min-h-[120px] items-end rounded-[22px] border border-white/60 bg-linear-to-b px-3 pb-3 pt-20 text-left font-semibold leading-tight text-white shadow-lg transition-transform focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-700 @min-[1250px]:min-h-[148px] @min-[1250px]:px-[22px] @min-[1250px]:pb-4 ${meta.bgClass} ${
+                  isActive ? "ring-2 ring-sky-700 ring-offset-2" : "hover:-translate-y-0.5"
+                }`}
+              >
+                <span className="pointer-events-none absolute -top-5 right-[8%] bottom-10 w-[56%]">
+                  <Image
+                    src={meta.sticker}
+                    alt=""
+                    fill
+                    className="object-contain object-right-bottom"
+                    sizes="140px"
+                  />
+                </span>
+                <span className="relative">{tBrain(`categoryChip.${dimKey}` as "categoryChip.memory")}</span>
+              </button>
+            );
+          })}
         </div>
       </section>
 

@@ -188,30 +188,18 @@ export default function SettingsDialog({ open, onClose }: SettingsDialogProps) {
             </a>
 
             <nav
-              className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 px-2 text-center text-sm font-normal leading-7 text-[#5E5E5E]"
+              className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 px-2 text-center text-sm font-normal leading-7 text-[#5E5E5E] [&>a:hover]:underline [&>a:focus-visible]:underline"
               aria-label={t("legalLinksAria")}
             >
-              <span
-                className="cursor-default select-none"
-                title={t("legalLinkComingSoon")}
-                aria-disabled="true"
-              >
+              <Link href="/terms-of-service" onClick={onClose}>
                 {t("termsOfService")}
-              </span>
-              <Link
-                href="/privacy-policy"
-                onClick={onClose}
-                className="text-[#5E5E5E] no-underline hover:text-[#5E5E5E]"
-              >
+              </Link>
+              <Link href="/privacy-policy" onClick={onClose}>
                 {t("privacyPolicy")}
               </Link>
-              <span
-                className="cursor-default select-none"
-                title={t("legalLinkComingSoon")}
-                aria-disabled="true"
-              >
+              <Link href="/cookie-policy" onClick={onClose}>
                 {t("cookiePolicy")}
-              </span>
+              </Link>
             </nav>
           </div>
 

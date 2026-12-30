@@ -3,18 +3,66 @@
 Callers own commit/rollback. Every balance writer locks the same user row.
 """
 
+import logging
+from time import monotonic
+
 from fastapi import HTTPException
-from sqlalchemy import func, update
+from sqlalchemy import event, func, update
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from models import AssetTransaction, User, UserNotification, UserRewards
 from utils.notification_events import schedule_notification_event
 
 ASSET_KEYS = ("coins", "diamonds", "flowers")
+logger = logging.getLogger(__name__)
+
+
+@event.listens_for(Session, "after_transaction_end")
+def _clear_account_locks(db, transaction):
+    if transaction.parent is not None:
+        return
+    db.info.pop("locked_accounts", None)
+    started = db.info.pop("account_lock_started", None)
+    pid = db.info.pop("account_lock_pid", None)
+    if started is not None and (elapsed := monotonic() - started) >= 1:
+        logger.warning("Slow account transaction route=%s pg_pid=%s elapsed_ms=%.0f",
+                       db.info.get("route"), pid, elapsed * 1000)
 
 
 def lock_account(db: Session, user_id: int) -> None:
-    db.query(User.id).filter(User.id == user_id).with_for_update().one()
+    # A savepoint rollback releases locks acquired inside it. Only remember
+    # successful acquisitions in the outer transaction.
+    if user_id in db.info.get("locked_accounts", ()):
+        return
+    if db.get_bind().dialect.name == "postgresql" and "account_lock_pid" not in db.info:
+        # Transaction-local, including subsequent writes. Preserve stricter limits.
+        pid, _ = db.connection().exec_driver_sql(
+            "SELECT pg_backend_pid(), CASE WHEN current_setting('lock_timeout') = '0' "
+            "OR current_setting('lock_timeout')::interval > interval '3 seconds' "
+            "THEN set_config('lock_timeout', '3s', true) END"
+        ).one()
+        if not db.in_nested_transaction():
+            db.info["account_lock_pid"] = pid
+    started = monotonic()
+    try:
+        db.query(User.id).filter(User.id == user_id).with_for_update().one()
+    except OperationalError as exc:
+        if getattr(exc.orig, "pgcode", None) != "55P03":
+            raise
+        logger.warning("Account lock timeout route=%s pg_pid=%s wait_ms=%.0f",
+                       db.info.get("route"), db.info.get("account_lock_pid"),
+                       (monotonic() - started) * 1000)
+        db.rollback()
+        raise HTTPException(status_code=503, detail="account_busy") from None
+    acquired = monotonic()
+    if acquired - started >= 0.5:
+        logger.warning("Slow account lock route=%s pg_pid=%s wait_ms=%.0f",
+                       db.info.get("route"), db.info.get("account_lock_pid"),
+                       (acquired - started) * 1000)
+    if not db.in_nested_transaction():
+        db.info.setdefault("locked_accounts", set()).add(user_id)
+        db.info.setdefault("account_lock_started", acquired)
 
 
 def balances(rewards: UserRewards | None) -> dict:

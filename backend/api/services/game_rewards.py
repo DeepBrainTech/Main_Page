@@ -21,11 +21,14 @@ def claim_level_reward(db: Session, token: str, api_slug: str) -> dict:
     rule = GAME_LEVEL_REWARDS.get(entry.game_key)
     if rule is None:
         raise HTTPException(status_code=404, detail="level_rewards_not_configured")
-    secret = (
-        os.getenv(f"{entry.env_prefix}_REWARD_SECRET")
-        or os.getenv(f"{entry.env_prefix}_JWT_SECRET")
-        or ""
-    ).strip()
+    if entry.game_key == "chessmater":
+        secret = os.getenv("CHESSMATER_JWT_SECRET", "").strip()
+    else:
+        secret = (
+            os.getenv(f"{entry.env_prefix}_REWARD_SECRET")
+            or os.getenv(f"{entry.env_prefix}_JWT_SECRET")
+            or ""
+        ).strip()
     if not secret or secret == "CHESSMATER" or secret.startswith("change-this-"):
         raise HTTPException(status_code=503, detail="reward_signing_not_configured")
     try:

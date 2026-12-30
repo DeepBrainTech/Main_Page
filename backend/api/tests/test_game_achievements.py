@@ -9,6 +9,7 @@ from jose import jwt
 
 from test_chessmater_hint_tickets import CommerceFixture, UserNotification
 from services.game_achievements import (
+    ACHIEVEMENT_NOTIFICATION_MESSAGES, NUMBER_BLAST_TARGETS,
     TARGETS, TOURMASTER_TARGETS, get_game_achievements, receive_achievement_events, sync_game_achievements,
 )
 from routes.game_achievement_routes import router
@@ -20,8 +21,7 @@ class GameAchievementTests(CommerceFixture):
     def setUp(self):
         super().setUp()
         self.secret_settings = patch.dict('os.environ', {
-            "CHESSMATER_REWARD_SECRET": "",
-            "TOURMASTER_REWARD_SECRET": "isolated-tourmaster-achievement-secret",
+            "TOURMASTER_JWT_SECRET": "isolated-tourmaster-achievement-secret",
             "TOURMASTER_JWT_ALG": "HS256",
         })
         self.secret_settings.start()
@@ -40,6 +40,68 @@ class GameAchievementTests(CommerceFixture):
                   "exp": datetime.now(timezone.utc) + timedelta(minutes=1),
                   "aud": "chess-tourmaster-achievements", "iss": "chess-tourmaster-game", **overrides}
         return jwt.encode(claims, "isolated-tourmaster-achievement-secret", algorithm="HS256")
+
+    @patch("services.game_achievements.schedule_notification_event")
+    @patch("services.game_achievements.create_game_token", return_value=("test", 60))
+    @patch("services.game_achievements.requests.get")
+    def test_every_badge_at_and_below_each_threshold(self, fetch, sign, publish):
+        rules = {
+            "chessmater": (TARGETS, {group: group for group in TARGETS}),
+            "chess-tourmaster": (TOURMASTER_TARGETS, {
+                "levels": "classicClears", "records": "mathClears",
+                "noHints": "classicStars", "moves": "mathStars",
+            }),
+            "number-blast": (NUMBER_BLAST_TARGETS, {
+                "levels": "campaignClears", "records": "timeAttackScore",
+                "noHints": "independentClears", "moves": "wordHuntClears",
+            }),
+        }
+        self.assertEqual(set(rules), set(ACHIEVEMENT_NOTIFICATION_MESSAGES))
+
+        def upstream(url, **kwargs):
+            response = Mock(status_code=200)
+            if game == "chess-tourmaster":
+                prefix = {"classic": "classic", "math_tour": "math"}[kwargs["params"]["game_mode"]]
+                levels = [{"level": i, "best_stars": 3 if i <= values[prefix + "Stars"] else 1}
+                          for i in range(1, values[prefix + "Clears"] + 1)]
+                response.json.return_value = {"success": True, "data": {"levels": levels}}
+            else:
+                response.json.return_value = {"gameKey": game, "values": values}
+            return response
+
+        fetch.side_effect = upstream
+        for game, (targets, metrics) in rules.items():
+            expected = set()
+            for tier in range(5):
+                for delta in (-1, 0):
+                    with self.subTest(game=game, tier=tier, delta=delta):
+                        values = {metric: targets[group][tier] + delta for group, metric in metrics.items()}
+                        if delta == 0:
+                            expected.update((group, tier, steps[tier]) for group, steps in targets.items())
+                        for _ in range(2):
+                            result = sync_game_achievements(self.db, game, self.user)
+                            self.assertEqual(result["values"], values)
+                            rows = self.db.query(UserNotification).filter_by(source=game).all()
+                            self.assertEqual(len(rows), len(expected))
+                            self.assertTrue(all(row.user_id == self.user.id and row.icon == "achievement"
+                                                and row.notification_metadata["game_key"] == game for row in rows))
+                            self.assertEqual({(m["group"], m["tier"], m["target"])
+                                              for m in (row.notification_metadata for row in rows)}, expected)
+        self.assertEqual(publish.call_count, 5 * len(rules))
+
+    def test_freefall_rejects_mismatched_jwt_secret(self):
+        with patch.dict("os.environ", {"CHESSMATER_JWT_SECRET": "different-test-key"}):
+            with self.assertRaises(HTTPException) as error:
+                receive_achievement_events(self.db, self.token(), "chessmater")
+        self.assertEqual(error.exception.detail, "invalid_achievement_token")
+        self.assertEqual(self.db.query(UserNotification).count(), 0)
+
+    def test_tourmaster_rejects_mismatched_jwt_secret(self):
+        with patch.dict("os.environ", {"TOURMASTER_JWT_SECRET": "different-test-secret"}):
+            with self.assertRaises(HTTPException) as error:
+                receive_achievement_events(self.db, self.tourmaster_token(), "chess-tourmaster")
+        self.assertEqual(error.exception.status_code, 401)
+        self.assertEqual(error.exception.detail, "invalid_achievement_token")
 
     def test_tourmaster_notifies_each_new_tier_once_across_modes(self):
         with patch('services.game_achievements.schedule_notification_event') as publish:
@@ -238,14 +300,22 @@ class GameAchievementTests(CommerceFixture):
         with TestClient(app) as client:
             self.assertEqual(client.get('/api/games/chessmater/achievements').status_code, 401)
             self.assertEqual(client.post('/api/games/chessmater/achievements/events').status_code, 401)
-            for game_key in ('chess-tourmaster', 'chessmater'):
+            with patch.dict("os.environ", {"TOURMASTER_JWT_SECRET": ""}), \
+                    self.assertLogs("routes.game_achievement_routes", level="WARNING") as logs:
+                response = client.post("/api/games/chess-tourmaster/achievements/events",
+                                       headers={"Authorization": "Bearer test-private-value"})
+            self.assertEqual(response.status_code, 503)
+            self.assertEqual(response.json()["detail"], "achievement_signing_not_configured")
+            self.assertIn("game=chess-tourmaster reason=achievement_signing_not_configured", logs.output[0])
+            self.assertNotIn("test-private-value", logs.output[0])
+            for game_key in ACHIEVEMENT_NOTIFICATION_MESSAGES:
                 self.assertEqual(client.post(f'/api/games/{game_key}/achievements/sync').status_code, 401)
             app.dependency_overrides[get_current_active_user] = lambda: self.user
             with patch('routes.game_achievement_routes.get_game_achievements', return_value={"gameKey": "chessmater", "values": {}}):
                 response = client.get('/api/games/chessmater/achievements')
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(response.headers['cache-control'], 'no-store')
-            for game_key in ('chess-tourmaster', 'chessmater'):
+            for game_key in ACHIEVEMENT_NOTIFICATION_MESSAGES:
                 with patch('routes.game_achievement_routes.sync_game_achievements',
                            return_value={"gameKey": game_key, "values": {}}) as sync:
                     response = client.post(f'/api/games/{game_key}/achievements/sync', json={"user_id": 2})

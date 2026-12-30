@@ -170,7 +170,7 @@ def receive_achievement_events(db: Session, token: str, api_slug: str) -> dict:
     else:
         raise HTTPException(status_code=404, detail="game_achievements_not_configured")
 
-    secret = (os.getenv(f"{env_prefix}_REWARD_SECRET") or os.getenv(f"{env_prefix}_JWT_SECRET") or "").strip()
+    secret = os.getenv(f"{env_prefix}_JWT_SECRET", "").strip()
     if not secret or secret == env_prefix or secret.startswith("change-this-"):
         raise HTTPException(status_code=503, detail="achievement_signing_not_configured")
     try:

@@ -9,7 +9,7 @@ Send `POST /api/games/{api_slug}/achievements/events` from the game backend. Put
 - `iss` is `{api_slug}-game` and `aud` is `{api_slug}-achievements`.
 - `exp` is required. Generate a short-lived token for each delivery attempt.
 - `user_id` is the linked Main_Page account ID as an ASCII decimal string in the range 1–2147483647. Resolve it from the verified game-side account mapping.
-- The existing adapters use the matching game's `<PREFIX>_REWARD_SECRET`, falling back to `<PREFIX>_JWT_SECRET`. They use `<PREFIX>_JWT_ALG`, defaulting to `HS256`. The prefixes are `CHESSMATER` and `TOURMASTER`. Keep credentials on the two backends.
+- Tourmaster uses only `TOURMASTER_JWT_SECRET`. Freefall Chess uses only `CHESSMATER_JWT_SECRET`. They use `<PREFIX>_JWT_ALG`, defaulting to `HS256`. The prefixes are `CHESSMATER` and `TOURMASTER`. Keep credentials on the two backends.
 
 The event claims depend on the adapter:
 

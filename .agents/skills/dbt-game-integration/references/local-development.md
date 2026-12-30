@@ -135,7 +135,7 @@ CHESSMATER_JWT_ISS=main-portal
 CHESSMATER_SESSION_JWT_SECRET=<separate-local-game-session-secret>
 ```
 
-如需独立奖励密钥，在门户与游戏后端同时设置相同的 `CHESSMATER_REWARD_SECRET`；否则两端均留空，使用各自一致的游戏登录密钥回退。
+Freefall Chess 的登录、首通奖励和成就通知均使用 `CHESSMATER_JWT_SECRET`。门户与游戏后端须配置相同的值。
 
 从游戏 backend 目录运行，dotenv 才会读取 `backend/.env`，而不是游戏根目录 `.env`（首次运行先 `npm ci`）：
 

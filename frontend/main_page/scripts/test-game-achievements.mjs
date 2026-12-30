@@ -45,6 +45,12 @@ const tourTargets = {
   noHints: [4, 8, 20, 35, 50], moves: [5, 10, 20, 35, 50],
 };
 const tourNames = { levels: 'levels', records: 'mathClears', noHints: 'classicStars', moves: 'mathStars' };
+const notificationGames = {
+  chessmater: { source: 'chessMater', names: { levels: 'levels', records: 'records', noHints: 'noHints', moves: 'moves' } },
+  'chess-tourmaster': { source: 'chessTourmaster', names: tourNames },
+  'number-blast': { source: 'numberBlast', names: { levels: 'levels', records: 'timeAttackScore', noHints: 'noHints', moves: 'wordHuntClears' } },
+};
+assert.deepEqual(Object.keys(notificationGames).sort(), Object.keys(load('config/game-achievements.ts').GAME_ACHIEVEMENT_LABELS).sort());
 const tourProgress = {
   gameKey: 'chess-tourmaster', targets: tourTargets,
   values: { classicClears: 20, mathClears: 10, classicStars: 10, mathStars: 4 },
@@ -79,16 +85,18 @@ for (const locale of ['zh', 'en']) {
   translate = createTranslator({ ...options, namespace: 'gameDetails' });
   const notifications = createTranslator({ ...options, namespace: 'notifications' });
   const values = {};
+  let notificationCount = 0;
   for (const group of groups) {
     values[group.key] = freefallTargets[group.key].at(-1);
     for (let tier = 0; tier < 5; tier++) {
-      for (const [gameKey, source] of [['chessmater', 'chessMater'], ['chess-tourmaster', 'chessTourmaster']]) {
+      for (const [gameKey, { source, names }] of Object.entries(notificationGames)) {
         const row = { id: 1, type: 'game_achievement', title: '', message: '', icon: 'achievement',
           is_read: false, created_at: null, read_at: null, metadata: { game_key: gameKey, group: group.key, tier } };
         const mapped = mapNotification(row, notifications, translate);
-        const nameKey = gameKey === 'chessmater' ? group.key : tourNames[group.key];
+        const nameKey = names[group.key];
         const achievement = translate(`achievementNames.${nameKey}.${tier}`);
         assert.equal(mapped.iconSrc, `/game-details/${group.icons[tier]}.png`);
+        notificationCount++;
         assert.ok(fs.existsSync(path.join(root, 'public', mapped.iconSrc)));
         assert.equal(mapped.message, notifications('events.gameAchievement.message', { game: notifications(`sources.${source}`), achievement }));
       }
@@ -153,5 +161,5 @@ for (const locale of ['zh', 'en']) {
   const invalid = mapNotification({ id: 1, type: 'game_achievement', title: 'fallback', message: '', icon: 'achievement',
     created_at: null, metadata: { game_key: 'chessmater', group: '../../bad', tier: 99 } }, notifications, translate);
   assert.equal(invalid.iconSrc, '/notification/achievement.svg');
-  console.log(`${locale}: 40 localized notification badges and achievement states passed`);
+  console.log(`${locale}: ${notificationCount} localized notification badges and achievement states passed`);
 }

@@ -82,15 +82,18 @@ def _source_event(event_id: str | None, suffix: str) -> str | None:
 
 
 def get_or_create_stripe_customer(db: Session, user: User) -> str:
+    if user.stripe_customer_id:
+        return user.stripe_customer_id
+    # Stripe deduplicates concurrent creation. Never hold the user row over I/O.
+    customer = stripe.Customer.create(
+        email=user.email,
+        metadata={"user_id": str(user.id)},
+        idempotency_key=f"portal-customer-{user.id}",
+    )
     lock_account(db, user.id)
     # The row may have changed while this request waited for the account lock.
     db.refresh(user)
     if not user.stripe_customer_id:
-        customer = stripe.Customer.create(
-            email=user.email,
-            metadata={"user_id": str(user.id)},
-            idempotency_key=f"portal-customer-{user.id}",
-        )
         user.stripe_customer_id = customer.id
-        db.commit()
+    db.commit()
     return user.stripe_customer_id

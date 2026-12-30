@@ -477,8 +477,6 @@
     "dashboardTab": "Dashboard",
     "todaysReward": "Today's Reward",
     "streakBonus": "{count}-Day Streak Bonus",
-    "friends": "Friends",
-    "friendStatus": "Playing Fog of War",
     "weekdaySun": "Sun",
     "weekdayMon": "Mon",
     "weekdayTue": "Tue",
@@ -3588,6 +3586,60 @@
     "policy": "Policy",
     "terms": "Terms"
     ,"districtTechnology": "DeepBrain Technology", "districtAcademy": "DeepBrain Academy", "games": "Our Games", "courses": "Online Courses", "tests": "DeepBrain Quest", "aboutUs": "About Us", "leadership": "Leadership", "careers": "Careers", "blog": "Blog"
+  },
+  "legal": {
+    "draft": "Draft for review · December 29, 2026 · Not yet in effect",
+    "contact": "Questions or requests about these policies? Contact StaySafeNow, Inc. (DeepBrain Technology) at",
+    "terms": {
+      "intro": "These terms describe how you may use the DeepBrain Technology website, learning materials, games and assessments provided by StaySafeNow, Inc. Please read them before creating an account or purchasing a subscription.",
+      "account": {
+        "title": "Who can register",
+        "body": "You must be at least 13 to register. If you are below the age of majority where you live, review these terms with a parent or guardian and obtain their permission before registering or making a purchase. Give accurate account details, keep your sign-in credentials private and contact us promptly if you suspect someone else has accessed your account."
+      },
+      "learning": {
+        "title": "Learning activities and results",
+        "body": "Use the activities to practise skills and track your progress. Scores and rankings reflect performance on particular tasks and can change with practice. They cannot diagnose a condition or predict academic results. If you use an AI feature, check important answers against reliable sources before relying on them."
+      },
+      "conduct": {
+        "title": "Fair play and permitted use",
+        "body": "You may use the materials for personal learning within your plan. We and our licensors retain rights to the lessons, software and artwork. Unless permitted by law or with permission, do not redistribute or sell them. Do not impersonate others, use bots to manipulate scores, exploit errors to collect rewards, bypass access controls or interfere with other users."
+      },
+      "billing": {
+        "title": "Subscriptions and renewal",
+        "body": "Before paying, check the plan, price, currency, billing interval and any trial terms at checkout. If you choose automatic renewal, you authorize recurring charges through Stripe at the disclosed interval until you cancel. Check the renewal date in your billing account. Only use a payment method you are authorized to use."
+      },
+      "cancel": {
+        "title": "Cancellation and refunds",
+        "body": "To stop future renewals, open your subscription settings, go to billing management and confirm cancellation in the Stripe portal before the next charge. Check the confirmation for the date paid access ends. Closing the website or signing out does not cancel a subscription. To ask about a refund, send the payment date and invoice reference to the address below. Do not send card details. Applicable consumer rights, including any statutory refund rights, remain in place."
+      },
+      "access": {
+        "title": "Access, changes and concerns",
+        "body": "We may restrict access to address a security risk, investigate cheating or respond to a serious breach of these terms. If you believe a restriction was a mistake, contact us with your account name and a description of what happened. You can stop using the service at any time. We will post revisions here with a new date and request agreement where required. Nothing here limits liability that cannot legally be excluded."
+      }
+    },
+    "cookies": {
+      "intro": "StaySafeNow, Inc. (DeepBrain Technology) uses cookies and browser storage to keep you signed in and remember settings. Cookies are small values a browser can send with requests to a site. Local storage keeps information in that browser and does not automatically attach it to requests.",
+      "session": {
+        "title": "Sign-in and account security",
+        "body": "The sign-in cookie (normally access_token) lets the service and connected games recognize your session. Without Remember me, the login cookie lasts for the browser session. With Remember me, it lasts up to 30 days. Other sign-in flows can set a 7-day cookie. Signing out clears the current login cookie. Your browser may restore session cookies when reopening tabs."
+      },
+      "language": {
+        "title": "Language preference",
+        "body": "When you select a language, NEXT_LOCALE remembers that choice for up to one year. Choosing another language updates the value. If you remove it, the site may choose a language based on the URL or your browser settings."
+      },
+      "storage": {
+        "title": "Information stored on this device",
+        "body": "Local storage can hold app preferences, saved course references and previous leaderboard positions used to show ranking changes. These entries can remain after sign-out until replaced or deleted. On a shared device, clear site data after use if you do not want the next user to see local preferences."
+      },
+      "providers": {
+        "title": "Google and Stripe",
+        "body": "When Google sign-in is enabled, Google may use cookies to support authentication. Stripe may use cookies during checkout and billing management to process payments and detect fraud. Their storage periods and controls vary by service. See the providers’ notices below."
+      },
+      "controls": {
+        "title": "How to manage storage",
+        "body": "Open your browser’s privacy or site settings, find this site under cookies and site data, and remove its data or change permissions. Repeat this on each browser and device. Blocking sign-in cookies may prevent account access. Clearing site data may remove saved preferences and course shortcuts. It does not delete your account or cancel payments. Read our Privacy Policy for details about personal information and requests. Our Privacy Policy also describes third-party analytics and advertising. Where these are used, browser settings alone may not stop all processing. To request an opt-out from targeted advertising or data sharing, contact us below and specify the activity you want to stop."
+      }
+    }
   },
   "privacyPolicy": {
     "metaTitle": "Privacy Policy | DeepBrain Tech",

@@ -73,7 +73,7 @@ The game backend signs short-lived event credentials and sends `Authorization: B
 
 `POST /api/games/{api_slug}/level-rewards/claim`, no body.
 
-Sign with `{PREFIX}_REWARD_SECRET`, falling back to `{PREFIX}_JWT_SECRET`; algorithm is `{PREFIX}_JWT_ALG` (default HS256). Claims:
+Freefall Chess signs first-clear rewards only with `CHESSMATER_JWT_SECRET`. Other games use `{PREFIX}_REWARD_SECRET` when configured and otherwise use `{PREFIX}_JWT_SECRET`. The algorithm is `{PREFIX}_JWT_ALG` (default HS256). The token includes the following claims.
 
 ```json
 {

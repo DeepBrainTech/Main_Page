@@ -106,7 +106,7 @@ token = jwt.encode(
 ),
 ```
 
-游戏后端确认首次通关后，调用 `POST /api/games/{api_slug}/level-rewards/claim`。请求头为 `Authorization: Bearer <token>`，无需请求体。Token 使用该游戏的 `{env_prefix}_REWARD_SECRET`（未设置时使用 `{env_prefix}_JWT_SECRET`）签名，算法使用 `{env_prefix}_JWT_ALG`，默认 HS256。密钥仅保存在双方后端。
+游戏后端确认首次通关后，调用 `POST /api/games/{api_slug}/level-rewards/claim`。请求头为 `Authorization: Bearer <token>`，无需请求体。Freefall Chess 只使用 `CHESSMATER_JWT_SECRET` 签名和验签。其他游戏使用该游戏的 `{env_prefix}_REWARD_SECRET`（未设置时使用 `{env_prefix}_JWT_SECRET`）。算法使用 `{env_prefix}_JWT_ALG`，默认 HS256。密钥仅保存在双方后端。
 
 ```python
 token = jwt.encode(

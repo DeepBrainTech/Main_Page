@@ -10,28 +10,22 @@ export default function LandingHeader() {
   const tCommon = useTranslations("common");
   const isHome = usePathname() === "/";
   const navLink = "inline-flex min-h-11 items-center hover:text-[#045e96] aria-[current=page]:font-medium";
-  const authLink = "inline-flex h-[45px] items-center justify-center rounded-xl px-2 text-sm font-medium sm:w-[120px] sm:text-lg";
+  const authLink = "inline-flex h-[45px] items-center justify-center rounded-xl px-2 text-sm font-medium sm:w-[120px] sm:text-lg lg:max-xl:w-24";
 
   return (
     <header className="font-app-body relative z-40 bg-white text-black">
-      <div className="mx-auto grid max-w-[120rem] grid-cols-1 min-[390px]:grid-cols-[auto_1fr] items-center gap-y-2 px-3 py-3 sm:px-8 lg:h-[100px] lg:grid-cols-[1fr_auto_1fr] lg:py-0">
-        <Link href="/" className="flex w-fit items-center gap-2.5">
-          <span className="relative h-10 w-[42px] overflow-hidden sm:h-[60px] sm:w-[63px]">
-            <Image
-              src="/landing/blog/brand.png"
-              alt=""
-              width={200}
-              height={150}
-              priority
-              className="absolute left-[-114.91%] top-[-17.04%] h-[249.58%] w-[316.34%] max-w-none"
-            />
-          </span>
-          <span className="leading-none">
-            <span className="block bg-gradient-to-r from-[#106faa] to-[#0075ff] bg-clip-text font-['Baloo'] text-lg text-transparent sm:text-[1.625rem]">DeepBrain</span>
-            <span className="mt-1 block font-['Baloo_2'] text-xs font-medium text-[#002c42] sm:text-[1.08rem]">Technology</span>
-          </span>
+      <div className="mx-auto grid max-w-[120rem] grid-cols-1 items-center gap-y-2 px-3 py-3 min-[390px]:grid-cols-[auto_1fr] sm:px-8 lg:min-h-[100px] lg:grid-cols-[336px_1fr_336px] lg:py-0 xl:grid-cols-[381px_1fr_381px]">
+        <Link href="/" className="flex w-fit items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#045E96]">
+          <Image
+            src="/dashboard/logo.png"
+            alt={tCommon("appName")}
+            width={220}
+            height={64}
+            className="h-8 w-auto max-w-full object-contain sm:h-10 lg:h-[60px]"
+            priority
+          />
         </Link>
-        <nav aria-label={t("navigation")} className="row-start-3 min-[390px]:col-span-2 min-[390px]:row-start-2 flex flex-wrap items-center justify-center gap-x-10 text-lg lg:col-span-1 lg:row-start-auto lg:gap-x-16 lg:text-xl xl:gap-x-20">
+        <nav aria-label={t("navigation")} className="row-start-3 flex flex-wrap items-center justify-center gap-x-10 text-lg min-[390px]:col-span-2 min-[390px]:row-start-2 lg:col-span-1 lg:row-start-auto lg:gap-x-12 lg:text-xl xl:gap-x-20">
           <Link href="/" aria-current={isHome ? "page" : undefined} className={navLink}>{t("navHome")}</Link>
           {isHome ? (
             <a href="#plans" className={navLink}>{t("navPlans")}</a>

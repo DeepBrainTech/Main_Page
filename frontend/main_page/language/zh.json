@@ -127,7 +127,7 @@
   "nav": {
     "home": "主页",
     "learning": "学习",
-    "test": "DeepBrain Quest",
+    "test": "脑力征途",
     "brainGames": "脑力训练游戏",
     "leaderboard": "排行榜",
     "profile": "个人",
@@ -476,8 +476,6 @@
     "dashboardTab": "主页",
     "todaysReward": "今日奖励",
     "streakBonus": "连续签到 {count} 天奖励",
-    "friends": "好友",
-    "friendStatus": "正在玩 迷雾象棋",
     "weekdaySun": "日",
     "weekdayMon": "一",
     "weekdayTue": "二",
@@ -759,7 +757,7 @@
       "paperFoldingDescription": "选择折纸展开后正确的孔位图案。",
       "reactionClick": "简单反应时"
     },
-    "title": "DeepBrain Quest",
+    "title": "脑力征途",
     "testProgress": "测试 {current}/{total}",
     "subtitle": "按维度完成测试，获得你的脑力指数",
     "selectDimension": "选择测试维度",
@@ -767,7 +765,7 @@
     "startTest": "开始测试",
     "startPractice": "开始练习",
     "startTestCta": "开始测试",
-    "breadcrumbRoot": "DeepBrain Quest",
+    "breadcrumbRoot": "脑力征途",
     "sessionTab": "第 {n} 部分",
     "testHistory": "测试历史",
     "skipSession": "跳过本节",
@@ -3586,7 +3584,61 @@
     "copyright": "Copyright © 2026 DeepBrain Technology. All Rights Reserved.",
     "policy": "隐私政策",
     "terms": "条款"
-    ,"districtTechnology": "DeepBrain Technology", "districtAcademy": "DeepBrain Academy", "games": "我们的游戏", "courses": "在线课程", "tests": "DeepBrain Quest", "aboutUs": "关于我们", "leadership": "团队", "careers": "招聘", "blog": "博客"
+    ,"districtTechnology": "DeepBrain Technology", "districtAcademy": "DeepBrain Academy", "games": "我们的游戏", "courses": "在线课程", "tests": "脑力征途", "aboutUs": "关于我们", "leadership": "团队", "careers": "招聘", "blog": "博客"
+  },
+  "legal": {
+    "draft": "审核草案 · 2026 年 12 月 29 日 · 尚未生效",
+    "contact": "如对本页内容有疑问或需要协助，请联系 StaySafeNow, Inc.（DeepBrain Technology）",
+    "terms": {
+      "intro": "本条款说明你在使用 StaySafeNow, Inc. 以 DeepBrain Technology 品牌提供的网站、学习资料、游戏及测评时应遵守的规则。请在注册或购买订阅前阅读。",
+      "account": {
+        "title": "注册资格与账号安全",
+        "body": "注册时须年满 13 周岁。如果你在居住地尚未成年，请与父母或监护人共同阅读本条款，并在注册或购买前取得其许可。请提供准确的账号信息，妥善保管登录凭据。如怀疑他人未经许可使用了你的账号，请及时联系我们。"
+      },
+      "learning": {
+        "title": "学习活动与测评结果",
+        "body": "你可以通过练习了解自己的学习进度。分数和排名反映你在特定任务中的表现，可能随练习而变化，不能用于诊断疾病或预测学业成绩。使用 AI 功能时，请先通过可靠来源核实重要答案。"
+      },
+      "conduct": {
+        "title": "公平参与和使用范围",
+        "body": "你可以在所选方案范围内将资料用于个人学习。课程、软件和美术素材的权利归我们或相应授权方所有。除非法律允许或已获许可，请勿转发、分发或销售这些内容。不得冒用他人身份、使用程序操纵成绩、利用故障领取奖励、绕过访问限制或干扰他人使用。"
+      },
+      "billing": {
+        "title": "订阅与续费",
+        "body": "付款前，请核对结账页所列的方案、价格、币种、计费周期和试用条件。选择自动续费即表示你授权通过 Stripe 按所示周期扣款，直到取消续费。你可以在账单管理页面查看续费日期。请仅使用你有权使用的付款方式。"
+      },
+      "cancel": {
+        "title": "取消续费与退款",
+        "body": "如需停止续费，请在下次扣费前进入订阅设置，打开账单管理，在 Stripe 门户确认取消。付费权益的截止日期以取消确认信息为准。关闭网页或退出登录不会取消订阅。如需申请退款，请将付款日期和账单编号发送至下方邮箱，请勿发送银行卡信息。你依法享有的消费者权益（包括法定退款权利）不受影响。"
+      },
+      "access": {
+        "title": "访问限制、条款更新与申诉",
+        "body": "为处理安全风险、调查作弊或应对严重违反条款的行为，我们可能限制账号访问。如果你认为限制有误，请联系我们并提供账号名称及情况说明。你可以随时停止使用服务。条款修订后，我们会在本页更新日期，并在需要时征求同意。本条款不限制依法不得排除的责任。"
+      }
+    },
+    "cookies": {
+      "intro": "StaySafeNow, Inc.（DeepBrain Technology）使用 Cookie 和浏览器存储来维持登录并记住设置。Cookie 是浏览器可随网站请求发送的小段数据。本地存储将信息保存在当前浏览器中，不会自动随请求发送。",
+      "session": {
+        "title": "登录和账号安全",
+        "body": "登录 Cookie（默认名为 access_token）用于识别你在本站及关联游戏中的登录状态。登录时不勾选“记住我”，Cookie 在浏览器会话期间保留。勾选后最长保留 30 天。其他登录流程可能设置有效期为 7 天的 Cookie。退出登录会清除当前登录 Cookie。浏览器恢复标签页时，可能同时恢复会话 Cookie。"
+      },
+      "language": {
+        "title": "语言偏好",
+        "body": "切换语言时，NEXT_LOCALE 会记录你的选择，最长保留一年。再次选择语言会更新该值。删除后，网站可能根据网址或浏览器设置选择语言。"
+      },
+      "storage": {
+        "title": "保存在本机的信息",
+        "body": "本地存储可能保存应用偏好、收藏的课程标识及用于显示排名变化的历史名次。这些记录在退出登录后仍可能保留，直到被覆盖或删除。在共用设备上，如不希望他人看到本机偏好，请在使用后清除网站数据。"
+      },
+      "providers": {
+        "title": "Google 和 Stripe",
+        "body": "启用 Google 登录时，Google 可能使用 Cookie 协助身份验证。结账或管理账单时，Stripe 可能使用 Cookie 处理付款及识别欺诈。具体保存期限和管理方式因服务而异，请查阅下方提供商的说明。"
+      },
+      "controls": {
+        "title": "如何管理存储",
+        "body": "打开浏览器的隐私或网站设置，在 Cookie 和网站数据中找到本站，删除相应数据或调整权限。每个浏览器和设备都需单独设置。阻止登录 Cookie 可能导致无法登录。清除网站数据可能移除偏好和课程收藏，但不会注销账号或取消扣款。个人信息的处理方式及相关请求请参阅隐私政策。隐私政策也说明了第三方分析和广告用途。若启用了这些功能，仅调整浏览器设置可能无法停止所有相关处理。如需申请退出定向广告或相关数据共享，请通过下方邮箱联系我们，并说明希望停止的活动。"
+      }
+    }
   },
   "privacyPolicy": {
     "metaTitle": "隐私政策 | DeepBrain Tech",

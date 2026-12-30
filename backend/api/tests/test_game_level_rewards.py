@@ -19,12 +19,6 @@ from services.idempotency import save_operation
 
 
 class LevelRewardTests(CommerceFixture):
-    def setUp(self):
-        super().setUp()
-        self.reward_settings = patch.dict(os.environ, {"CHESSMATER_REWARD_SECRET": ""})
-        self.reward_settings.start()
-        self.addCleanup(self.reward_settings.stop)
-
     def token(self, **overrides):
         claims = {"user_id": "1", "level": 3, "purpose": "first-clear-reward",
                   "exp": datetime.now(timezone.utc) + timedelta(minutes=1),
@@ -122,13 +116,14 @@ class LevelRewardTests(CommerceFixture):
                 self.claim(token)
             self.assertEqual(error.exception.status_code, 503)
 
-    def test_dedicated_reward_secret_is_required_when_configured(self):
-        with patch.dict(os.environ, {"CHESSMATER_REWARD_SECRET": "dedicated-reward-secret"}):
-            with self.assertRaises(HTTPException):
-                self.claim(self.token())
-            claims = jwt.get_unverified_claims(self.token())
-            token = jwt.encode(claims, "dedicated-reward-secret", algorithm="HS256")
-            self.assertEqual(self.claim(token)["rewards"], {"coins": 200})
+    def test_freefall_rewards_require_the_game_jwt_key(self):
+        token = self.token()
+        other = jwt.encode(jwt.get_unverified_claims(token), "different-test-key", algorithm="HS256")
+        with self.assertRaises(HTTPException) as error:
+            self.claim(other)
+        self.assertEqual(error.exception.detail, "invalid_reward_token")
+        self.assertEqual(self.db.query(AssetTransaction).count(), 0)
+        self.assertEqual(self.claim(token)["rewards"], {"coins": 200})
 
     def test_http_route_requires_bearer_and_uses_game_slug(self):
         app = FastAPI()

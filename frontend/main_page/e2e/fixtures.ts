@@ -1,4 +1,5 @@
 import { test as base, expect, type Request } from "@playwright/test";
+import { achievementProgress } from "./achievementRules";
 
 type ApiState = { signedIn: boolean; logoutCalls: number; username: string; dateOfBirth: string };
 
@@ -91,14 +92,7 @@ export const test = base.extend<{ api: ApiState; waitForPageRequests: () => Prom
       if (/^\/api\/games\/[^/]+\/media$/.test(pathname)) return respond({ previews: [], tutorials: [] });
       if (/^\/api\/games\/[^/]+\/achievements(?:\/sync)?$/.test(pathname)) {
         const gameKey = pathname.split("/")[3];
-        const tiers = [10, 20, 30, 40, 50];
-        return respond({
-          gameKey,
-          targets: { levels: tiers, records: tiers, noHints: tiers, moves: tiers },
-          values: gameKey === "chess-tourmaster"
-            ? { classicClears: 0, mathClears: 0, classicStars: 0, mathStars: 0 }
-            : { levels: 0, records: 0, noHints: 0, moves: 0 },
-        });
+        return respond(achievementProgress(gameKey));
       }
       if (/^\/api\/games\/[^/]+\/leaderboard$/.test(pathname)) return respond({ metric: "completed_levels", entries: [] });
       if (pathname === "/api/user/learning/mental-math/bundle-access") return respond({

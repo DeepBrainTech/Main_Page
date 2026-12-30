@@ -60,7 +60,7 @@ async def like_game(game_key: str, current_user: User, db: Session):
     )
     if not existing:
         db.add(GameLike(user_id=current_user.id, game_key=game_key))
-        db.commit()
+    db.commit()
 
     return APIResponse(
         success=True,
@@ -88,7 +88,7 @@ async def unlike_game(game_key: str, current_user: User, db: Session):
     )
     if existing:
         db.delete(existing)
-        db.commit()
+    db.commit()
 
     return APIResponse(
         success=True,
