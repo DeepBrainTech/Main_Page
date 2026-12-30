@@ -142,12 +142,18 @@ test("game details preserve the source category with browser back", async ({ pag
   await expect(page).toHaveURL("/en/braingames?category=logic");
   await page.getByRole("link", { name: en.dashboard.sudoku, exact: true }).click();
   await expect(page).toHaveURL("/en/braingames/sudoku?category=logic");
+  const sudokuTitle = page.getByRole("heading", { name: en.dashboard.sudoku, level: 1, exact: true });
+  await expect(sudokuTitle).toBeVisible();
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page).toHaveURL("/en/braingames/sudoku?category=logic");
+  // The loading screen also has no back link. Wait for the detail page before going back.
+  await expect(sudokuTitle).toBeVisible();
   await expect(page.getByRole("link", { name: "Back to Games", exact: true })).toHaveCount(0);
   await page.goBack({ waitUntil: "domcontentloaded" });
   await expect(page).toHaveURL("/en/braingames?category=logic");
+  await expect(page.getByRole("heading", { name: en.brainGames.categoryListing.logic, exact: true })).toBeVisible();
   await page.getByRole("button", { name: en.brainGames.categoryChip.logic, pressed: true }).click();
+  await expect(page).toHaveURL("/en/braingames");
   await expect(allGames).toBeVisible();
 });
 
