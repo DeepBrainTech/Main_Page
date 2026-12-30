@@ -8,26 +8,30 @@ Separate three operations: earning portal assets for a verified achievement; spe
 
 ## First-clear rewards
 
-The game backend confirms a genuine completed level and persists completion plus a pending reward event in its database transaction. A worker or recoverable retry loop sends the signed first-clear request in [API contracts](api.md). Derive `user_id` and `level` from trusted server records, not client claims.
+Use this delivery pattern for games with approved first-clear rewards. Confirm a new game's reward amount, eligible modes and official level range before configuring it. Current rules live in `backend/api/config/game_rewards.py`.
 
-The portal determines the amount from `config/game_rewards.py`. The existing Freefall Chess configuration is:
+| Game key | Eligible modes | Levels | Game queue |
+| --- | --- | --- | --- |
+| `chessmater` | omit mode | 1–105 | `pending_level_rewards` |
+| `chess-tourmaster` | `classic`, `math_tour` | 1–100 per mode | `pending_level_rewards` |
+| `number-blast` | `campaign`, `word-hunt` | 1–100 per mode | `number_blast_pending_level_rewards` |
 
-```python
-"chessmater": LevelRewardRule(
-    first_level=1,
-    last_level=105,
-    rewards={"coins": 200},
-    ledger_operation="first-clear-coins",
-),
-```
+These games award exactly 200 portal coins per first clear. Replays, three-star improvements and Time Attack scores grant no assets. Keep first-entry inventory separate. Display one localized portal notification per credited clear without a separate claim dialog. Achievement progress and badges remain independent.
 
-This is an existing rule, not a new-game default. The game backend also checks the returned 200-coin amount before acknowledging a reward, so Freefall Chess policy changes require coordination. Current support is one reward vector per inclusive game-level range; configure separate keys and agreed amounts for new games. Per-level amounts, repeatable wins, daily/seasonal rewards, and budgets need expanded rules/contracts. See [the full reference flow](freefall-chess.md).
+### Enqueue and deliver
 
-The portal verifies the signed event, checks the portal account, serializes asset changes, and commits the reward and deduplication record together. Claim identity is per user/game/level. Repeated calls do not credit again. The `chessmater` ledger operation `first-clear-coins` is a historical identifier and must remain stable.
+1. Derive account, mode and level from authenticated, server-validated completion. Serialize concurrent progress updates. In the same game transaction, insert one queue row only when a level first becomes cleared. Keep permanent progress as the qualification record. A missing queue row does not establish eligibility.
+2. Use a unique key on portal user, mode when applicable, and level. Store an integer `attempts` starting at zero and an indexed `retry_at` timestamp with time zone defaulting to database time. Keep the queue separate from achievement events. A failed HTTP call to either service must allow the other delivery to complete.
+3. After commit, attempt immediate delivery. Also start a bounded worker on the game server. The current long-running Node services scan every 10 seconds, skip overlapping scans and handle up to 10 due items per scan. On runtimes that suspend idle processes, schedule an external worker. Recovery must work without player activity.
+4. Atomically reserve a due row using a conditional update or `FOR UPDATE SKIP LOCKED`. Increment attempts and persist the next retry before HTTP. Use delays of 30, 60, 120, 300 and then 900 seconds for every later attempt. Respect this deadline on client-triggered retries too. Release database transactions before network calls. Stop the batch on transport failure to limit outage traffic.
+5. Sign a fresh 60-second JWT with the game's existing JWT key for each [claim](api.md#first-clear-reward). Use a finite timeout shorter than the first retry delay. Validate success, game key, mode when applicable, level and configured reward. A matching previously credited receipt is success. Delete only the reserved version of the row after confirmation. Keep failed or ambiguous work for retry, including after process termination.
+6. The portal commits asset changes, ledger, idempotency receipt and notification together. Preserve the existing user/game/mode/level identity and the historical Freefall Chess operation `first-clear-coins`. Keep the original amount for replays after configuration changes. Never rotate deduplication keys to force another payout.
 
-On timeout, retry the same event with a freshly signed short-lived credential. Mark delivery complete only after checking the returned game/level and response. A reward-configuration change does not re-award completed claims; duplicate responses use the saved original amount. Do not change event or ledger identities to bypass a previous claim.
+### Rollout
 
-The portal trusts the game's signed completion assertion; it does not replay the game to prove the win. Protect the backend completion logic and signing secret accordingly.
+Apply the game schema and recover outstanding work before starting workers. Migrate only verified pending records. Avoid bulk payments for historical completed levels. Check for writes by older replicas during a rolling deployment and repeat the idempotent migration after they stop if needed.
+
+Freefall migrates outstanding legacy rows at startup and retains paid history. Knightours uses Prisma schema deployment plus a one-time transfer per legacy first-clear event in `prisma/backfill-level-bests.cjs`. Number Blast extends the existing queue through Prisma migrations. See [acceptance](acceptance.md#optional-rewards) for failure and offline tests.
 
 ## Paid backend features
 

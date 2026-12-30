@@ -44,7 +44,8 @@ Use [local development](../references/local-development.md) as the Freefall Ches
 
 ## Requested optional features
 
-- First-clear range and portal-asset reward vector, or explicit request for unsupported rules:
+- First-clear modes, level ranges, approved portal assets and stable ledger identity
+- Pending reward table, migration of outstanding work, server retry entry point and offline recovery test
 - Paid product IDs, target schema/ownership checks, costs, purposes, duration, and once-only versus repeated access:
 - Catalog item IDs/bundles and prices:
 - Inventory owner and delivery/retry/deduplication contract:

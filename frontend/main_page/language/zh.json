@@ -180,6 +180,14 @@
       "mentalMath": "心算"
     },
     "events": {
+      "firstClear": {
+        "title": "首次通关奖励",
+        "message": "首次通过《{game}》第 {level} 关，{coins} 金币已到账。",
+        "classic": "经典模式",
+        "math_tour": "数学模式",
+        "campaign": "数字闯关",
+        "word-hunt": "单词搜索"
+      },
       "gameAchievement": {
         "title": "成就已解锁",
         "message": "你在{game}中获得了「{achievement}」成就！"

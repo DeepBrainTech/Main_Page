@@ -71,7 +71,7 @@ The existing game uses decimal TEXT portal IDs in `users.portal_user_id` and pro
 
 Startup currently attempts to create that index and logs a warning on failure. Verify the deployed constraint actually exists and resolve legacy duplicates before relying on conflict-safe provisioning; the presence of startup code alone is not proof that migration succeeded.
 
-`user_progress` and `user_level_stats` are keyed by portal identity. Reward deduplication uses `(portal_user_id, level_index)` in `user_level_coin_rewards`; inventory delivery uses `(portal_user_id, purchase_id)` in `inventory_deliveries`.
+`user_progress` and `user_level_stats` are keyed by portal identity. Pending delivery uses `(portal_user_id, level_index)` in `pending_level_rewards`; inventory delivery uses `(portal_user_id, purchase_id)` in `inventory_deliveries`.
 
 A new game can use compatible integer storage. Do not migrate existing TEXT IDs solely to match an illustrative schema; validate and normalize at service boundaries.
 
@@ -81,7 +81,7 @@ Current portal configuration: levels **1–105**, **200 coins** per first clear,
 
 Game progress processing saves a pending reward row. `backend/level-rewards.js` signs a 60-second token with string `user_id`, integer `level`, `purpose=first-clear-reward`, `aud=chessmater-level-reward`, `iss=chessmater-game`, then calls portal `POST /api/games/chessmater/level-rewards/claim`.
 
-The portal sets the amount and credits once. The game validates returned game/level/amount before setting `rewarded_at`. Its game-owned `POST /level-rewards/claim` retries pending rows; distinguish it from the portal endpoint.
+The portal sets the amount and credits once. The game validates returned game/level/amount before deleting the reserved pending row. The startup migration transfers unpaid rows from `user_level_coin_rewards` and retains paid history. A background worker retries due rows even while players are offline. Its game-owned `POST /level-rewards/claim` also retries due rows; distinguish it from the portal endpoint.
 
 The game currently checks the expected **200-coin** amount too. Changing this game's reward policy requires coordinating that acknowledgment logic with the portal configuration. New games need their own agreed rewards and historical-replay handling.
 

@@ -12,7 +12,7 @@ from jose import jwt
 from test_chessmater_hint_tickets import CommerceFixture
 from config.game_rewards import GAME_LEVEL_REWARDS, LevelRewardRule
 from database import get_db
-from models import AssetTransaction, UserRewards
+from models import AssetTransaction, UserRewards, UserNotification
 from routes.game_reward_routes import router
 from services.game_rewards import claim_level_reward
 from services.idempotency import save_operation
@@ -42,6 +42,24 @@ class LevelRewardTests(CommerceFixture):
         self.assertEqual(self.db.query(UserRewards).filter_by(user_id=1).one().coins, 10400)
         self.assertEqual(self.db.query(AssetTransaction).count(), 3)
 
+    def test_each_mode_credits_and_notifies_once_with_only_its_jwt_secret(self):
+        for game, prefix, modes in [
+            ("chess-tourmaster", "TOURMASTER", ("classic", "math_tour")),
+            ("number-blast", "NUMBER_BLAST", ("campaign", "word-hunt")),
+        ]:
+            with patch.dict(os.environ, {prefix + "_JWT_SECRET": "isolated-inventory-test-secret",
+                                         prefix + "_REWARD_SECRET": "unused"}):
+                claims = dict(aud=game + "-level-reward", iss=game + "-game")
+                for mode in modes:
+                    token = self.token(**claims, level=100, mode=mode)
+                    self.assertEqual(self.claim(token, game)["rewards"], {"coins": 200})
+                    self.assertTrue(self.claim(token, game)["already_claimed"])
+                for invalid in [{}, {"mode": "time-attack"}, {"mode": modes[0], "level": 101}]:
+                    with self.assertRaises(HTTPException):
+                        self.claim(self.token(**claims, **invalid), game)
+        self.assertEqual(self.db.query(UserNotification).filter_by(type="game_level_reward").count(), 4)
+        self.assertEqual(self.db.query(UserRewards).filter_by(user_id=1).one().coins, 10800)
+
     def test_invalid_claims_cannot_grant_assets(self):
         for overrides in [
             {"aud": "chessmater", "iss": "main-portal"},
@@ -64,6 +82,7 @@ class LevelRewardTests(CommerceFixture):
         self.db.rollback()
         self.assertEqual(self.db.query(UserRewards).filter_by(user_id=1).one().coins, 10000)
         self.assertEqual(self.db.query(AssetTransaction).count(), 0)
+        self.assertEqual(self.db.query(UserNotification).count(), 0)
         self.assertEqual(self.claim(self.token())["assets"]["coins"], 10200)
 
     def test_existing_paid_claims_are_not_paid_again(self):

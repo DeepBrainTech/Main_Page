@@ -26,7 +26,7 @@ Work only in the named repositories and relevant files. A user-supplied game pat
 - Keep a non-null unique `portal_user_id` mapping in the game database. A game-local UUID may coexist with it. No direct portal database access or cross-database foreign key is needed.
 - Portal HttpOnly Cookie authentication, game login JWTs, paid grants, and game-server event credentials are different protocols. Read [API contracts](references/api.md) before choosing credentials.
 - Keep secrets on backends. Use a dedicated signing configuration per game. Preserve existing identifiers, including `chessmater`, regardless of public branding.
-- Portal assets and their ledger are authoritative. Game state is authoritative for gameplay qualification. Read [commerce](references/commerce.md) only when rewards, purchases, or inventory are requested.
+- Portal assets and their ledger are authoritative. Game state is authoritative for gameplay qualification. Read [commerce](references/commerce.md) for rewards, purchases, or inventory. For first-clear rewards, follow the independent game-side pending queue and offline retry procedure in [commerce](references/commerce.md#first-clear-rewards). Keep achievement delivery independent and verify recovery without opening a game.
 - When a game needs portal achievement notifications, follow [Achievement notifications](references/achievement-notifications.md). Implement server-side event delivery in the game and an explicit adapter in Main_Page. Verify that retrying an event yields one notification.
 - Registration does not automatically implement a new game's achievements, leaderboard adapter, or game-owned inventory delivery. Consult [compatibility](references/compatibility.md); label proposed extensions explicitly.
 

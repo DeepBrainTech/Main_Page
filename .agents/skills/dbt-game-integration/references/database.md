@@ -6,7 +6,7 @@
 
 Use storage compatible with the portal ID. Current portal login IDs are signed integers; verification examples accept positive values through 2147483647. Freefall Chess stores their normalized decimal representation in TEXT `portal_user_id` columns, with a unique mapping separate from local `users.id`. Preserve that existing representation; a new game may use an integer column. Do not convert a game UUID into a portal ID or assume equal numbers establish a relationship.
 
-Freefall Chess uses `users`, `user_progress`, `user_level_stats`, `user_level_coin_rewards`, and `inventory_deliveries`; see [the reference](freefall-chess.md) for their identities and source locations. The following simplified PostgreSQL schema is an optional new-game design, not a reproduction of its existing tables or a migration to apply to them:
+Freefall Chess uses `users`, `user_progress`, `user_level_stats`, `pending_level_rewards`, and `inventory_deliveries`; see [the reference](freefall-chess.md) for their identities and source locations. The following simplified PostgreSQL schema is an optional new-game design, not a reproduction of its existing tables or a migration to apply to them:
 
 ```sql
 CREATE TABLE game_players (

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 — 2026-12-29
+
+- Documented independent first-clear queues, durable backoff, offline recovery and duplicate receipt handling for all three integrated games.
+- Updated game JWT signing, mode-specific claims, rollout guidance and local integration checks.
+
 ## 0.5.0 — 2026-12-02
 
 - Documented the achievement notification endpoint, signed claims, delivery retries, per-game adapters, and end-to-end checks.

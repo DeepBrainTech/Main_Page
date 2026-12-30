@@ -157,12 +157,8 @@ def serve(port):
             thread.join(timeout=8)
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--browser", action="store_true")
-    parser.add_argument("--frontend", type=Path, default=ROOT.parents[1] / "frontend" / "main_page")
-    parser.add_argument("--port", type=int, default=8000)
-    args = parser.parse_args()
+@contextmanager
+def portal_stack(port):
     password = secrets.token_hex(16)
     with ExitStack() as stack:
         pg = stack.enter_context(container(
@@ -174,10 +170,20 @@ def main():
             REDIS_URL=f"redis://{redis}/0", PYTHON_DOTENV_DISABLED="1", AWS_EC2_METADATA_DISABLED="true",
             SECRET_KEY=secrets.token_hex(32), ACCESS_TOKEN_COOKIE_DOMAIN="", ACCESS_TOKEN_COOKIE_SECURE="false",
             STRIPE_SECRET_KEY="", OPENAI_API_KEY="", CORS_ORIGINS="http://127.0.0.1:3100",
-            PORTAL_TEST_API=f"http://127.0.0.1:{args.port}",
+            PORTAL_TEST_API=f"http://127.0.0.1:{port}",
         )
         migrate()
-        stack.enter_context(serve(args.port))
+        stack.enter_context(serve(port))
+        yield f"postgresql://postgres:{password}@{pg}"
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--browser", action="store_true")
+    parser.add_argument("--frontend", type=Path, default=ROOT.parents[1] / "frontend" / "main_page")
+    parser.add_argument("--port", type=int, default=8000)
+    args = parser.parse_args()
+    with portal_stack(args.port):
         from stack_checks import StackTests, register
 
         result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(StackTests))

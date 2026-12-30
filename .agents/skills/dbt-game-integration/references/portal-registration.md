@@ -17,7 +17,7 @@ GameAuthEntry(
 ),
 ```
 
-Configure both backends with matching signing parameters using the [environment example](../assets/examples/.env.example). Every game gets a separate secret. An optional reward secret is shared only by the relevant backends. Never distribute the portal account-signing key.
+Configure both backends with matching signing parameters using the [environment example](../assets/examples/.env.example). Every game gets a separate secret. Sign first-clear rewards with the game JWT secret and the dedicated reward audience, issuer and purpose. Never distribute the portal account-signing key.
 
 For a new game, add a separate entry with its assigned keys, prefix, audience, and tracking policy. Do not copy the reference's daily-tracking flag without a requirement.
 
@@ -33,7 +33,7 @@ Use the shared `useGameLauncher` path so authentication failures and launch sema
 
 ## Optional features
 
-- First-clear assets: add a `LevelRewardRule` in `config/game_rewards.py`. Confirm the event range, amount, user-ID type, secret, and stable deduplication identity. Non-range reward rules require an implementation change.
+- First-clear assets: add a `LevelRewardRule` in `config/game_rewards.py`. Confirm the event range, allowed modes, amount, user-ID type, game JWT key and stable deduplication identity. Non-range reward rules require an implementation change.
 - Catalog items: add to `config/shop_items.py` with game applicability and portal-owned prices. The portal owns asset balances, charges, and purchase records. Game-specific usable item stock belongs in the game's database. Game delivery needs signed receipts, idempotent game-side persistence, and recoverable acknowledgment; the existing dispatcher only supports the two explicit prefixes, so generalize it before onboarding more games. Balance quotes are available to games registered in the supported game catalog and do not require a catalog item or delivery rule.
 - Paid authorizations: add target validation in `lib/commerce_targets.py` and a `GameProduct` in `config/game_commerce.py`. Confirm target ownership is checked in the game backend.
 - Avatars: the bounded server-signed avatar lookup is shared for registered games.

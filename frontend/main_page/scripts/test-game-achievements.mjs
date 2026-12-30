@@ -85,6 +85,15 @@ for (const locale of ['zh', 'en']) {
   translate = createTranslator({ ...options, namespace: 'gameDetails' });
   const notifications = createTranslator({ ...options, namespace: 'notifications' });
   const values = {};
+  for (const [game_key, mode] of [['chessmater'], ['chess-tourmaster', 'classic'], ['chess-tourmaster', 'math_tour'],
+    ['number-blast', 'word-hunt'], ['number-blast', 'campaign']]) {
+    const mapped = mapNotification({ type: 'game_level_reward', icon: 'achievement', created_at: null,
+      metadata: { game_key, mode, level: 17, coins: 200 } }, notifications);
+    assert.ok(mapped.message.includes(notifications('sources.' + notificationGames[game_key].source)));
+    if (mode) assert.ok(mapped.message.includes(notifications('events.firstClear.' + mode)));
+    assert.match(mapped.message, /17/);
+    assert.match(mapped.message, /200/);
+  }
   let notificationCount = 0;
   for (const group of groups) {
     values[group.key] = freefallTargets[group.key].at(-1);

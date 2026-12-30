@@ -11,7 +11,7 @@ router = APIRouter()
 
 
 @router.post("/{api_slug}/level-rewards/claim", response_model=APIResponse)
-async def claim_game_level_reward(
+def claim_game_level_reward(
     api_slug: str,
     response: Response,
     authorization: str | None = Header(None),

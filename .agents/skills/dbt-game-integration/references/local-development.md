@@ -101,7 +101,7 @@ docker compose -f docker-compose.dev.yml ps
 docker compose -f docker-compose.dev.yml logs -f game-web game-api
 ```
 
-开发 Compose 固定注入 API 端口 3001、前端 API 地址以及数据库连接；它不会自动转发 `backend/.env` 或根目录里的所有变量。当前配置没有显式转发独立的会话/奖励密钥，后端使用游戏登录密钥回退。如需独立密钥，需明确增加相应 service environment 配置并同步门户奖励密钥。
+开发 Compose 固定注入 API 端口 3001、前端 API 地址以及数据库连接；它不会自动转发 `backend/.env` 或根目录里的所有变量。首通奖励使用对应游戏的 JWT 密钥。主站与游戏后端的配置需一致。
 
 修改 Compose 注入的环境变量后重新执行 `up -d --build`，仅 `restart` 不会更新容器配置。停止时保留游戏数据库卷：
 

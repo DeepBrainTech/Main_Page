@@ -180,6 +180,14 @@
       "mentalMath": "Mental Math"
     },
     "events": {
+      "firstClear": {
+        "title": "First Clear Reward",
+        "message": "You earned {coins} coins for clearing Level {level} in {game} for the first time.",
+        "classic": "Classic",
+        "math_tour": "Math Tour",
+        "campaign": "Number Campaign",
+        "word-hunt": "Word Hunt"
+      },
       "gameAchievement": {
         "title": "Achievement Unlocked",
         "message": "You unlocked {achievement} in {game}!"

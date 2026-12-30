@@ -73,7 +73,7 @@ The game backend signs short-lived event credentials and sends `Authorization: B
 
 `POST /api/games/{api_slug}/level-rewards/claim`, no body.
 
-Freefall Chess signs first-clear rewards only with `CHESSMATER_JWT_SECRET`. Other games use `{PREFIX}_REWARD_SECRET` when configured and otherwise use `{PREFIX}_JWT_SECRET`. The algorithm is `{PREFIX}_JWT_ALG` (default HS256). The token includes the following claims.
+The game backend and portal use the same game-specific `{PREFIX}_JWT_SECRET` for reward claims. No additional signing secret is required. The algorithm is `{PREFIX}_JWT_ALG` (default HS256). The token includes the following claims.
 
 ```json
 {
@@ -88,7 +88,9 @@ Freefall Chess signs first-clear rewards only with `CHESSMATER_JWT_SECRET`. Othe
 
 Use a real expiration approximately 60 seconds in the future. Here `user_id` must be a decimal **string**, unlike login tokens. `level` must be an integer in the configured range. `aud` and `iss` derive from `game_key`, not necessarily `api_slug`, and are independent of the login AUD/ISS settings.
 
-Response `data` contains `game_key`, `level`, `rewards`, `already_claimed`, and current `assets`. A duplicate claim returns the saved original reward without crediting again. See [commerce](commerce.md) for durable retries.
+For multi-mode rules, include the exact configured `mode` in the signed payload. Omit it for Freefall Chess. The portal rejects unsupported modes and levels.
+
+Response `data` contains `game_key`, `mode` when applicable, `level`, `rewards`, `already_claimed`, and current `assets`. A duplicate claim returns the saved original reward without crediting again. See [commerce](commerce.md) for durable retries.
 
 ### Leaderboard avatars
 

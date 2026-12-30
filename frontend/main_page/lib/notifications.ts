@@ -107,6 +107,20 @@ function localizeNotificationContent(
 ): { title: string; message: string; messageParts: NotificationMessageParts | null } {
   const metadata = notification.metadata ?? {};
   const achievement = getAchievement(notification);
+  if (notification.type === "game_level_reward" && typeof metadata.game_key === "string"
+      && typeof metadata.level === "number" && typeof metadata.coins === "number") {
+    const source = NOTIFICATION_SOURCE_LABELS[metadata.game_key.replace(/-/g, "")];
+    const mode = metadata.mode;
+    const hasMode = typeof mode === "string" && ["classic", "math_tour", "campaign", "word-hunt"].includes(mode);
+    if (source) return {
+      title: t("events.firstClear.title"),
+      message: t("events.firstClear.message", {
+        game: t(`sources.${source}`) + (hasMode ? " · " + t(`events.firstClear.${mode}`) : ""),
+        level: metadata.level, coins: metadata.coins,
+      }),
+      messageParts: null,
+    };
+  }
   if (achievement && tAchievements) {
     return {
       title: t("events.gameAchievement.title"),

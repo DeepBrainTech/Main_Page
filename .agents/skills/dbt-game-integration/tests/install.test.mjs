@@ -14,7 +14,9 @@ test('install copies references and dotfiles and refuses to overwrite local chan
     assert.match(await readFile(join(destination, 'references', 'database.md'), 'utf8'), /portal_user_id/);
     assert.match(await readFile(join(destination, 'assets', 'examples', '.env.example'), 'utf8'), /CHESSMATER_JWT_SECRET=/);
     const manifest = JSON.parse(await readFile(join(destination, 'installation.json'), 'utf8'));
-    assert.equal(manifest.version, '0.4.0');
+    const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+    assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
+    assert.equal(manifest.version, pkg.version);
     assert.match(await readFile(join(destination, 'agents', 'openai.yaml'), 'utf8'), /allow_implicit_invocation: false/);
     assert.match(execFileSync(process.execPath, [join(destination, 'scripts', 'validate.mjs')], { encoding: 'utf8' }), /Validated skill frontmatter/);
     await assert.rejects(installSkill(gameRoot), /already exists/);

@@ -80,6 +80,31 @@ Omit `--browser` to run just the migration and API checks. For an alternative AP
 port, use `--port 18149` and set both public API URLs to http://127.0.0.1:18149
 before building Next.js. Run one Playwright suite at a time on port 3100.
 
+#### Optional cross-repository game checks
+
+From `backend/api`, run `python tests/game_rewards_stack.py` with Docker and
+Node 22 available. The runner expects sibling checkouts `../ChessMater`, `../number-blast` and
+`../Chess-Tourmaster/chess-tourmaster` relative to the Main_Page repository
+root, including their portal-rewards integration scripts, installed dependencies
+and generated Prisma clients for Knightours and Number Blast. The single-repository CI job does
+not have these checkouts. For Chromium, prepare the frontend as above and run
+`python tests/game_rewards_stack.py --browser` with the matching API port.
+
+The game runner uses separate disposable databases and local JWT keys.
+Freefall sends synthetic move counts via its client tracker to Express.
+Knightours submits catalog solutions to its Next.js route handlers and runs
+post-response callbacks in the test process. Number Blast runs its migrations,
+checks all three inventories, submits progress through its handlers and retries
+a failed coin delivery. The runner checks first-clear balances, notifications
+and deduplication across modes. It requeues one confirmed receipt in each
+disposable game database, leaves the game idle and checks that the background
+worker removes the row without a second credit or notification.
+The chess games push achievements before sync.
+Number Blast pulls achievements on sync. Chromium checks badges on initial
+load and reload. The tests do not play the boards via UI.
+
+#### Portal stack coverage
+
 The runner creates disposable PostgreSQL 17 and Redis 7 containers on random
 loopback ports, disables dotenv, and stops its containers on exit. It initializes
 a fresh database, checks repeat upgrades, verifies checksum mismatch detection

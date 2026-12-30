@@ -29,7 +29,10 @@ For local service setup and the Freefall Chess browser smoke flow, follow [local
 - Only the game backend's validated completion creates a reward claim.
 - Out-of-range levels, wrong credential purposes, and invalid user-ID types are rejected.
 - Repeated/concurrent claims credit once and preserve the original amount after a configuration change.
-- A timeout after portal commit can be retried without duplicate credits, and pending game reward work survives restart.
+- Verify independently failing achievement and reward endpoints. Exercise concurrent workers, expired leases, invalid receipts and the 30/60/120/300/900-second delay sequence.
+- Simulate a lost receipt after portal commit. Restart with pending work, leave the game closed and verify the worker drains it, the original ledger and notification counts stay unchanged, and no inventory is granted.
+- Test upgrading old queues twice. Paid or historical clears must never generate new credits.
+- Run `python tests/game_rewards_stack.py` from `backend/api` with the sibling game repositories prepared per `docs/ci-testing.md`. Use `--browser` for portal badges.
 
 ## Optional purchases and deliveries
 
