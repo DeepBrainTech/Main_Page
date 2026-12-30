@@ -86,10 +86,11 @@ a fresh database, checks repeat upgrades, verifies checksum mismatch detection
 and explicit cleanup, and runs the SQL migrations twice in a separate legacy schema.
 It verifies historical purchase preservation, concurrent sign-in rewards, task
 claims, Quest first clears, purchase retries, insufficient funds, checkout
-deduplication, dashboard requests and live notifications. The browser logs in
+deduplication, dashboard requests, live notifications and cross-account ranking updates. The browser logs in
 using a real cookie, completes a Quest level, reloads to check the unlock and
-balance, visits Shop and Membership, and verifies logout. Only the isolated
-runner provisions the test account. It seeds verification codes directly in Redis.
+balance, checks that another player's first clear updates the open leaderboard,
+visits Shop and Membership, and verifies logout. The isolated runner provisions
+the test accounts and seeds verification codes directly in Redis.
 
 The standard Playwright suite also exercises game interactions, checkout failures,
 login retries and responsive layouts with controlled API responses. Existing

@@ -1824,7 +1824,11 @@
     "countryShort": "国家/地区",
     "nameShort": "用户名",
     "rankingColumn": "名次",
-    "dimensionLeaderboardTitle": "{dimension} 榜单"
+    "dimensionLeaderboardTitle": "{dimension} 榜单",
+    "refreshFailed": "排行榜更新失败，正在重试…",
+    "up": "上升 {count} 名",
+    "down": "下降 {count} 名",
+    "stable": "排名暂无变化"
   },
   "brainGames": {
     "title": "脑力训练游戏",

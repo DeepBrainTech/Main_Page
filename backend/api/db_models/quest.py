@@ -15,11 +15,3 @@ class UserQuestProgress(Base):
     level = Column(Integer, primary_key=True)
     stars = Column(Integer, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
-
-
-class UserQuestRank(Base):
-    """Previous overall rank for the leaderboard trend."""
-
-    __tablename__ = "user_quest_ranks"
-    user_id = Column(Integer, ForeignKey("users.id"), primary_key=True)
-    previous_total_rank = Column(Integer, nullable=False)

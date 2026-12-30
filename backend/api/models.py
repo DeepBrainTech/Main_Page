@@ -31,7 +31,7 @@ from db_models.commerce import (
     GamePurchase,
 )
 from db_models.inventory import UserItemInventory, UserHomeSystemInventory, UserHomeSystemLoadout
-from db_models.quest import UserQuestProgress, UserQuestRank
+from db_models.quest import UserQuestProgress
 from db_models.assessments import (
     UserAssessmentSession,
     UserAssessmentTopicStat,
@@ -210,7 +210,6 @@ __all__ = [
     "UserHomeSystemInventory",
     "UserHomeSystemLoadout",
     "UserQuestProgress",
-    "UserQuestRank",
     "UserAssessmentSession",
     "UserAssessmentTopicStat",
     "UserAssessmentAnswer",

@@ -30,6 +30,10 @@ The browser uses a localized Next.js application. FastAPI owns the portal's busi
 
 ## Runtime boundaries
 
+The authenticated notification stream also carries a `leaderboard` event with an empty payload. A new Quest player or improved star count triggers a Redis publication after commit. The visible leaderboard coalesces events and fetches `GET /api/leaderboard?type=all` once for the overall top 50 and six top-five lists. Redis subscription readiness and returning to a visible tab trigger a fresh read. A disconnected stream uses the existing 30-second fallback.
+
+The client compares each list against the previous order, scoped by viewer and browser. It saves only ordered user IDs in local storage. New entries have no movement, and identical rankings preserve the last arrows while the page is open. The single-dimension endpoints remain available. No rank snapshot scheduler or shared rank history is needed.
+
 Development Compose runs the browser app, API, PostgreSQL and Redis. The standalone frontend and Cloudflare Pages adapter use different build outputs. Browser API origins must be set at build time. The Pages job only checks the build. Provider credentials, payment callbacks and external game environments need separate deployment verification.
 
 The API initializes the database during startup. Initialization errors prevent serving traffic. The readiness endpoint runs a database probe and returns 503 when the connection fails. A successful probe covers database connectivity only. See [CI testing](ci-testing.md) for end-to-end verification.

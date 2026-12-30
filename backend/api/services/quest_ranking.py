@@ -1,12 +1,30 @@
 """Quest rankings use exact star totals before rounding the displayed results."""
 
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from config.cognitive import DIMENSION_COLUMNS, SCORE_SCALE, display_score
-from models import User, UserQuestRank
+from models import User
 from schemas import APIResponse
 from services.avatars import avatar_url
 from services.quest import leaderboard_scores
+
+
+def _entry(row, dimension: str, rank: int) -> dict:
+    user = row[0]
+    maximum = SCORE_SCALE * (len(DIMENSION_COLUMNS) if dimension == "total" else 1)
+    return {
+        "rank": rank,
+        "user_id": user.id,
+        "username": user.username,
+        "country": user.country,
+        "score": display_score(getattr(row, dimension), maximum),
+        "avatar_url": avatar_url(user.avatar_object_key, user.google_avatar_url),
+        **{
+            key: display_score(getattr(row, key), SCORE_SCALE) if dimension == "total" else None
+            for key in DIMENSION_COLUMNS
+        },
+    }
 
 
 def get_quest_ranking(dimension: str, limit: int, db: Session) -> APIResponse:
@@ -20,37 +38,29 @@ def get_quest_ranking(dimension: str, limit: int, db: Session) -> APIResponse:
         .limit(limit)
         .all()
     )
-    result = []
-    for rank, row in enumerate(rows, 1):
-        user = row[0]
-        previous = row.previous_total_rank
-        trend = "stable"
-        if previous is not None and previous != rank:
-            trend = "up" if previous > rank else "down"
-        maximum = SCORE_SCALE * (len(DIMENSION_COLUMNS) if dimension == "total" else 1)
-        result.append({
-            "rank": rank,
-            "user_id": user.id,
-            "username": user.username,
-            "country": user.country,
-            "score": display_score(getattr(row, dimension), maximum),
-            "trend": trend,
-            "avatar_url": avatar_url(user.avatar_object_key, user.google_avatar_url),
-            **{
-                key: display_score(getattr(row, key), SCORE_SCALE) if dimension == "total" else None
-                for key in DIMENSION_COLUMNS
-            },
-        })
+    result = [_entry(row, dimension, rank) for rank, row in enumerate(rows, 1)]
     return APIResponse(success=True, message="ok", data={"list": result})
 
 
-def snapshot_quest_ranks(db: Session) -> None:
+def get_quest_boards(viewer_id: int, limit: int, db: Session) -> APIResponse:
+    """Read every board from one consistent aggregation, including dimension-only leaders."""
     scores = leaderboard_scores(db)
-    ranked = db.query(scores.c.user_id).order_by(scores.c.total.desc(), scores.c.user_id).all()
-    existing = {item.user_id: item for item in db.query(UserQuestRank)}
-    for rank, row in enumerate(ranked, 1):
-        snapshot = existing.get(row.user_id)
-        if snapshot is None:
-            db.add(UserQuestRank(user_id=row.user_id, previous_total_rank=rank))
-        else:
-            snapshot.previous_total_rank = rank
+    limits = {"total": limit, **{key: min(limit, 5) for key in DIMENSION_COLUMNS}}
+    ranked = db.query(scores, *(
+        func.row_number().over(order_by=(scores.c[key].desc(), scores.c.user_id)).label(f"{key}_rank")
+        for key in limits
+    )).subquery()
+    rows = (
+        db.query(User, ranked)
+        .join(ranked, ranked.c.user_id == User.id)
+        .filter(or_(*(ranked.c[f"{key}_rank"] <= size for key, size in limits.items())))
+        .all()
+    )
+    boards = {}
+    for key, size in limits.items():
+        entries = [
+            _entry(row, key, rank) for row in rows
+            if (rank := getattr(row, f"{key}_rank")) <= size
+        ]
+        boards[key] = sorted(entries, key=lambda entry: entry["rank"])
+    return APIResponse(success=True, message="ok", data={"viewer_id": viewer_id, "boards": boards})

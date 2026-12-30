@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import en from "../language/en.json";
 
-test("real session, Quest first clear, account pages and logout survive reload", async ({ page, baseURL }) => {
+test("real session, Quest first clear, live ranks, account pages and logout survive reload", async ({ page, baseURL, request }) => {
   const api = process.env.PORTAL_TEST_API;
   if (!api || !/^http:\/\/127\.0\.0\.1:\d+$/.test(api)) throw new Error("Run through portal_stack.py --browser");
   const failures: string[] = [];
@@ -45,6 +45,18 @@ test("real session, Quest first clear, account pages and logout survive reload",
   await expect(page.getByRole("button", { name: /^Level 2 / })).toBeEnabled();
   expect((await get("user/quest/progress")).progress).toEqual(data.progress);
   expect((await get("user/assets")).coins).toBe(before.coins + data.coins);
+
+  await page.goto("/en/leaderboard", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("main").getByText("browser", { exact: true }).first()).toBeVisible();
+  const challenger = page.locator("main").getByText("challenger", { exact: true });
+  await expect(challenger).toHaveCount(0);
+  const login = await request.post(api + "/api/auth/login", {
+    form: { username: "challenger", password: "portal-test-password" },
+  });
+  expect(login.ok()).toBeTruthy();
+  const updated = await request.post(api + "/api/user/quest/levels/1/complete", { data: { stars: 3 } });
+  expect(updated.ok()).toBeTruthy();
+  await expect(challenger).toBeVisible();
 
   await page.goto("/en/shop", { waitUntil: "domcontentloaded" });
   await expect(page.locator("main article button")).toHaveCount(Object.keys(en.shop.products).length);

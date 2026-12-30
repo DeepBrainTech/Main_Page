@@ -7,6 +7,7 @@ from sqlalchemy import event
 from sqlalchemy.orm import Session
 
 CHANNEL_PREFIX = "portal:notifications:user:"
+LEADERBOARD_CHANNEL = "portal:leaderboard"
 _publisher: redis.Redis | None = None
 
 
@@ -54,11 +55,19 @@ def schedule_notification_event(db: Session, user_id: int) -> None:
     db.info.setdefault("notification_event_user_ids", set()).add(int(user_id))
 
 
+def schedule_leaderboard_event(db: Session) -> None:
+    """Coalesce score changes into one invalidation after the outer commit."""
+    db.info["leaderboard_changed"] = True
+
+
 @event.listens_for(Session, "after_commit")
 def _publish_committed_notification_events(db: Session) -> None:
     global _publisher
+    if db.in_nested_transaction():
+        return
     user_ids = db.info.pop("notification_event_user_ids", set())
-    if not user_ids:
+    leaderboard_changed = db.info.pop("leaderboard_changed", False)
+    if not user_ids and not leaderboard_changed:
         return
     try:
         if _publisher is None:
@@ -70,6 +79,8 @@ def _publish_committed_notification_events(db: Session) -> None:
                 _publisher = redis.Redis(**options)
         for user_id in user_ids:
             _publisher.publish(notification_channel(user_id), "notification_changed")
+        if leaderboard_changed:
+            _publisher.publish(LEADERBOARD_CHANNEL, "changed")
     except Exception:
         # Notifications remain persisted; clients refresh again on reconnect/focus.
         _publisher = None
@@ -77,4 +88,5 @@ def _publish_committed_notification_events(db: Session) -> None:
 
 @event.listens_for(Session, "after_rollback")
 def _discard_rolled_back_notification_events(db: Session) -> None:
+    db.info.pop("leaderboard_changed", None)
     db.info.pop("notification_event_user_ids", None)

@@ -18,14 +18,14 @@ from database import SessionLocal, get_db
 from models import User
 from schemas import APIResponse
 from services import notifications
-from utils.notification_events import create_async_redis_client, notification_channel
+from utils.notification_events import LEADERBOARD_CHANNEL, create_async_redis_client, notification_channel
 
 router = APIRouter(prefix="/api/notifications", tags=["notifications"])
 
 
 @router.get("/events")
 async def notification_events(request: Request):
-    """Stream notification-change events to the authenticated account."""
+    """Multiplex private notifications and anonymous leaderboard invalidations."""
     raw_token = request.cookies.get(ACCESS_TOKEN_COOKIE_NAME)
     try:
         payload = jwt.decode(raw_token or "", SECRET_KEY, algorithms=[ALGORITHM])
@@ -68,21 +68,22 @@ async def notification_events(request: Request):
     async def stream_events():
         pubsub = redis_client.pubsub()
         try:
-            await pubsub.subscribe(notification_channel(user_id))
-            yield "retry: 3000\nevent: ready\ndata: {}\n\n"
+            await pubsub.subscribe(notification_channel(user_id), LEADERBOARD_CHANNEL)
             while time.time() < expires_at and not await request.is_disconnected():
-                message = await pubsub.get_message(
-                    ignore_subscribe_messages=True, timeout=15
-                )
-                if message is not None:
-                    yield "event: notification\ndata: {}\n\n"
-                else:
+                message = await pubsub.get_message(timeout=15)
+                if message is None:
                     yield ": keep-alive\n\n"
+                elif message["type"] == "subscribe" and message["channel"] == LEADERBOARD_CHANNEL:
+                    # Wait for Redis to acknowledge the subscription, including after a reconnect.
+                    yield "retry: 3000\nevent: ready\ndata: {}\n\n"
+                elif message["type"] == "message":
+                    kind = "leaderboard" if message["channel"] == LEADERBOARD_CHANNEL else "notification"
+                    yield f"event: {kind}\ndata: {{}}\n\n"
         except asyncio.CancelledError:
             raise
         finally:
             try:
-                await pubsub.unsubscribe(notification_channel(user_id))
+                await pubsub.unsubscribe()
             except Exception:
                 pass
             try:

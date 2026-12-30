@@ -5,7 +5,8 @@ from sqlalchemy import case, func
 from sqlalchemy.orm import Session
 
 from config.cognitive import LEVEL_DIMENSIONS, MAX_STARS, SCORE_SCALE, SCORING_LEVELS, quest_scores
-from models import UserQuestProgress, UserQuestRank
+from models import UserQuestProgress
+from utils.notification_events import schedule_leaderboard_event
 from schemas import APIResponse
 from services.assets import lock_account
 from services.game_rewards import credit_first_clear
@@ -37,11 +38,7 @@ def leaderboard_scores(db: Session):
         columns.append((stars * (SCORE_SCALE // MAX_STARS[key])).label(key))
     totals = db.query(UserQuestProgress.user_id, *columns).group_by(UserQuestProgress.user_id).subquery()
     overall = sum(totals.c[key] for key in SCORING_LEVELS)
-    return (
-        db.query(totals, overall.label("total"), UserQuestRank.previous_total_rank)
-        .outerjoin(UserQuestRank, totals.c.user_id == UserQuestRank.user_id)
-        .subquery()
-    )
+    return db.query(totals, overall.label("total")).subquery()
 
 
 def complete_quest_level(user_id: int, level: int, stars: int, db: Session) -> APIResponse:
@@ -54,6 +51,8 @@ def complete_quest_level(user_id: int, level: int, stars: int, db: Session) -> A
             raise HTTPException(status_code=409, detail="quest_level_locked")
         coins = 0
         if level == len(rows) + 1:
+            # The first completion makes a player visible even with zero stars.
+            changed = not rows or stars > 0
             row = UserQuestProgress(user_id=user_id, level=level, stars=stars)
             db.add(row)
             rows.append(row)
@@ -62,8 +61,11 @@ def complete_quest_level(user_id: int, level: int, stars: int, db: Session) -> A
                 coins = receipt["rewards"]["coins"]
         else:
             row = rows[level - 1]
+            changed = stars > row.stars
             row.stars = max(row.stars, stars)
         data = {**_state(rows), "coins": coins}
+        if changed:
+            schedule_leaderboard_event(db)
         db.commit()
     except Exception:
         db.rollback()

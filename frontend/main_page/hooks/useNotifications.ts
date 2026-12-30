@@ -7,6 +7,7 @@ import {
   fetchNotifications,
   markAllNotificationsRead,
   markNotificationRead,
+  refreshLeaderboard,
   subscribeToNotificationEvents,
 } from "@/services/notificationsApi";
 import {
@@ -195,10 +196,16 @@ export function useNotifications(activeTab: string | null) {
       }
     };
 
+    let eventSource: EventSource | null = null;
     let fallbackInterval: number | null = null;
     const setFallbackPolling = (enabled: boolean) => {
       if (enabled && fallbackInterval === null) {
-        fallbackInterval = window.setInterval(refreshIfVisible, 30_000);
+        fallbackInterval = window.setInterval(() => {
+          if (document.hidden) return;
+          refreshIfVisible();
+          refreshLeaderboard();
+          if (eventSource && eventSource.readyState === EventSource.CLOSED) connect();
+        }, 30_000);
       } else if (!enabled && fallbackInterval !== null) {
         window.clearInterval(fallbackInterval);
         fallbackInterval = null;
@@ -206,14 +213,14 @@ export function useNotifications(activeTab: string | null) {
     };
 
     void refreshNotifications(true);
-    const eventSource = subscribeToNotificationEvents(
-      refreshIfVisible,
-      (connected) => {
+    function connect() {
+      eventSource = subscribeToNotificationEvents(refreshIfVisible, (connected) => {
         setFallbackPolling(!connected);
         if (connected) refreshIfVisible();
-      },
-    );
-    if (!eventSource) setFallbackPolling(true);
+      });
+      if (!eventSource) setFallbackPolling(true);
+    }
+    connect();
     window.addEventListener("focus", refreshIfVisible);
     document.addEventListener("visibilitychange", refreshIfVisible);
     return () => {

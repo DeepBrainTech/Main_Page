@@ -88,10 +88,14 @@ services:
       - ./backend/api:/app
       - /app/venv
       - /app/__pycache__
-    # Bound the shutdown wait for persistent notification streams during reload.
-    command: >-
-      uvicorn main:app --host 0.0.0.0 --port 8000
-      --reload --reload-include '*.json' --timeout-graceful-shutdown 5
+    # Migrate once per container start, then hand signals to the Uvicorn reloader.
+    command:
+      - sh
+      - -c
+      - >-
+        python db_migrations.py upgrade &&
+        exec uvicorn main:app --host 0.0.0.0 --port 8000
+        --reload --reload-include '*.json' --timeout-graceful-shutdown 5
     restart: unless-stopped
     depends_on:
       postgres:

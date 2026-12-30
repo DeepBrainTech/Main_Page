@@ -5,17 +5,18 @@ from config.cognitive import LEVEL_DIMENSIONS, quest_scores
 from models import (
     AssetTransaction, CommerceOperation, UserAssessmentAnswer, UserAssessmentSession,
     UserAssessmentTopicStat, UserCheckIn, UserGamePlayByDay, UserNotification,
-    UserQuestProgress, UserQuestRank, UserRewards, UserTaskClaim,
+    UserQuestProgress, UserRewards, UserTaskClaim,
 )
 from services import rewards, quest
 
 
 class QuestTests(PortalCase):
     tables = (UserRewards, AssetTransaction, CommerceOperation, UserNotification,
-              UserQuestProgress, UserQuestRank)
+              UserQuestProgress)
 
     def setUp(self):
         super().setUp()
+        self.publisher = self.enterContext(patch("utils.notification_events._publisher"))
         self.sign_in()
 
     def complete(self, level, stars, status=200):
@@ -46,11 +47,37 @@ class QuestTests(PortalCase):
         self.complete(2, 3, 409)
         self.assertEqual(self.complete(1, 0)["data"]["progress"], [0])
 
+    def test_only_new_players_or_best_score_changes_publish(self):
+        from utils.notification_events import LEADERBOARD_CHANNEL
+
+        self.complete(1, 0)
+        self.complete(2, 0)
+        self.complete(1, 3)
+        self.complete(1, 2)
+        self.complete(1, 3)
+        events = [call.args for call in self.publisher.publish.call_args_list
+                  if call.args[0] == LEADERBOARD_CHANNEL]
+        self.assertEqual(events, [(LEADERBOARD_CHANNEL, "changed")] * 2)
+
+    def test_rank_event_requires_outer_commit_and_redis_failure_preserves_progress(self):
+        from utils.notification_events import schedule_leaderboard_event
+
+        with self.db.begin_nested():
+            schedule_leaderboard_event(self.db)
+        self.publisher.publish.assert_not_called()
+        self.db.rollback()
+        self.db.commit()
+        self.publisher.publish.assert_not_called()
+        self.publisher.publish.side_effect = ConnectionError("offline")
+        self.complete(1, 2)
+        self.assertEqual(self.progress(), [2])
+
     def test_failed_reward_rolls_back_and_allows_retry(self):
         with patch.object(quest, "credit_first_clear", side_effect=RuntimeError("offline")):
             with self.assertRaises(RuntimeError):
                 self.complete(1, 3)
         self.assertEqual(self.progress(), [])
+        self.publisher.publish.assert_not_called()
         self.assertGreater(self.complete(1, 3)["data"]["coins"], 0)
 
     def test_all_worlds_and_finales_contribute_to_ranking(self):

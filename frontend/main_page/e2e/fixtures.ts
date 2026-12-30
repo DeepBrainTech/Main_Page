@@ -80,7 +80,9 @@ export const test = base.extend<{ api: ApiState; waitForPageRequests: () => Prom
         items: [], owned_item_ids: [], membership_expires_at: null,
         loadout: { head: null, body: null, hand: null, background: null, limited: null },
       });
-      if (pathname === "/api/leaderboard") return respond({ list: [] });
+      if (pathname === "/api/leaderboard") return respond({
+        viewer_id: 1, boards: { total: [], memory: [], logic: [], focus: [], reaction: [], strategy: [], spatial: [] },
+      });
       if (pathname === "/api/user/quest/progress") return respond({
         progress: [],
         scores: { memory: 0, logic: 0, focus: 0, reaction: 0, strategy: 0, spatial: 0 },

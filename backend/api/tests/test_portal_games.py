@@ -1,4 +1,3 @@
-import os
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -6,7 +5,7 @@ from portal_case import PortalCase
 from models import (
     AssetTransaction, CommerceOperation, GameLike, UserGamePlayed, UserGamePlayByDay,
     UserGameReward, UserHomeSystemInventory, UserHomeSystemLoadout, UserNotification,
-    UserQuestProgress, UserQuestRank, UserRewards,
+    UserQuestProgress, UserRewards,
 )
 
 
@@ -70,22 +69,29 @@ class GameTests(PortalCase):
 
 
 class RankingTests(PortalCase):
-    tables = (UserQuestProgress, UserQuestRank)
+    tables = (UserQuestProgress,)
 
-    def test_tie_break_snapshot_and_rank_changes(self):
+    def test_tie_break_live_rank_changes_and_removed_snapshot(self):
         self.sign_in(2)
         self.sign_in(1)
         self.assertEqual(self.request("GET", "leaderboard")["data"]["list"], [])
         self.db.add_all([UserQuestProgress(user_id=uid, level=1, stars=1) for uid in (2, 1)])
         self.db.commit()
         self.assertEqual(self.request("GET", "leaderboard?limit=1")["data"]["list"][0]["user_id"], 1)
-        with patch.dict(os.environ, {"ADMIN_SECRET": "snapshot-test"}):
-            self.assertFalse(self.request("POST", "leaderboard/snapshot?secret=wrong")["success"])
-            self.assertTrue(self.request("POST", "leaderboard/snapshot?secret=snapshot-test")["success"])
+        self.request("POST", "leaderboard/snapshot", 404)
         self.db.query(UserQuestProgress).filter_by(user_id=2).one().stars = 3
         self.db.commit()
         rows = self.request("GET", "leaderboard")["data"]["list"]
-        self.assertEqual([(r["user_id"], r["trend"]) for r in rows], [(2, "up"), (1, "down")])
+        self.assertEqual([(r["user_id"], r["rank"]) for r in rows], [(2, 1), (1, 2)])
+        self.assertNotIn("trend", rows[0])
+        combined = self.request("GET", "leaderboard?type=all&limit=1")["data"]
+        self.assertEqual(combined["viewer_id"], 1)
+        self.assertEqual(combined["boards"]["total"], rows[:1])
+        self.assertEqual(combined["boards"]["focus"][0]["user_id"], 2)
+        self.assertEqual(combined["boards"]["memory"][0]["user_id"], 1)
+        self.client.cookies.clear()
+        self.request("GET", "leaderboard?type=all", 401)
+        self.sign_in()
         self.assertFalse(self.request("GET", "leaderboard?type=invalid")["success"])
         self.request("GET", "leaderboard?limit=0", 422)
 

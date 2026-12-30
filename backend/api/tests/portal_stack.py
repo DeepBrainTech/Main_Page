@@ -39,7 +39,7 @@ def migrate():
     import psycopg2
     from sqlalchemy.exc import DBAPIError
     from database import engine, init_db
-    from db_migrations import CLEANUP, _applied, _pending, _upgrade
+    from db_migrations import CLEANUP, RETIRE_RANKS, _applied, _pending, _upgrade
 
     init_db()
     for command in (["db_migrations.py", "status"], ["db_migrations.py", "upgrade"], ["schema_check.py"]):
@@ -52,6 +52,20 @@ def migrate():
         _upgrade(conn)
         if _applied(conn) != initial:
             raise AssertionError("Second upgrade changed the migration ledger")
+        if conn.exec_driver_sql("SELECT to_regclass('user_quest_ranks')").scalar():
+            raise AssertionError("Fresh installation retained obsolete rank snapshots")
+        with conn.begin_nested() as old_version:
+            conn.exec_driver_sql("DELETE FROM portal_schema_migrations WHERE version = %s", (RETIRE_RANKS,))
+            conn.exec_driver_sql("CREATE TABLE user_quest_ranks (previous_total_rank integer)")
+            conn.exec_driver_sql("INSERT INTO user_quest_ranks VALUES (42)")
+            _upgrade(conn)
+            if conn.exec_driver_sql("SELECT previous_total_rank FROM user_quest_ranks").scalar() != 42:
+                raise AssertionError("Pre-deploy upgrade broke the previous release")
+            _upgrade(conn, remove_rank_snapshots=True)
+            _upgrade(conn, remove_rank_snapshots=True)
+            if conn.exec_driver_sql("SELECT to_regclass('user_quest_ranks')").scalar():
+                raise AssertionError("Explicit rank retirement failed")
+            old_version.rollback()
         conn.exec_driver_sql("CREATE TABLE user_cognitive_scores (user_id integer)")
         _upgrade(conn)
         if not conn.exec_driver_sql("SELECT to_regclass('user_cognitive_scores')").scalar():
@@ -171,6 +185,7 @@ def main():
             return 1
         if args.browser:
             register("browser")
+            register("challenger")
             return subprocess.call(["npm.cmd" if os.name == "nt" else "npm", "run", "test:stack"],
                                    cwd=args.frontend.resolve())
     return 0

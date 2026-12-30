@@ -109,6 +109,19 @@ class StackTests(unittest.TestCase):
         self.assertEqual(self.api.get("user/assets").json()["data"]["diamonds"], 25)
         self.assertEqual(self.api.get("notifications").json()["data"]["unread_count"], 1)
 
+    def test_other_player_updates_live_board_without_private_payload(self):
+        uid, cookies = register("player" + uuid4().hex[:7])
+        with self.api.stream("GET", "notifications/events") as response:
+            response.raise_for_status()
+            lines = response.iter_lines()
+            self.assertEqual(next(line for line in lines if line.startswith("event:")), "event: ready")
+            httpx.post(os.environ["PORTAL_TEST_API"] + "/api/user/quest/levels/1/complete",
+                       cookies=cookies, json={"stars": 3}, trust_env=False).raise_for_status()
+            self.assertEqual(next(line for line in lines if line.startswith("event:")), "event: leaderboard")
+            self.assertEqual(next(lines), "data: {}")
+            rows = self.api.get("leaderboard?type=all").raise_for_status().json()["data"]["boards"]["total"]
+            self.assertIn(uid, [row["user_id"] for row in rows])
+
     def test_real_notification_stream(self):
         with self.api.stream("GET", "notifications/events") as response:
             response.raise_for_status()

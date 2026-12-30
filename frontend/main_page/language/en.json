@@ -1825,7 +1825,11 @@
     "countryShort": "Country",
     "nameShort": "Name",
     "rankingColumn": "Ranking",
-    "dimensionLeaderboardTitle": "{dimension} Leaderboard"
+    "dimensionLeaderboardTitle": "{dimension} Leaderboard",
+    "refreshFailed": "Couldn’t update the leaderboard. Retrying…",
+    "up": "Up {count, plural, one {# place} other {# places}}",
+    "down": "Down {count, plural, one {# place} other {# places}}",
+    "stable": "No change in rank"
   },
   "brainGames": {
     "title": "Brain Games",

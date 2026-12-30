@@ -14,6 +14,8 @@ docker compose -f docker-compose.dev.yml logs -f backend frontend
 
 Open [the portal](http://localhost:3000) after the frontend installs its dependencies. Check [API readiness](http://localhost:8000/api/health) and [interactive API docs](http://localhost:8000/docs). The default development stack uses ports 3000, 8000, 5432 and 6379. Optional local overrides live in `frontend/main_page/.env` and `backend/api/.env`. Keep credentials out of source control.
 
+The development backend runs pending [database migrations](docs/database-migrations.md#local-development) before starting the API. If you pull new migrations while the backend is running, restart it with `docker compose -f docker-compose.dev.yml restart backend`. Use `up -d backend` instead of `restart backend` when the Compose configuration itself changes.
+
 Stop the development stack with `docker compose -f docker-compose.dev.yml down`. The PostgreSQL named volume persists across restarts.
 
 ## Project guide

@@ -29,6 +29,12 @@ export async function fetchNotifications(limit = 20, beforeId?: number): Promise
   };
 }
 
+export const LEADERBOARD_REFRESH = "portal:leaderboard-refresh";
+
+export function refreshLeaderboard() {
+  window.dispatchEvent(new Event(LEADERBOARD_REFRESH));
+}
+
 export function subscribeToNotificationEvents(
   onNotification: () => void,
   onConnectionChange: (connected: boolean) => void,
@@ -38,6 +44,9 @@ export function subscribeToNotificationEvents(
     withCredentials: true,
   });
   source.addEventListener("notification", onNotification);
+  source.addEventListener("leaderboard", refreshLeaderboard);
+  // Redis pub/sub has no replay. Catch up once the subscription is ready.
+  source.addEventListener("ready", refreshLeaderboard);
   source.onopen = () => onConnectionChange(true);
   source.onerror = () => onConnectionChange(false);
   return source;

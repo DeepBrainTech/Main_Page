@@ -36,7 +36,7 @@ export type { GameLikeState } from "@/services/gamesApi";
 export { postGamePlayedRecord, fetchGameLikes, likeGame, unlikeGame } from "@/services/gamesApi";
 
 export type { LeaderboardEntry } from "@/services/leaderboardApi";
-export { fetchLeaderboard } from "@/services/leaderboardApi";
+export { fetchLeaderboards } from "@/services/leaderboardApi";
 
 export {
   membershipErrorKeyFromDetail,

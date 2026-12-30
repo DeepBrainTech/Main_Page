@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useLiveLeaderboard } from "@/hooks/useLiveLeaderboard";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { COGNITIVE_DIMENSION_KEYS } from "@/types/cognitive";
-import { fetchLeaderboard, type LeaderboardEntry } from "@/services/userApi";
+import type { LeaderboardEntry } from "@/services/userApi";
 import { getCountryLabel, getFlagImageSrcSet, getFlagImageUrl } from "@/constants/countries";
 import { useUrlFilter } from "@/hooks/useUrlFilter";
 
@@ -28,39 +28,8 @@ export default function LeaderboardTab() {
   const locale = (params?.locale as string) ?? "en";
   const t = useTranslations("leaderboard");
   const tDim = useTranslations("dimensions");
-  const [totalList, setTotalList] = useState<LeaderboardEntry[]>([]);
-  const [byDimension, setByDimension] = useState<Record<string, LeaderboardEntry[]>>({});
-  const [loading, setLoading] = useState(true);
+  const { totalList, byDimension, loading, failed } = useLiveLeaderboard();
   const [activeTab, setActiveTab] = useUrlFilter("tab", LEADERBOARD_TABS, "global");
-
-  useEffect(() => {
-    let cancelled = false;
-    async function load() {
-      setLoading(true);
-      try {
-        const [total, ...dimLists] = await Promise.all([
-          fetchLeaderboard("total"),
-          ...COGNITIVE_DIMENSION_KEYS.map((key) => fetchLeaderboard(key)),
-        ]);
-        if (!cancelled) {
-          setTotalList(total);
-          const dimMap: Record<string, LeaderboardEntry[]> = {};
-          COGNITIVE_DIMENSION_KEYS.forEach((key, i) => {
-            dimMap[key] = dimLists[i] ?? [];
-          });
-          setByDimension(dimMap);
-        }
-      } catch {
-        if (!cancelled) setTotalList([]);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   if (loading) {
     return (
@@ -90,14 +59,21 @@ export default function LeaderboardTab() {
     return rank <= 3 ? "text-white" : "text-[#106FAA]";
   };
 
-  const getTrendIcon = (trend?: "up" | "down" | "stable") => {
-    if (trend === "up") return { symbol: "▲", color: "text-green-500" };
-    if (trend === "down") return { symbol: "▼", color: "text-red-500" };
-    return { symbol: "—", color: "text-gray-400" }; // 持平
+  const renderTrend = (movement = 0) => {
+    const label = movement === 0 ? t("stable") :
+      t(movement > 0 ? "up" : "down", { count: Math.abs(movement) });
+    const color = movement > 0 ? "text-green-700" : movement < 0 ? "text-red-600" : "text-gray-400";
+    return (
+      <span className={`shrink-0 whitespace-nowrap text-sm font-bold ${color}`}>
+        <span aria-hidden="true">{movement ? `${movement > 0 ? "▲" : "▼"} ${Math.abs(movement)}` : "—"}</span>
+        <span className="sr-only">{label}</span>
+      </span>
+    );
   };
 
   return (
     <div className="space-y-10 pb-10 font-app-body">
+      {failed && <p role="status" className="text-center text-sm text-slate-600">{t("refreshFailed")}</p>}
       {/* Header Tabs */}
       <div className="flex justify-center relative z-10">
         <div className="flex rounded-[20px] bg-white/80 p-[2px] shadow-sm backdrop-blur-md border border-white/60">
@@ -162,9 +138,7 @@ export default function LeaderboardTab() {
                       >
                         {user.rank}
                       </div>
-                      <span className={`text-sm font-bold ${getTrendIcon(user.trend).color}`}>
-                        {getTrendIcon(user.trend).symbol}
-                      </span>
+                      {renderTrend(user.movement)}
                     </div>
                   </div>
                   <div className="flex-1">
@@ -219,11 +193,7 @@ export default function LeaderboardTab() {
                       <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EDF4FC] text-sm font-bold text-[#106FAA]">
                         {user.rank}
                       </div>
-                    <div className="flex flex-col text-[12px] font-bold">
-                      <span className={getTrendIcon(user.trend).color}>
-                        {getTrendIcon(user.trend).symbol}
-                      </span>
-                    </div>
+                      {renderTrend(user.movement)}
                     </div>
                     <div className="text-base font-medium text-gray-800">{user.username}</div>
                     <div className="flex items-center" title={getCountryLabel(user.country, locale)}>
@@ -262,16 +232,17 @@ export default function LeaderboardTab() {
                             isTop3 ? "bg-[#FFF9E5]" : "bg-transparent"
                           }`}
                         >
-                          <div className="flex items-center gap-4">
+                          <div className="flex min-w-0 items-center gap-2">
                             <span
-                              className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold shadow-sm ${
+                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold shadow-sm ${
                                 isTop3 ? "text-white" : "bg-[#EDF4FC] text-[#106FAA]"
                               }`}
                               style={{ background: isTop3 ? getRankGradient(row.rank) : undefined }}
                             >
                               {row.rank}
                             </span>
-                            <span className="text-base font-medium text-gray-800">{row.username}</span>
+                            {renderTrend(row.movement)}
+                            <span className="truncate text-base font-medium text-gray-800">{row.username}</span>
                           </div>
                           <span className="text-lg font-bold text-[#0075FF]">{row.score}</span>
                         </li>
