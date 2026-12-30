@@ -1,4 +1,8 @@
-from fastapi import FastAPI
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, HTTPException
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 import os
@@ -8,10 +12,17 @@ load_dotenv()
 
 # 导入路由
 from routes import auth, billing, english_reading_writing, games, user, leaderboard, monkey_chat, notifications
-from database import init_db
+from database import engine, init_db
 
-# 创建 FastAPI 应用实例
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="Main Page API",
     description="主页面后端 API - DeepBrain Tech",
     version="1.0.0"
@@ -57,16 +68,6 @@ app.include_router(notifications.router)
 app.include_router(english_reading_writing.router)
 
 
-@app.on_event("startup")
-async def startup_event():
-    """应用启动时初始化数据库"""
-    try:
-        init_db()
-        print("数据库初始化成功")
-    except Exception as e:
-        print(f"数据库初始化失败: {str(e)}")
-
-
 @app.get("/")
 async def root():
     """根路径 - 健康检查"""
@@ -78,8 +79,13 @@ async def root():
 
 
 @app.get("/api/health")
-async def health_check():
+def health_check():
     """健康检查端点"""
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+    except SQLAlchemyError as error:
+        raise HTTPException(status_code=503, detail="database_unavailable") from error
     return {
         "status": "healthy",
         "service": "main-page-api"

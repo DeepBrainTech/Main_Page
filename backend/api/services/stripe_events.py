@@ -17,17 +17,19 @@ from services.stripe_common import (
     _stripe_configure,
     _stripe_obj_get,
 )
-from services.subscriptions import (
+from services.subscription_state import (
     _clear_paid_membership,
-    _clear_pending_membership,
     _mark_membership_trial_consumed,
     _resolve_plan_from_subscription,
-    _resolve_user_for_invoice,
-    _resolve_user_for_subscription,
-    _sync_pending_from_subscription_schedule,
+    sync_user_from_stripe_subscription,
     _user_by_stripe_customer,
     _user_by_subscription_id,
-    sync_user_from_stripe_subscription,
+    _resolve_user_for_subscription,
+    _resolve_user_for_invoice,
+)
+from services.subscription_schedule import (
+    _clear_pending_membership,
+    _sync_pending_from_subscription_schedule,
 )
 from utils.notifications import create_user_notification
 

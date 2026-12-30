@@ -2,14 +2,12 @@
 
 import FilterButton from "@/components/ui/FilterButton";
 
-import { useEffect, useState } from "react";
+import { useSavedCourses } from "@/hooks/useSavedCourses";
 import { useTranslations } from "next-intl";
 import CourseCard from "./CourseCard";
 import StudyTools from "./StudyTools";
 import { LEARNING_CATEGORIES, LEARNING_COURSES } from "@/config/learningCourses";
 import { useUrlFilter } from "@/hooks/useUrlFilter";
-
-const SAVED_COURSES_KEY = "learning.savedCourses";
 
 type LearningCourseHomeProps = {
   progress: number;
@@ -22,30 +20,7 @@ type LearningCourseHomeProps = {
 export default function LearningCourseHome({ onOpenCourse, ...progress }: LearningCourseHomeProps) {
   const t = useTranslations("learning.home");
   const [category, setCategory] = useUrlFilter("category", LEARNING_CATEGORIES, "all");
-  const [savedCourses, setSavedCourses] = useState<string[]>([]);
-
-  useEffect(() => {
-    try {
-      const stored: unknown = JSON.parse(localStorage.getItem(SAVED_COURSES_KEY) ?? "[]");
-      if (Array.isArray(stored)) {
-        setSavedCourses(stored.filter((id): id is string => typeof id === "string"));
-      }
-    } catch {
-      // Favorites remain available in memory when browser storage is unavailable.
-    }
-  }, []);
-
-  const toggleSaved = (courseId: string) => {
-    const next = savedCourses.includes(courseId)
-      ? savedCourses.filter((id) => id !== courseId)
-      : [...savedCourses, courseId];
-    setSavedCourses(next);
-    try {
-      localStorage.setItem(SAVED_COURSES_KEY, JSON.stringify(next));
-    } catch {
-      // A storage failure must not prevent browsing or opening a course.
-    }
-  };
+  const { savedCourses, toggleSaved } = useSavedCourses();
 
   const courses = LEARNING_COURSES.filter((course) => category === "all" || course.category === category);
 

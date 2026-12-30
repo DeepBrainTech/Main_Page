@@ -7,7 +7,8 @@ event and branch or PR. It runs tests only; it does not deploy or need productio
 ## Required checks
 
 - **Frontend checks and build**: ESLint, TypeScript, existing navigation and
-  achievement tests, English/Chinese key and ICU argument checks, and a production build.
+  achievement tests, registration and subscription rules, English/Chinese key and ICU argument checks, and a production build.
+- **Cloudflare Pages build** runs the Pages adapter with `CF_PAGES=1` on Linux and checks that `.vercel/output/static/_worker.js/index.js` exists and is nonempty. It uses no deployment credentials.
 - **Backend business tests** run the SQLite and FastAPI suites and report statement
   and branch coverage for services, routes and auth. Standalone Learning and English
   Reading modules are excluded from this metric. Shared route modules are included.
@@ -18,12 +19,12 @@ event and branch or PR. It runs tests only; it does not deploy or need productio
   The same job then runs the isolated PostgreSQL, Redis and Chromium checks below.
   Scheduled and manual runs also report production npm advisories without blocking CI.
 
-Configure these three job names as required status checks in GitHub branch rules
+Configure these four job names as required status checks in GitHub branch rules
 after the first workflow run. Branch rules are not changed by adding the workflow file.
 
 ## Run locally
 
-Use Node 22 (matching the frontend Docker image) and Python 3.11.
+Use Node 22.23.4 (matching the frontend Docker image) and Python 3.11.
 
 ```sh
 cd frontend/main_page
@@ -81,7 +82,8 @@ before building Next.js. Run one Playwright suite at a time on port 3100.
 
 The runner creates disposable PostgreSQL 17 and Redis 7 containers on random
 loopback ports, disables dotenv, and stops its containers on exit. It initializes
-a fresh database and runs the SQL migrations twice in a separate legacy schema.
+a fresh database, checks repeat upgrades, verifies checksum mismatch detection
+and explicit cleanup, and runs the SQL migrations twice in a separate legacy schema.
 It verifies historical purchase preservation, concurrent sign-in rewards, task
 claims, Quest first clears, purchase retries, insufficient funds, checkout
 deduplication, dashboard requests and live notifications. The browser logs in

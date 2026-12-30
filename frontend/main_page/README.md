@@ -1,36 +1,24 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Main_Page frontend
 
-## Getting Started
+Use Node 22.23.4 to match CI. Run these commands from `frontend/main_page`.
 
-First, run the development server:
-
-```bash
+```sh
+npm ci --legacy-peer-deps
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Set `NEXT_PUBLIC_API_BASE_URL` to the local API origin. It defaults to `http://localhost:8000`. See [.env.example](.env.example) for integrations. Only public values belong in browser configuration.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Development
 
-Fonts are served from `public/fonts` with their licenses. `app/fonts.css` records the Fontsource versions and Unicode ranges. No font downloads are required during installation or build.
+- Route entries live in `app/[locale]`. Use `components/auth`, `components/features` and shared controls in `components/ui` for page content.
+- Put asynchronous UI state in hooks, HTTP operations in services, and pure business rules in lib. Keep English and Chinese keys synchronized in language.
+- Run `npm run lint`, `npm run typecheck` and `npm run test:unit`. Run `npm run test:business` for focused registration and billing checks.
 
-## Learn More
+## Build targets
 
-To learn more about Next.js, take a look at the following resources:
+- `npm run build` produces a standalone Next.js server for Docker and browser tests. Prepare its static assets with `npm run test:e2e:prepare`.
+- For Cloudflare Pages use `CF_PAGES=1` and `npm run pages:build` in Linux with Bash and Git. Verify `.vercel/output/static/_worker.js/index.js`. The CI job builds this target independently without publishing it.
+- The Pages adapter uses legacy peer resolution. Keep the lockfile in sync and check both builds when changing framework dependencies.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See [CI testing](../../docs/ci-testing.md) and [architecture](../../docs/architecture.md).

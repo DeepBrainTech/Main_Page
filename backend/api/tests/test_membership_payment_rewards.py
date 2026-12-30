@@ -139,7 +139,7 @@ class MembershipPaymentRewardTests(unittest.TestCase):
             patch("services.subscriptions.is_stripe_billing_configured", return_value=True),
             patch("services.subscriptions._stripe_configure"),
             patch("services.subscriptions._user_eligible_for_membership_trial", return_value=False),
-            patch("services.subscriptions._resolve_plan_from_subscription", return_value=("plus", "monthly")),
+            patch("services.subscription_state._resolve_plan_from_subscription", return_value=("plus", "monthly")),
             patch("services.subscriptions.stripe.Subscription.list") as subscriptions,
             patch("services.subscriptions.stripe.Subscription.retrieve", return_value=subscription),
         ):

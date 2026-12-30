@@ -1,32 +1,27 @@
 # DeepBrain Game Guide
 
-Welcome to the repository for our Education Games collection. This platform serves as the unified portal to access, play, and track their progress across various educational games developed by our team.
+The Main_Page portal brings educational games, courses, assessments, rewards and membership into a single account. The [Next.js frontend](frontend/main_page/README.md) and [FastAPI backend](backend/api/main.py) live in this repository. Individual game servers can be developed and deployed separately.
 
-## Overview
+## Run locally
 
-This project is an integrated web portal that hosts a collection of educational games. It provides a secure entry point for users, handles authentication, and maintains a consistent user experience across different game modules.
+Install Docker with Compose. From the repository root, start the development services.
 
-Currently, our most established titles include:
+```sh
+docker compose -f docker-compose.dev.yml up --build -d
+docker compose -f docker-compose.dev.yml ps
+docker compose -f docker-compose.dev.yml logs -f backend frontend
+```
 
-- QuantumGo: A strategic game blending traditional Go mechanics with quantum pair pieces.
+Open [the portal](http://localhost:3000) after the frontend installs its dependencies. Check [API readiness](http://localhost:8000/api/health) and [interactive API docs](http://localhost:8000/docs). The default development stack uses ports 3000, 8000, 5432 and 6379. Optional local overrides live in `frontend/main_page/.env` and `backend/api/.env`. Keep credentials out of source control.
 
-- FogChess: A unique twist on Chess that incorporates "fog of war" elements to teach tactical uncertainty and risk management.
+Stop the development stack with `docker compose -f docker-compose.dev.yml down`. The PostgreSQL named volume persists across restarts.
 
-## Technical Architecture & Deployment
+## Project guide
 
-The platform is built using a modern decoupled architecture to ensure scalability and ease of integration for new student developers.
-Frontend Deployed on Cloudflare
-Backend	Deployed on Railway
-🔗 Useful Links
-
-- Live Local Portal: Depend on your local dev
-
-- Backend: [Link to Railway](https://railway.com/)
-        
-- Frontend: [Link to Cloudflare](https://dash.cloudflare.com/35ec55da1b68aff79643951f3277bf15/home/domains)
-
-- Website: [Here](http://game.deepbraintechnology.com)
-
+- [Architecture](docs/architecture.md) covers module boundaries, authentication and data ownership.
+- [Development and CI testing](docs/ci-testing.md) includes standalone builds, browser checks and isolated database tests.
+- [Database changes](docs/database-migrations.md) explains upgrades and release checks.
+- [Game integration](docs/dbt-game-integration.md) and [skill installation](docs/dbt-game-integration-install.md) cover adding a game. See [QuantumGo](https://github.com/DeepBrainTech/QuantumGo) for a project example.
 
 ## Authentication & Data Persistence
 
@@ -53,15 +48,6 @@ We welcome contributions from students across different backgrounds. To keep the
 
 - API Standards: Ensure your game communicates with the main hub via the standardized REST/WebSocket protocols.
 
-## Getting Started
-1. Make a new repo, and create your game there.
-2. Clone this repo.
-3. In this repo, open a new branch from **main** name **"YOUR GAME"**, then make a game entrance and update your branch.
-4. Open up a Pull Request from **"YOUR GAME"** to main. Admin will approve code changes.
+## Contributing
 
-## Q&A and READ
-1. Contact @Jingmao(Wechat/Email/Github) for any website log-in/registration/authentication to work in them.
-2. Make your code tide and clean. Make your code in modules and files. Make your code readable and workable.
-3. Ask for anything.
-4. Take this as exmaple: [QuantumGo](https://github.com/DeepBrainTech/QuantumGo) for any game similar code.
-5. Keep update your code in Github. Do not accumulate your local changes too much. Either You will miss the new changes on Github Or We will have conflict with your other changes.
+Develop a new game in its own repository. Use a feature branch here for the portal integration, run the relevant checks, and open a pull request against `main`. Include the game repository, supported locales, configuration changes and test results. Coordinate changes to portal identity and account registration with the maintainers.

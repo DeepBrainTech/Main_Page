@@ -1,7 +1,4 @@
-import { getApiUrl } from "@/lib/api-config";
-
-const fetch: typeof globalThis.fetch = (input, init) =>
-  globalThis.fetch(input as RequestInfo, { ...init, credentials: "include" });
+import { apiFetch } from "@/services/apiClient";
 
 export interface MonkeyChatMessage {
   role: "user" | "assistant";
@@ -13,20 +10,14 @@ export interface MonkeyChatResponse {
   in_scope: boolean;
 }
 
-function getAuthHeaders(): HeadersInit {
-  return {
-    "Content-Type": "application/json",
-  };
-}
-
 export async function sendMonkeyChatMessage(payload: {
   message: string;
   locale: "zh" | "en";
   history: MonkeyChatMessage[];
 }): Promise<MonkeyChatResponse> {
-  const res = await fetch(getApiUrl("/api/monkey-chat"), {
+  const res = await apiFetch("/api/monkey-chat", {
     method: "POST",
-    headers: getAuthHeaders(),
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
 

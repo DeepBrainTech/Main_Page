@@ -69,9 +69,14 @@ class GenericInventoryDeliveryTest(CommerceFixture):
 
     def test_generic_routes_capture_game_key_and_protect_account_switches(self):
         from routes import user
-        route = next(item for item in user.router.routes if item.name == "game_inventory_delivery_ack")
-        self.assertEqual(route.path, "/api/user/shop/{game_key}/deliveries/{purchase_id}/ack")
-        self.assertIn("game_key", [field.name for field in route.dependant.path_params])
+        from fastapi import FastAPI
+
+        app = FastAPI()
+        app.include_router(user.router)
+        path = "/api/user/shop/{game_key}/deliveries/{purchase_id}/ack"
+        operation = app.openapi()["paths"][path]["post"]
+        self.assertTrue(operation["operationId"].startswith("game_inventory_delivery_ack"))
+        self.assertIn("game_key", [p["name"] for p in operation["parameters"] if p["in"] == "path"])
         self.assertEqual(asyncio.run(user.game_inventory_quote("quantumgo", self.user, self.db)).data["user_id"], 1)
         with self.assertRaises(HTTPException) as raised:
             asyncio.run(user.redeem_item(expected_user_id=2, item_id=ITEM, game_mode="quantumgo", current_user=self.user, db=self.db, request_id=uuid4()))

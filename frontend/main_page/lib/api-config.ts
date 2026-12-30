@@ -18,15 +18,15 @@ export function getApiUrl(endpoint: string): string {
   return `${baseUrl}${path}`;
 }
 
+export const credentialedFetch: typeof globalThis.fetch = (input, init) =>
+  globalThis.fetch(input, { ...init, credentials: "include" });
+
 /**
  * Cross-subdomain auth uses an HttpOnly cookie set on the portal API.
  * Every portal API call must opt into sending cookies, otherwise the
  * browser strips them on cross-origin (and cross-subdomain) requests.
  */
 export function apiFetch(endpoint: string, init: RequestInit = {}): Promise<Response> {
-  return fetch(getApiUrl(endpoint), {
-    ...init,
-    credentials: 'include',
-  });
+  return credentialedFetch(getApiUrl(endpoint), init);
 }
 

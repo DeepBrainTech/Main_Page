@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useParams } from "next/navigation";
 import { useRouter } from "@/lib/i18n-navigation";
 import { useTranslations } from "next-intl";
-import { getApiUrl } from "@/lib/api-config";
+import { requestResetCode, resetPassword } from "@/services/passwordRecoveryApi";
 import { useAuthNavigation } from "@/hooks/useAuthNavigation";
 
 export default function ForgotPasswordPage() {
@@ -63,16 +63,7 @@ export default function ForgotPasswordPage() {
     setSendingCode(true);
 
     try {
-      const response = await fetch(getApiUrl("/api/auth/send-reset-password-code"), {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: formData.email,
-          language: locale === "zh" ? "zh" : "en",
-        }),
-      });
+      const response = await requestResetCode(formData.email, locale);
 
       if (!response.ok) {
         const errorData = await response.json();
@@ -124,17 +115,7 @@ export default function ForgotPasswordPage() {
     setResetting(true);
 
     try {
-      const response = await fetch(getApiUrl("/api/auth/reset-password"), {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: formData.email,
-          verification_code: formData.verificationCode,
-          new_password: formData.newPassword,
-        }),
-      });
+      const response = await resetPassword(formData.email, formData.verificationCode, formData.newPassword);
 
       if (!response.ok) {
         const errorData = await response.json();

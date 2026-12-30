@@ -95,7 +95,7 @@ class BillingTests(PortalCase):
         retrieve.return_value = self.subscription()
         body = {"plan": "premium", "billing_interval": "annual", "proration_date": 1891000000}
         invoice = {"amount_due": 1234, "currency": "usd", "lines": {"data": []}}
-        with patch.object(subscriptions, "_create_subscription_change_preview", return_value=invoice):
+        with patch("services.subscription_changes._create_subscription_change_preview", return_value=invoice):
             preview = self.request("POST", "billing/change-preview", json=body)["data"]
         self.assertEqual((preview["action"], preview["amount_due"]), ("immediate", 1234))
         modify.assert_not_called()

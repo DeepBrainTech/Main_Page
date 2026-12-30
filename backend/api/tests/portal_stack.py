@@ -37,9 +37,57 @@ def container(image, port, probe, *options):
 
 def migrate():
     import psycopg2
-    from database import init_db
+    from sqlalchemy.exc import DBAPIError
+    from database import engine, init_db
+    from db_migrations import CLEANUP, _applied, _pending, _upgrade
 
     init_db()
+    for command in (["db_migrations.py", "status"], ["db_migrations.py", "upgrade"], ["schema_check.py"]):
+        subprocess.run([sys.executable, *command], cwd=ROOT, check=True)
+
+    with engine.begin() as conn:
+        initial = _applied(conn)
+        if not initial or [row[0] for row in _pending(conn)] != [CLEANUP]:
+            raise AssertionError("New installs should only defer the optional cleanup")
+        _upgrade(conn)
+        if _applied(conn) != initial:
+            raise AssertionError("Second upgrade changed the migration ledger")
+        conn.exec_driver_sql("CREATE TABLE user_cognitive_scores (user_id integer)")
+        _upgrade(conn)
+        if not conn.exec_driver_sql("SELECT to_regclass('user_cognitive_scores')").scalar():
+            raise AssertionError("Implicit upgrade removed legacy scores")
+        _upgrade(conn, cleanup=True)
+        if _pending(conn) or conn.exec_driver_sql("SELECT to_regclass('user_cognitive_scores')").scalar():
+            raise AssertionError("Optional cleanup failed")
+
+        with conn.begin_nested() as rollback:
+            conn.exec_driver_sql("UPDATE portal_schema_migrations SET checksum = 'changed' WHERE version = '20261229_quest_progress.sql'")
+            try:
+                _pending(conn)
+            except RuntimeError as exc:
+                if "Already applied migration changed" not in str(exc):
+                    raise
+            else:
+                raise AssertionError("A modified migration escaped checksum validation")
+            rollback.rollback()
+
+        # Demonstrate that a failed migration rolls back its ledger row and DDL together.
+        with conn.begin_nested() as trial:
+            conn.exec_driver_sql("CREATE SCHEMA upgrade_failure")
+            conn.exec_driver_sql("SET LOCAL search_path TO upgrade_failure")
+            conn.exec_driver_sql("CREATE TABLE users (id integer PRIMARY KEY, hashed_password text)")
+            try:
+                with conn.begin_nested():
+                    _upgrade(conn)
+            except DBAPIError as exc:
+                if getattr(exc.orig, "pgcode", None) != "42703":
+                    raise
+            else:
+                raise AssertionError("A schema with missing user columns passed validation")
+            if conn.exec_driver_sql("SELECT to_regclass('portal_schema_migrations')").scalar():
+                raise AssertionError("Failed upgrade left a migration ledger behind")
+            trial.rollback()
+
     connection = psycopg2.connect(os.environ["DATABASE_URL"])
     try:
         connection.autocommit = True
