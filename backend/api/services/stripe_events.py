@@ -34,6 +34,11 @@ from utils.notifications import create_user_notification
 logger = logging.getLogger(__name__)
 
 
+def _is_previous_subscription(user: User, subscription_id: str | None) -> bool:
+    # Stripe can deliver terminal events after a replacement subscription starts.
+    return bool(user.stripe_subscription_id and user.stripe_subscription_id != subscription_id)
+
+
 async def stripe_webhook(request: Request, db: Session):
     wh_secret = get_stripe_webhook_secret()
     if not wh_secret:
@@ -77,15 +82,18 @@ async def stripe_webhook(request: Request, db: Session):
             if not user:
                 logger.warning("checkout session user %s not found", uid)
                 return APIResponse(success=True, message="ok", data={"received": True})
-            cust = sess.get("customer")
-            if cust:
-                user.stripe_customer_id = cust
             sub_id = sess.get("subscription")
             if sub_id:
+                full_sub = stripe.Subscription.retrieve(sub_id)
+                # A delayed checkout can refer to a subscription that has already ended.
+                if full_sub.status not in ("active", "trialing", "past_due"):
+                    return APIResponse(success=True, message="ok", data={"received": True})
+                cust = sess.get("customer")
+                if cust:
+                    user.stripe_customer_id = cust
                 user.stripe_subscription_id = sub_id
                 db.add(user)
                 db.commit()
-                full_sub = stripe.Subscription.retrieve(sub_id)
                 sync_user_from_stripe_subscription(db, user, full_sub)
                 plan = (sess.get("metadata") or {}).get("plan") or getattr(
                     user, "membership_plan", None
@@ -125,7 +133,7 @@ async def stripe_webhook(request: Request, db: Session):
                 uid = meta.get("user_id")
                 if uid:
                     user = db.query(User).filter(User.id == int(uid)).first()
-            if user:
+            if user and not _is_previous_subscription(user, sub_id):
                 _mark_membership_trial_consumed(user)
                 _clear_paid_membership(user)
                 db.add(user)
@@ -153,6 +161,10 @@ async def stripe_webhook(request: Request, db: Session):
             user = _resolve_user_for_subscription(db, full_sub)
             if not user:
                 logger.warning("subscription %s: user not resolved", sub_id)
+                return APIResponse(success=True, message="ok", data={"received": True})
+            if full_sub.status in ("canceled", "unpaid", "incomplete_expired") and _is_previous_subscription(
+                user, sub_id
+            ):
                 return APIResponse(success=True, message="ok", data={"received": True})
             if full_sub.status == "canceled":
                 _mark_membership_trial_consumed(user)
@@ -240,6 +252,8 @@ async def stripe_webhook(request: Request, db: Session):
                 return APIResponse(success=True, message="ok", data={"received": True})
 
             status = obj.get("status")
+            if sub_id and _is_previous_subscription(user, sub_id):
+                return APIResponse(success=True, message="ok", data={"received": True})
             if full_sub:
                 sync_user_from_stripe_subscription(db, user, full_sub)
             if status in ("released", "canceled", "completed"):

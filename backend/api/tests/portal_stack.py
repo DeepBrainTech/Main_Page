@@ -1,0 +1,132 @@
+"""Run against disposable Docker databases. Never use the application .env."""
+
+import argparse
+from contextlib import contextmanager, ExitStack
+import os
+from pathlib import Path
+import secrets
+import socket
+import subprocess
+import sys
+import threading
+import time
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+
+@contextmanager
+def container(image, port, probe, *options):
+    def docker(*args):
+        return subprocess.check_output(["docker", *args], text=True).strip()
+
+    cid = docker("run", "--rm", "-d", "-p", f"127.0.0.1::{port}", *options, image)
+    try:
+        address = docker("port", cid, f"{port}/tcp")
+        for _ in range(60):
+            if subprocess.call(["docker", "exec", cid, *probe], stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL) == 0:
+                yield address
+                return
+            time.sleep(0.5)
+        raise RuntimeError(f"{image} did not become ready")
+    finally:
+        docker("stop", "-t", "3", cid)
+
+
+def migrate():
+    import psycopg2
+    from database import init_db
+
+    init_db()
+    connection = psycopg2.connect(os.environ["DATABASE_URL"])
+    try:
+        connection.autocommit = True
+        with connection.cursor() as cursor:
+            # Simulate an upgrade on an older schema inside the disposable database.
+            cursor.execute("""
+                CREATE SCHEMA old_portal;
+                SET search_path TO old_portal;
+                CREATE TABLE users (id integer PRIMARY KEY);
+                INSERT INTO users VALUES (1);
+                CREATE TABLE user_cognitive_scores (user_id integer);
+                CREATE TABLE quantumgo_review_purchases (
+                    user_id integer, request_id varchar(36), target text, cost integer,
+                    expires_at timestamp, created_at timestamp
+                );
+                INSERT INTO quantumgo_review_purchases VALUES (1, 'legacy', 'board', 12, now(), now());
+            """)
+            for _ in range(2):
+                for migration in sorted((ROOT / "migrations").glob("*.sql")):
+                    cursor.execute(migration.read_text(encoding="utf-8"))
+            cursor.execute("SELECT game_key, cost FROM game_purchases")
+            if cursor.fetchall() != [("quantumgo", {"diamonds": 12})]:
+                raise AssertionError("Legacy purchase was lost or duplicated")
+            cursor.execute("SELECT to_regclass('user_cognitive_scores')")
+            if cursor.fetchone()[0] is not None:
+                raise AssertionError("Legacy table still exists")
+            cursor.execute("INSERT INTO user_quest_progress(user_id, level, stars) VALUES (1, 1, 3)")
+    finally:
+        connection.close()
+
+
+@contextmanager
+def serve(port):
+    import uvicorn
+    from main import app
+
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", port))
+        server = uvicorn.Server(uvicorn.Config(app, log_level="warning"))
+        thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
+        thread.start()
+        try:
+            for _ in range(200):
+                if server.started:
+                    yield
+                    return
+                if not thread.is_alive():
+                    break
+                time.sleep(0.1)
+            raise RuntimeError("API startup failed")
+        finally:
+            server.should_exit = True
+            thread.join(timeout=8)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--browser", action="store_true")
+    parser.add_argument("--frontend", type=Path, default=ROOT.parents[1] / "frontend" / "main_page")
+    parser.add_argument("--port", type=int, default=8000)
+    args = parser.parse_args()
+    password = secrets.token_hex(16)
+    with ExitStack() as stack:
+        pg = stack.enter_context(container(
+            "postgres:17-alpine", 5432, ["pg_isready", "-h", "127.0.0.1", "-U", "postgres"],
+            "-e", "POSTGRES_DB=portal_test", "-e", "POSTGRES_PASSWORD=" + password))
+        redis = stack.enter_context(container("redis:7-alpine", 6379, ["redis-cli", "ping"]))
+        os.environ.update(
+            DATABASE_URL=f"postgresql://postgres:{password}@{pg}/portal_test?options=-clock_timeout%3D3000",
+            REDIS_URL=f"redis://{redis}/0", PYTHON_DOTENV_DISABLED="1", AWS_EC2_METADATA_DISABLED="true",
+            SECRET_KEY=secrets.token_hex(32), ACCESS_TOKEN_COOKIE_DOMAIN="", ACCESS_TOKEN_COOKIE_SECURE="false",
+            STRIPE_SECRET_KEY="", OPENAI_API_KEY="", CORS_ORIGINS="http://127.0.0.1:3100",
+            PORTAL_TEST_API=f"http://127.0.0.1:{args.port}",
+        )
+        migrate()
+        stack.enter_context(serve(args.port))
+        from stack_checks import StackTests, register
+
+        result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(StackTests))
+        if not result.wasSuccessful():
+            return 1
+        if args.browser:
+            register("browser")
+            return subprocess.call(["npm.cmd" if os.name == "nt" else "npm", "run", "test:stack"],
+                                   cwd=args.frontend.resolve())
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

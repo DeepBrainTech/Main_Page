@@ -305,13 +305,15 @@ async def redeem_home_system_item(
         None, description="Reuse this UUID when retrying the same operation"
     ),
 ):
-    return await cosmetics.redeem_home_system_item(
-        item_id=item_id,
-        current_user=current_user,
-        db=db,
-        equip=equip,
-        request_id=request_id,
-    )
+    # Release the account lock on replay and errors before the event loop runs another query.
+    with db:
+        return await cosmetics.redeem_home_system_item(
+            item_id=item_id,
+            current_user=current_user,
+            db=db,
+            equip=equip,
+            request_id=request_id,
+        )
 
 
 @router.put("/home-system/loadout", response_model=APIResponse)
@@ -341,9 +343,11 @@ async def do_check_in(
     db: Session = Depends(get_db),
     x_user_timezone: str | None = Header(None, alias="X-User-Timezone"),
 ):
-    return await rewards.do_check_in(
-        current_user=current_user, db=db, x_user_timezone=x_user_timezone
-    )
+    # Duplicate check-ins skip the commit and still hold the account lock.
+    with db:
+        return await rewards.do_check_in(
+            current_user=current_user, db=db, x_user_timezone=x_user_timezone
+        )
 
 
 @router.get("/cognitive-scores", response_model=APIResponse)
@@ -380,12 +384,14 @@ async def claim_task(
     db: Session = Depends(get_db),
     x_user_timezone: str | None = Header(None, alias="X-User-Timezone"),
 ):
-    return await rewards.claim_task(
-        task_id=task_id,
-        current_user=current_user,
-        db=db,
-        x_user_timezone=x_user_timezone,
-    )
+    # A rejected claim must release the account lock before the next request.
+    with db:
+        return await rewards.claim_task(
+            task_id=task_id,
+            current_user=current_user,
+            db=db,
+            x_user_timezone=x_user_timezone,
+        )
 
 
 @router.get("/shop/inventory", response_model=APIResponse)

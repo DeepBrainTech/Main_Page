@@ -8,12 +8,15 @@ event and branch or PR. It runs tests only; it does not deploy or need productio
 
 - **Frontend checks and build**: ESLint, TypeScript, existing navigation and
   achievement tests, English/Chinese key and ICU argument checks, and a production build.
-- **Backend business tests**: existing `unittest` suites with isolated SQLite fixtures
-  and mocked payment, storage, and game APIs. Test dependencies include `httpx` for TestClient.
+- **Backend business tests** run the SQLite and FastAPI suites and report statement
+  and branch coverage for services, routes and auth. Standalone Learning and English
+  Reading modules are excluded from this metric. Shared route modules are included.
 - **Browser navigation smoke tests**: Playwright against the production standalone
   app built by the frontend job. PRs use desktop and mobile Chromium; nightly runs also
   use Firefox and WebKit. Failures retain screenshots, video, and traces in the
   `browser-test-results` artifact for seven days.
+  The same job then runs the isolated PostgreSQL, Redis and Chromium checks below.
+  Scheduled and manual runs also report production npm advisories without blocking CI.
 
 Configure these three job names as required status checks in GitHub branch rules
 after the first workflow run. Branch rules are not changed by adding the workflow file.
@@ -58,18 +61,40 @@ cd backend/api
 python -m venv .venv
 # Activate .venv for your shell before installing dependencies.
 python -m pip install -r requirements-test.txt
-PYTHON_DOTENV_DISABLED=1 PYTHONDONTWRITEBYTECODE=1 DATABASE_URL=sqlite:///ci-bootstrap-unused.db python -m unittest discover -s tests -p 'test_*.py' -v
+PYTHON_DOTENV_DISABLED=1 PYTHONDONTWRITEBYTECODE=1 DATABASE_URL=sqlite:///ci-bootstrap-unused.db python -m coverage run --branch --source=services,routes,auth --omit='*learning*,*english_reading*' -m unittest discover -s tests -p 'test_*.py' -v
+python -m coverage report --sort=cover
 ```
 
-## Scope and follow-up work
+## Integration checks before release
 
-Learning and Cognitive Test currently have smoke coverage for stable entry points.
-The suite intentionally does not freeze unfinished lesson routing, per-question
-interactions, report layouts, or full-page visual snapshots.
+With Docker running and the Python test dependencies installed, run the following
+from `backend/api`. The browser option requires the prepared production build and
+Chromium from the steps above. Leave ports 8000 and 3100 free.
 
-The initial backend suites use SQLite. Real frontend/API integration, PostgreSQL
-transactions and concurrency, Redis, database migrations, Stripe test-mode flows,
-and deployment-specific Cloudflare/Docker builds remain separate follow-up work.
+```sh
+python tests/portal_stack.py --browser
+```
+
+Omit `--browser` to run just the migration and API checks. For an alternative API
+port, use `--port 18149` and set both public API URLs to http://127.0.0.1:18149
+before building Next.js. Run one Playwright suite at a time on port 3100.
+
+The runner creates disposable PostgreSQL 17 and Redis 7 containers on random
+loopback ports, disables dotenv, and stops its containers on exit. It initializes
+a fresh database and runs the SQL migrations twice in a separate legacy schema.
+It verifies historical purchase preservation, concurrent sign-in rewards, task
+claims, Quest first clears, purchase retries, insufficient funds, checkout
+deduplication, dashboard requests and live notifications. The browser logs in
+using a real cookie, completes a Quest level, reloads to check the unlock and
+balance, visits Shop and Membership, and verifies logout. Only the isolated
+runner provisions the test account. It seeds verification codes directly in Redis.
+
+The standard Playwright suite also exercises game interactions, checkout failures,
+login retries and responsive layouts with controlled API responses. Existing
+Learning tests are unchanged. External Google, Stripe, storage, chat and email
+services are simulated in the regular tests. Real provider configuration, Stripe
+test-mode delivery, production-scale load and deployment-specific builds still
+need separate validation. The email smoke workflow is separate.
 
 Legacy unused-variable, explicit-any, hook-dependency, unescaped-text, and prefer-const
 lint findings remain warnings. Syntax, hook-order, unreachable-code and applicable

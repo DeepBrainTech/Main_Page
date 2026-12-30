@@ -1,5 +1,3 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-AGENTS.md
 
 # dependencies
 /node_modules
@@ -33,7 +31,6 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
-!/.agents/skills/dbt-game-integration/assets/examples/.env.example
 
 # vercel
 .vercel
@@ -45,10 +42,7 @@ next-env.d.ts
 product.md
 test.md
 .vscode
-learning.md
-question.md
-home.md
 tmp/
 .codex-tmp/
-.agents/skills/modern-web-guidance
 reference/
+AGENTS.md

@@ -39,6 +39,10 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:unit
+      - name: Report production dependency advisories
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=high
       - run: npm run build
       - run: npm run test:e2e:prepare
       - name: Package the production app for browser tests
@@ -73,7 +77,9 @@ jobs:
             backend/api/requirements.txt
             backend/api/requirements-test.txt
       - run: python -m pip install -r requirements-test.txt
-      - run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - run: python -m coverage run --branch --source=services,routes,auth --omit='*learning*,*english_reading*' -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Report API branch and statement coverage
+        run: python -m coverage report --sort=cover
 
   browser-smoke:
     name: Browser navigation smoke tests
@@ -111,6 +117,17 @@ jobs:
       - name: Run nightly cross-browser navigation tests
         if: github.event_name == 'schedule'
         run: npm run test:e2e:all
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            backend/api/requirements.txt
+            backend/api/requirements-test.txt
+      - name: Install API test dependencies
+        run: python -m pip install -r ../../backend/api/requirements-test.txt
+      - name: Verify migrations, concurrent transactions and real browser sessions
+        run: python ../../backend/api/tests/portal_stack.py --browser
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:

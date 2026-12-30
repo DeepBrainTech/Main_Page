@@ -13,6 +13,7 @@
     "test:translations": "node scripts/test-translations.mjs",
     "test:e2e": "playwright test --project=chromium --project=mobile-chromium",
     "test:e2e:all": "playwright test",
+    "test:stack": "playwright test --config=playwright.stack.config.ts",
     "test:e2e:prepare": "node scripts/prepare-e2e.mjs",
     "test:e2e:serve": "node .next/standalone/server.js",
     "test:achievements": "node scripts/test-game-achievements.mjs",
