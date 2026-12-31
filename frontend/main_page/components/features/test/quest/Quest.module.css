@@ -252,7 +252,7 @@
 .landscape {
   position: relative;
   aspect-ratio: 1714 / 4096;
-  min-height: 115%;
+  width: 100%;
 }
 
 .background {
@@ -261,12 +261,9 @@
   height: 100%;
 }
 
-.decor, .stage {
+.stage {
   position: absolute;
   transform: translate(-50%, -50%);
-}
-
-.stage {
   width: 21%;
   height: 8%;
   display: flex;
@@ -299,10 +296,13 @@
   height: 9%;
 }
 
-.map[data-world="2"] .stage img { transform: rotate(20deg) scale(1.2); }
-.map[data-world="3"] .stage { width: 22%; }
-.map[data-world="6"] .stage { width: 16%; height: 6%; }
-.map[data-world="6"] .stage:not([data-boss="true"]) .number { font-size: clamp(1rem, 4cqw, 2.5rem); }
+.map[data-world="1"] .stage[data-boss="true"] { width: 24%; height: 5%; }
+.map[data-world="1"] .stage[data-boss="false"] { height: 6%; }
+.map[data-world="2"] .stage[data-boss="false"] { width: 15.6%; height: 6.9%; }
+.map[data-world="3"] .stage[data-boss="false"] { width: 20%; }
+.map[data-world="4"] .stage[data-boss="false"] { width: 13%; height: 7.2%; }
+.map:is([data-world="5"], [data-world="6"]) .stage[data-boss="false"] { width: 16%; height: 6.5%; }
+.map:is([data-world="2"], [data-world="4"], [data-world="5"], [data-world="6"]) .stage[data-boss="false"] .number { font-size: clamp(1rem, 4cqi, 2.5rem); }
 .map[data-world="6"] .stage[data-boss="true"] { width: 28%; height: 9%; }
 
 .label, .number {
@@ -360,6 +360,20 @@
   pointer-events: none;
 }
 
+@container (width < 36rem) {
+  .tag {
+    top: .75rem;
+    bottom: auto;
+    left: auto;
+    right: .75rem;
+    max-width: 53%;
+    font-size: .875rem;
+    padding: .35rem;
+    border-width: 3px;
+    gap: .35rem;
+  }
+}
+
 @media (max-width: 38rem) {
   .menu { gap: 1rem; }
   .card { min-height: 12rem; border-radius: 1.5rem; }
@@ -369,7 +383,6 @@
   .art { right: 2%; }
   .continue { padding-inline: .75rem; font-size: .875rem; }
   .map { height: max(24rem, 68dvh); scroll-margin-block-start: 10.5rem; }
-  .tag { bottom: .75rem; left: .75rem; font-size: .875rem; padding: .35rem; border-width: 3px; gap: .35rem; }
 
   .stage .label { font-size: .625rem; }
   .stage .number { font-size: 1.25rem; }

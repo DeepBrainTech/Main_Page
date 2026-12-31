@@ -50,14 +50,33 @@ export interface QuestStage {
   mixed: boolean;
 }
 
+// Percent centers on each map, from the first stage at the bottom to the gate.
 const themes = [
-  { color: "#aebc43", tag: "#693211", border: "#faca4f", marker: "stump", positions: [58, 52, 45, 56, 52, 46] },
-  { color: "#34585a", tag: "#811810", border: "#febb4b", marker: "mirror", positions: [57, 51, 45, 56, 53, 47] },
-  { color: "#007e58", tag: "#5c3b78", border: "#c999ef", marker: "", positions: [53, 49, 51, 48, 50, 48] },
-  { color: "#7c9396", tag: "#505050", border: "#c5c5c5", marker: "crate", positions: [57, 51, 45, 56, 53, 47] },
-  { color: "#005197", tag: "#81b0de", border: "#84c3ff", marker: "blue", positions: [56, 52, 47, 54, 52, 48] },
-  { color: "#5a3b00", tag: "#ffa500", border: "#e96f00", marker: "", positions: [51, 52, 52, 48, 52, 48] },
-];
+  {
+    color: "#aebc43", tag: "#693211", border: "#faca4f", marker: "stump",
+    positions: [[57.7, 94], [51.7, 81.4], [44.2, 69.3], [56.3, 56.6], [52.2, 44.3], [45.8, 32.1], [49.7, 22]],
+  },
+  {
+    color: "#34585a", tag: "#811810", border: "#febb4b", marker: "hat",
+    positions: [[56.7, 93.8], [51, 81.2], [44, 69], [54.7, 56.2], [49.6, 44], [45, 31.8], [51, 21.5]],
+  },
+  {
+    color: "#007e58", tag: "#5c3b78", border: "#c999ef", marker: "",
+    positions: [[52.7, 93.1], [51.7, 80.1], [51.2, 66.6], [48, 54], [50.2, 41.8], [48.2, 29.4], [48, 20.7]],
+  },
+  {
+    color: "#7c9396", tag: "#505050", border: "#c5c5c5", marker: "crate",
+    positions: [[57.6, 93.8], [51.9, 81], [44.9, 69.2], [55.3, 56.7], [50, 43.7], [46.3, 31.7], [50, 18.8]],
+  },
+  {
+    color: "#005197", tag: "#81b0de", border: "#84c3ff", marker: "blue",
+    positions: [[49.5, 94.6], [50.8, 80.4], [49, 65.5], [54.5, 52.3], [53.3, 39.9], [48.8, 28], [49, 13]],
+  },
+  {
+    color: "#5a3b00", tag: "#ffa500", border: "#e96f00", marker: "",
+    positions: [[45, 91.4], [48, 78.6], [51, 65], [47, 52.7], [51.5, 40.6], [47.8, 29.4], [49, 18.8]],
+  },
+] as const;
 
 export const QUEST_WORLDS = [foundations, trial, grove, mastery, circuit, mindforge].map((tasks, index) => {
   const level: TestLevel = index < 4 ? 1 : 2;
