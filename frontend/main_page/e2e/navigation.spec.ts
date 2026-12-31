@@ -1,6 +1,6 @@
 import en from "../language/en.json";
 import zh from "../language/zh.json";
-import { test, expect } from "./fixtures";
+import { test, expect, openLandingPage } from "./fixtures";
 
 test("desktop sidebar fills the viewport below the header while page content scrolls", async ({ page, isMobile }) => {
   await page.goto("/en/learning", { waitUntil: "domcontentloaded" });
@@ -181,10 +181,7 @@ test("settings language changes preserve query and anchor without adding history
 
 test("Landing language and footer navigation use real destinations", async ({ page, api }) => {
   api.signedIn = false;
-  // The landing page starts its auth check after React attaches the menu handlers.
-  const ready = page.waitForResponse(response => new URL(response.url()).pathname === "/api/auth/verify");
-  await page.goto("/en?campaign=smoke#contact", { waitUntil: "domcontentloaded" });
-  await ready;
+  await openLandingPage(page, "/en?campaign=smoke#contact");
   await page.getByRole("banner").getByRole("button", { name: en.common.localeEn }).click();
   await page.getByRole("menuitem", { name: en.common.localeZh, exact: true }).click();
   await expect(page).toHaveURL("/zh?campaign=smoke#contact");

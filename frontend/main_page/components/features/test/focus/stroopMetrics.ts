@@ -37,7 +37,7 @@ export function scoredTrials(level: TestLevel) {
 }
 
 const bands = [
-  { min: 6, label: "6–12" }, { min: 13, label: "13–18" }, { min: 19, label: "19–35" },
+  { min: 0, label: "0–12" }, { min: 13, label: "13–18" }, { min: 19, label: "19–35" },
   { min: 36, label: "36–60" }, { min: 61, label: "61+" },
 ];
 const thresholds = {

@@ -65,7 +65,7 @@ const thresholds = {
 };
 
 export function getLondonAgeGroup(age: number): LondonAgeGroup | null {
-  if (age < 7) return null;
+  if (age < 0) return null;
   if (age < 12) return "children";
   if (age < 18) return "teens";
   if (age < 31) return "youngAdults";

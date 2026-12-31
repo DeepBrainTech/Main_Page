@@ -1,11 +1,11 @@
 import en from "../language/en.json";
 import zh from "../language/zh.json";
-import { expect, test } from "./fixtures";
+import { expect, openLandingPage, test } from "./fixtures";
 
 for (const [locale, copy] of Object.entries({ en, zh })) {
   test(`${locale} visitors can read both policies without an account`, async ({ page, api }) => {
     api.signedIn = false;
-    await page.goto(`/${locale}`);
+    await openLandingPage(page, `/${locale}`);
     const footer = page.locator("footer");
     await expect(footer.locator(`a[href="/${locale}/cookie-policy"]`)).toBeVisible();
     await footer.getByRole("link", { name: copy.settings.termsOfService }).click();

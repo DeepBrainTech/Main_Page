@@ -55,7 +55,7 @@ const thresholds = {
   3: [[9, 11, 12], [11, 12, 14], [11, 13, 14], [12, 14, 15], [11, 13, 14], [10, 12, 13]],
 };
 const bands = [
-  { min: 6, label: "6–9" }, { min: 10, label: "10–12" }, { min: 13, label: "13–17" },
+  { min: 0, label: "0–9" }, { min: 10, label: "10–12" }, { min: 13, label: "13–17" },
   { min: 18, label: "18–30" }, { min: 31, label: "31–59" }, { min: 60, label: "60+" },
 ];
 

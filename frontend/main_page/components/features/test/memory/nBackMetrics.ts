@@ -22,7 +22,7 @@ export const NBACK_STIMULUS_MS = 1250;
 export const NBACK_RESPONSE_MS = 2500;
 export const NBACK_MIN_RESPONSE_MS = 150;
 
-// Minimum percentages for ages 6–9, 10–12, 13–18, 19–35, 36–59, and 60+.
+// Minimum percentages for ages 0–9, 10–12, 13–18, 19–35, 36–59, and 60+.
 const STAR_THRESHOLDS = {
   1: [[70, 85, 100], [75, 90, 100], [80, 90, 100], [85, 95, 100], [80, 90, 100], [70, 85, 100]],
   2: [[55, 75, 95], [60, 75, 95], [65, 80, 95], [70, 85, 95], [65, 80, 95], [55, 75, 95]],
@@ -106,7 +106,7 @@ export function scoreNBack(level: TestLevel, responses: NBackResponse[], birthda
   const hitTimes = hits.flatMap(({ rtMs }) => rtMs === null ? [] : [rtMs]).sort((a, b) => a - b);
   const middle = Math.floor(hitTimes.length / 2);
 
-  const band = scoringAgeBand(ageFromBirthday(birthday), [6, 10, 13, 19, 36, 60]);
+  const band = scoringAgeBand(ageFromBirthday(birthday), [0, 10, 13, 19, 36, 60]);
   return {
     ageBand: band?.label,
     stars: valid ? STAR_THRESHOLDS[level][band?.index ?? 3].filter((threshold) => correct * 100 >= threshold * responses.length).length : 0,

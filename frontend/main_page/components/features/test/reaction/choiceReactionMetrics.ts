@@ -87,7 +87,7 @@ const ageBands = [
   { min: 31, label: "31–59" },
   { min: 19, label: "19–30" },
   { min: 13, label: "13–18" },
-  { min: 6, label: "6–12" },
+  { min: 0, label: "0–12" },
 ];
 
 const thresholds: Record<TestLevel, readonly (readonly number[])[]> = {

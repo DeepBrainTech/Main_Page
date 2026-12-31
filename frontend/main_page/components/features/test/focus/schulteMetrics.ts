@@ -21,10 +21,10 @@ export function createGrid(size: number, previous: number[][]) {
 
 // Maximum average completion times in seconds for one, two and three stars.
 const ageBands = [
-  { min: 6, max: 12, label: "6–12", limits: { 1: [43, 32, 22], 2: [75, 55, 40], 3: [120, 90, 60] } },
+  { min: 0, max: 12, label: "0–12", limits: { 1: [43, 32, 22], 2: [75, 55, 40], 3: [120, 90, 60] } },
   { min: 13, max: 18, label: "13–18", limits: { 1: [25, 20, 15], 2: [45, 35, 27], 3: [70, 55, 40] } },
   { min: 19, max: 35, label: "19–35", limits: { 1: [18, 14, 10], 2: [32, 24, 18], 3: [50, 38, 30] } },
-  { min: 36, max: 60, label: "36–60", limits: { 1: [22, 17, 11], 2: [38, 29, 22], 3: [60, 45, 32] } },
+  { min: 36, max: 64, label: "36–64", limits: { 1: [22, 17, 11], 2: [38, 29, 22], 3: [60, 45, 32] } },
   { min: 65, max: Infinity, label: "65+", limits: { 1: [32, 24, 16], 2: [58, 44, 32], 3: [90, 70, 50] } },
 ];
 

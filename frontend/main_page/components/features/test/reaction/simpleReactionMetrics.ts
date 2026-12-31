@@ -10,7 +10,7 @@ export type Trial =
   | { kind: "tooSoon" | "anticipatory" | "changedInput" };
 
 const ageBands = [
-  { min: 6, max: 12, label: "6–12", thresholds: [420, 520, 650] },
+  { min: 0, max: 12, label: "0–12", thresholds: [420, 520, 650] },
   { min: 13, max: 19, label: "13–19", thresholds: [420, 480, 560] },
   { min: 20, max: 30, label: "20–30", thresholds: [220, 250, 300] },
   { min: 31, max: 59, label: "31–59", thresholds: [260, 310, 380] },

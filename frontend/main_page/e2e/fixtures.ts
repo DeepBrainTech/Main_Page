@@ -1,7 +1,15 @@
-import { test as base, expect, type Request } from "@playwright/test";
+import { test as base, expect, type Page, type Request } from "@playwright/test";
 import { achievementProgress } from "./achievementRules";
 
 type ApiState = { signedIn: boolean; logoutCalls: number; username: string; dateOfBirth: string };
+
+export async function openLandingPage(page: Page, path: string) {
+  // The landing page starts its auth check after React attaches the event handlers.
+  await Promise.all([
+    page.waitForResponse(response => new URL(response.url()).pathname === "/api/auth/verify"),
+    page.goto(path, { waitUntil: "domcontentloaded" }),
+  ]);
+}
 
 /** Browser smoke tests exercise the UI contract without real accounts or services. */
 export const test = base.extend<{ api: ApiState; waitForPageRequests: () => Promise<void> }>({

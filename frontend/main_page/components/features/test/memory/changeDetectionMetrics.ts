@@ -121,7 +121,7 @@ export function scoreChangeDetection(level: TestLevel, responses: ChangeResponse
     return sum + sizeK * (present.length + absent.length);
   }, 0);
 
-  const band = scoringAgeBand(ageFromBirthday(dateOfBirth), [6, 10, 19, 31, 60]);
+  const band = scoringAgeBand(ageFromBirthday(dateOfBirth), [0, 10, 19, 31, 60]);
   const thresholds = [childAndSeniorThresholds, teenAndMiddleAgeThresholds, adultThresholds,
     teenAndMiddleAgeThresholds, childAndSeniorThresholds];
   return {

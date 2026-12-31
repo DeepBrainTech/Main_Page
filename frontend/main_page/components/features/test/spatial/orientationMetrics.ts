@@ -7,7 +7,7 @@ import type { Question } from "./orientationBank";
 const younger = { 1: [45, 30, 18], 2: [55, 40, 25], 3: [65, 50, 35] };
 const middle = { 1: [35, 23, 14], 2: [45, 30, 18], 3: [55, 40, 25] };
 const ageBands = [
-  { min: 7, label: "7–12", limits: younger },
+  { min: 0, label: "0–12", limits: younger },
   { min: 13, label: "13–18", limits: middle },
   { min: 19, label: "19–35", limits: { 1: [30, 20, 12], 2: [40, 27, 16], 3: [50, 35, 20] } },
   { min: 36, label: "36–64", limits: middle },

@@ -43,7 +43,7 @@ const STAR_THRESHOLDS = {
 } as const;
 
 export function getHanoiAgeGroup(age: number | null): HanoiAgeGroup | null {
-  if (age === null || age < 7) return null;
+  if (age === null || age < 0) return null;
   return HANOI_AGE_GROUPS.find(({ maxAge }) => age <= maxAge)?.id ?? null;
 }
 

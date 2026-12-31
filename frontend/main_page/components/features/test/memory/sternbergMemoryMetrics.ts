@@ -90,7 +90,7 @@ export function scoreSternbergLevel(
   const meanRt = correctTimes.length
     ? correctTimes.reduce((sum, rt) => sum + rt, 0) / correctTimes.length
     : null;
-  const band = scoringAgeBand(ageFromBirthday(birthday), [6, 13, 60]);
+  const band = scoringAgeBand(ageFromBirthday(birthday), [0, 13, 60]);
   const usesLowerThreshold = band?.index === 0 || band?.index === 2;
   const thresholds = level === 1 ? [usesLowerThreshold ? 6 : 7, 8, 9] : [6, 7, 8];
 

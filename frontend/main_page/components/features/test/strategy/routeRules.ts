@@ -60,7 +60,7 @@ export const ageGroups = ["children", "teens", "youngAdults", "middleAged", "sen
 export type AgeGroup = typeof ageGroups[number];
 
 export function ageGroup(age: number): AgeGroup | null {
-  if (age < 7) return null;
+  if (age < 0) return null;
   if (age <= 12) return "children";
   if (age <= 18) return "teens";
   if (age <= 35) return "youngAdults";

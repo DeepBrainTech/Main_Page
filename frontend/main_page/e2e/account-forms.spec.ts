@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, openLandingPage, test } from "./fixtures";
 import type { Locator } from "@playwright/test";
 import en from "../language/en.json";
 import zh from "../language/zh.json";
@@ -22,7 +22,7 @@ for (const [locale, messages] of [["en", en], ["zh", zh]] as const) {
 
   test(`${locale}: pricing shows five plans and switches billing periods`, async ({ api, page }) => {
     api.signedIn = false;
-    await page.goto(`/${locale}`);
+    await openLandingPage(page, `/${locale}`);
     const plans = page.locator("#plans");
     const cards = plans.getByRole("article");
     await expect(cards).toHaveCount(5);

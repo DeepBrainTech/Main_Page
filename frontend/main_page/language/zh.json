@@ -1617,7 +1617,7 @@
         "chooseAgeGroup": "选择年龄组以查看星级",
         "ageGroupPlaceholder": "请选择年龄组",
         "ageGroups": {
-          "children": "儿童（7–11 岁）",
+          "children": "儿童（0–11 岁）",
           "teens": "青少年（12–18 岁）",
           "youngAdults": "青年（19–35 岁）",
           "middleAged": "中年（36–64 岁）",
@@ -1626,7 +1626,7 @@
         "thresholdsForAge": "{ageGroup}的星级用时标准",
         "timeThreshold": "≤ {value} 秒",
         "ratingPending": "请选择年龄组后查看星级。",
-        "ageUnavailable": "年龄组星级评定适用于 7 岁及以上。",
+        "ageUnavailable": "需要有效年龄才能计算星级。",
         "benchmarkNote": "星级阈值由平台参考已发表的汉诺塔完成时间制定。本测试用于练习和自我评估。",
         "retry": "重试本关",
         "nextLevel": "下一关",
@@ -1683,14 +1683,14 @@
         "chooseAge": "请选择年龄组以查看星级",
         "agePlaceholder": "选择年龄组",
         "ageGroups": {
-          "children": "儿童（7–11 岁）",
+          "children": "儿童（0–11 岁）",
           "teens": "青少年（12–17 岁）",
           "youngAdults": "青年（18–30 岁）",
           "middleAged": "中年（31–60 岁）",
           "seniors": "老年（61 岁及以上）"
         },
         "stars": "{count, plural, one {# 星} other {# 星}}，满分 3 星",
-        "ageUnavailable": "年龄分组星级适用于 7 岁及以上用户。",
+        "ageUnavailable": "需要有效年龄才能计算星级。",
         "score": "得分：{value} / 100",
         "optimal": "最优解",
         "extra": "平均额外步数",
@@ -1735,7 +1735,7 @@
         "total": "总耗时",
         "invalid": "无效操作次数",
         "ageGroups": {
-          "children": "儿童（7–12 岁）",
+          "children": "儿童（0–12 岁）",
           "teens": "青少年（13–18 岁）",
           "youngAdults": "青年（19–35 岁）",
           "middleAged": "中年（36–60 岁）",

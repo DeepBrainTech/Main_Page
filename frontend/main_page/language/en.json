@@ -1618,7 +1618,7 @@
         "chooseAgeGroup": "Choose your age group to see your star rating",
         "ageGroupPlaceholder": "Select an age group",
         "ageGroups": {
-          "children": "Children (7–11)",
+          "children": "Children (0–11)",
           "teens": "Teens (12–18)",
           "youngAdults": "Young Adults (19–35)",
           "middleAged": "Middle-Aged (36–64)",
@@ -1627,7 +1627,7 @@
         "thresholdsForAge": "Star thresholds for {ageGroup}",
         "timeThreshold": "≤ {value} sec",
         "ratingPending": "Waiting for age group selection.",
-        "ageUnavailable": "Age-based star ratings are available from age 7.",
+        "ageUnavailable": "A valid age is required for a star rating.",
         "benchmarkNote": "The star thresholds are set by the platform using published Tower of Hanoi completion times as a reference. This task is for practice and self-assessment.",
         "retry": "Retry Level",
         "nextLevel": "Next Level",
@@ -1684,14 +1684,14 @@
         "chooseAge": "Choose your age group to see your star rating",
         "agePlaceholder": "Select an age group",
         "ageGroups": {
-          "children": "Children (7–11)",
+          "children": "Children (0–11)",
           "teens": "Teens (12–17)",
           "youngAdults": "Young Adults (18–30)",
           "middleAged": "Middle-Aged (31–60)",
           "seniors": "Seniors (61+)"
         },
         "stars": "{count, plural, one {# star} other {# stars}} out of 3",
-        "ageUnavailable": "Age-based star ratings are available from age 7.",
+        "ageUnavailable": "A valid age is required for a star rating.",
         "score": "Score: {value} / 100",
         "optimal": "Optimal solutions",
         "extra": "Average extra moves",
@@ -1736,7 +1736,7 @@
         "total": "Total time",
         "invalid": "Invalid moves",
         "ageGroups": {
-          "children": "Children (7–12)",
+          "children": "Children (0–12)",
           "teens": "Teens (13–18)",
           "youngAdults": "Young adults (19–35)",
           "middleAged": "Middle-aged adults (36–60)",
