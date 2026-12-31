@@ -13,8 +13,8 @@ export function EnglishReadingCheckButton({ ready, onCheck, feedback, label }: {
 }) {
   const t = useTranslations("learning.home");
   return (
-    <div className="mt-5 flex justify-center [@media(max-height:900px)]:mt-3">
-      <button type="button" disabled={!ready} onClick={onCheck} aria-controls={feedback?.id} aria-expanded={feedback?.expanded} className="min-h-11 w-full max-w-52 rounded-full bg-[#15803D] px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-[#166534] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] disabled:cursor-not-allowed disabled:opacity-50">
+    <div className="mt-10 flex justify-center [@media(max-height:900px)]:mt-5">
+      <button type="button" disabled={!ready} onClick={onCheck} aria-controls={feedback?.id} aria-expanded={feedback?.expanded} className="min-h-11 w-full max-w-[12.8125rem] rounded-full bg-[#15803D] px-4 py-2 text-base font-medium text-white shadow-[0_4px_0_rgba(0,0,0,0.2)] hover:bg-[#166534] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] disabled:cursor-not-allowed disabled:opacity-50">
         {label ?? t("lessonCheckMyAnswer")}
       </button>
     </div>
@@ -64,8 +64,8 @@ export function EnglishReadingResponseField({ id, name, label, rows = 4, placeho
   const checked = Boolean(check && value.trim());
   const correct = value.trim() === check?.expectedAnswer;
   return (
-    <div className="space-y-2">
-      <label htmlFor={id} className="block text-sm font-medium leading-5 text-[#333] sm:text-base">
+    <div className="space-y-2 text-lg leading-6 text-[#333]">
+      <label htmlFor={id} className="block font-medium">
         {label}{direction?.inline ? <>{" "}{lengthText}</> : null}
         {check ? <>{" "}<span className="text-sm font-normal text-[#333]/60">{t("lessonPastePassageExactly")}</span></> : null}
       </label>
@@ -76,7 +76,7 @@ export function EnglishReadingResponseField({ id, name, label, rows = 4, placeho
         aria-invalid={check ? checked && !correct : undefined}
         name={name}
         rows={rows}
-        placeholder={placeholder}
+        placeholder={placeholder ?? (check ? t("lessonEssayExcerpt.placeholder") : undefined)}
         value={value}
         onPaste={check ? (event) => {
           const text = event.clipboardData.getData("text/plain").trim();
@@ -86,9 +86,9 @@ export function EnglishReadingResponseField({ id, name, label, rows = 4, placeho
           onChange(text);
         } : undefined}
         onChange={(event) => onChange(event.target.value)}
-        className="min-h-28 w-full resize-y overscroll-y-contain rounded-xl border border-[#AABBC8] bg-white p-4 text-base leading-6 text-[#333] outline-none transition placeholder:text-[#6B7280] focus-visible:ring-2 focus-visible:ring-[#045E96]"
+        className={`mt-6 block w-full resize-y overscroll-y-contain rounded-3xl border-2 border-[#BFD7EB] bg-white p-5 text-lg leading-6 outline-none placeholder:text-[#333]/60 focus-visible:ring-2 focus-visible:ring-[#045E96] sm:mt-10 ${check ? "min-h-[9.375rem]" : name === "firstIdea" ? "min-h-[10.5625rem]" : "min-h-60"}`}
       />
-      <p className="text-right text-sm text-[#555]">
+      <p className="text-end text-base text-[#333]/60">
         {t("lessonWordCount", { count: countWords(value) })}
       </p>
       {check ? (
@@ -113,7 +113,6 @@ type ChoiceProps = {
   prompt: ReactNode;
   options: readonly string[];
   optionLanguage?: string;
-  largeOptions?: boolean;
   selected: string;
   onSelect: (index: number, checked: boolean) => void;
 } & (
@@ -131,7 +130,7 @@ type ChoiceProps = {
 
 export function EnglishReadingChoice(props: ChoiceProps) {
   const t = useTranslations("learning.home");
-  const { name, prompt, options, optionLanguage = "en", largeOptions, selected, onSelect } = props;
+  const { name, prompt, options, optionLanguage = "en", selected, onSelect } = props;
   const grading = props.correctAnswer === undefined ? null : props;
   const requireCheck = grading?.requireCheck;
   const selectedIndices = selected.split(",");
@@ -140,29 +139,27 @@ export function EnglishReadingChoice(props: ChoiceProps) {
   const checked = selected !== "" && grading?.checkedValue === selected;
   const feedback = correct ? grading?.correctFeedback : grading?.incorrectFeedback;
   const message = feedback ?? t(correct ? "lessonCorrectAnswer" : "lessonTryAgain");
-  const optionSizeClass = largeOptions
-    ? "min-h-[3.75rem] rounded-2xl border-2 px-5 py-4 text-base leading-6"
-    : `rounded-xl border px-4 text-sm ${requireCheck ? "min-h-[3.75rem] py-2 leading-5 [@media(max-height:900px)]:min-h-11" : "min-h-12 py-3 leading-6"}`;
+  const optionSizeClass = "min-h-[3.75rem] rounded-2xl border-2 px-5 py-4 text-base leading-6 [overflow-wrap:anywhere]";
   const optionStyle = (isSelected: boolean) => {
     if (requireCheck && checked && isSelected) {
-      return correct ? "border-[#15803D] bg-[#D7FCE3] text-[#15803D]" : "border-[#E45C44] bg-[#FF8E7D]/10 text-[#E45C44]";
+      return correct ? "border-[#15803D]/50 bg-[#D7FCE3] text-[#15803D]" : "border-[#E45C44] bg-[#FF8E7D]/10 text-[#E45C44]";
     }
     return !requireCheck && isSelected ? "border-[#045E96] bg-[#DCEBFA] text-[#333]" : "border-[#BFD7EB] bg-[#EDF4FC] text-[#333]";
   };
   return (
-    <fieldset>
-      <legend className={`text-[#333] ${requireCheck ? "mb-6 font-medium [@media(max-height:900px)]:mb-3" : "mb-5 font-semibold"}`}>
+    <fieldset className="min-w-0">
+      <legend className="mb-10 max-w-full text-lg font-medium leading-6 text-[#333] [@media(max-height:900px)]:mb-5">
         {typeof prompt === "string" ? <span lang="en">{prompt}</span> : prompt}
       </legend>
-      <div className={`grid ${requireCheck ? "gap-5 [@media(max-height:900px)]:gap-2.5" : "gap-4"}`}>
+      <div className="grid gap-5 [@media(max-height:900px)]:gap-3">
       {options.map((option, index) => (
-        <label key={option} className={`flex cursor-pointer items-center ${requireCheck ? "gap-6 [@media(max-height:900px)]:gap-4" : "gap-4"}`}>
+        <label key={option} className="flex min-w-0 cursor-pointer items-center gap-3 sm:gap-6">
           <input
             type={allowMultiple ? "checkbox" : "radio"}
             name={name}
             checked={selectedIndices.includes(String(index))}
             onChange={(event) => onSelect(index, event.target.checked)}
-            className={`shrink-0 accent-[#045E96] ${largeOptions ? "size-5" : "size-4"}`}
+            className={`size-5 shrink-0 cursor-pointer accent-[#045E96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#045E96] ${allowMultiple ? "" : "appearance-none rounded-full border-[1.5px] border-[#717182] bg-white checked:border-[5px] checked:border-[#045E96] hover:border-[#045E96] forced-colors:appearance-auto"}`}
           />
           <span lang={optionLanguage} className={`flex min-w-0 flex-1 items-center ${optionSizeClass} ${optionStyle(selectedIndices.includes(String(index)))}`}>
             {requireCheck || !grading ? `${String.fromCharCode(65 + index)}. ` : ""}{option}

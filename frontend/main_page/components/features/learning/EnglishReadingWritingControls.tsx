@@ -37,17 +37,18 @@ export function EnglishReadingSentenceFrames({ frames, label }: { frames: readon
 type WritingInputProps = Omit<ComponentPropsWithRef<"textarea">, "className"> & {
   reflection?: boolean;
   tableCell?: boolean;
+  shortResponse?: boolean;
 };
 
-export function EnglishReadingWritingInput({ reflection, tableCell, ...props }: WritingInputProps) {
-  const sizeClass = tableCell ? "min-h-[6.75rem] rounded-xl p-3"
-    : `rounded-3xl p-5 ${reflection ? "min-h-[8.5rem] sm:text-lg" : "min-h-[9.375rem] lg:text-lg"}`;
+export function EnglishReadingWritingInput({ reflection, tableCell, shortResponse, ...props }: WritingInputProps) {
+  const sizeClass = tableCell ? "min-h-[6.875rem] rounded-xl p-3 text-lg"
+    : `rounded-3xl p-5 text-lg ${reflection ? "min-h-[8.5rem]" : shortResponse ? "min-h-60" : "min-h-[9.375rem]"}`;
 
   return (
     <textarea
       rows={4}
       {...props}
-      className={`block w-full resize-y overscroll-y-contain border-2 border-[#BFD7EB] bg-white text-base leading-6 outline-none placeholder:text-[#333]/60 focus-visible:ring-2 focus-visible:ring-[#045E96] ${sizeClass}`}
+      className={`block w-full resize-y overscroll-y-contain border-2 border-[#BFD7EB] bg-white leading-6 outline-none placeholder:text-[#333]/60 focus-visible:ring-2 focus-visible:ring-[#045E96] ${sizeClass}`}
     />
   );
 }

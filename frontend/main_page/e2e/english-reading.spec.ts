@@ -10,11 +10,7 @@ import type { ReadingRecord } from "../services/readingProgress";
 
 const units: EnglishReadingCourseUnit[] = JSON.parse(readFileSync("../../backend/api/config/english_reading_course.json", "utf8"));
 
-function canSkipIncompleteActivities(): boolean {
-  // CI restores only the standalone build used by the Playwright server.
-  const { config } = JSON.parse(readFileSync(".next/standalone/.next/required-server-files.json", "utf8"));
-  return config.env.learning_skip === "true";
-}
+const skipPages = new WeakSet<Page>();
 
 const endpoint = "**/api/user/learning/english-reading-writing/course";
 const path = "/learning/english-reading-writing";
@@ -42,6 +38,14 @@ test("every lesson follows the same activity sequence and numbering as 1.1", () 
     }
   }
 });
+
+async function expectActivityHeading(heading: Locator) {
+  await expect(heading).toBeVisible();
+  await expect(heading).toHaveCSS("font-size", "20px");
+  await expect(heading).toHaveCSS("line-height", "25px");
+  await expect(heading).toHaveCSS("font-weight", "700");
+  await expect(heading).toHaveCSS("color", "rgb(4, 94, 150)");
+}
 
 async function startSection(page: Page, step: number, copy = t) {
   const start = page.getByRole("button", { name: copy.lessonCoverStart, exact: true });
@@ -80,6 +84,7 @@ test.beforeEach(async ({ page }) => {
       return route.fulfill({ status: 409, json: {} });
     }
     const record: ReadingRecord = previous ?? { lesson, revision: 0, preferred: path, active: null, completed: [], sessions: {}, grades: {} };
+    record.learningSkip = skipPages.has(page);
     record.revision++;
     record.preferred = path;
     if (action === "start" && !record.completed.includes(path)) record.active = path;
@@ -97,6 +102,36 @@ test.beforeEach(async ({ page }) => {
 const lockedCourse = units.map(unit => unit.number === 1
   ? { ...unit, locked: false }
   : { ...unit, locked: true, lessons: unit.lessons.map(({ number, titleKey, durationA }) => ({ number, titleKey, durationA })) });
+
+test("Learning Hub counts lessons once across paths without showing flash cards", async ({ page }) => {
+  const rows = units[0].lessons.map(({ number }) => ({
+    lesson: number, completed: [] as string[], active: "A", preferred: "A", revision: 1,
+  }));
+  await page.route("**/english-reading-writing/progress", route => route.fulfill({ json: rows }));
+  const progress = page.getByRole("progressbar", { name: new RegExp(t.englishReadingWritingCourseTitle) });
+  await page.goto("/en/learning");
+  await expect(progress).toHaveAttribute("aria-valuenow", "0");
+  await expect(page.getByText(t.flashCards.empty)).toHaveCount(0);
+  rows[0].completed.push("A", "B");
+  rows[1].completed.push("B");
+  await page.reload();
+  await expect(progress).toHaveAttribute("aria-valuenow", "22");
+  await expect(page.getByRole("heading", { name: t.flashCards.title })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: t.flashCards.start })).toHaveCount(0);
+});
+
+test("Chinese Study Tools only shows the tutor after completing every reading lesson", async ({ page }) => {
+  const home = zh.learning.home;
+  await completedLessons(page, ...units.flatMap(unit => unit.lessons.map(lesson => lesson.number)));
+  await page.goto("/zh/learning");
+  await expect(page.getByRole("progressbar", { name: new RegExp(home.englishReadingWritingCourseTitle) })).toHaveAttribute("aria-valuenow", "100");
+  const tools = page.getByRole("region", { name: home.studyToolsHeading });
+  await expect(tools.getByRole("article")).toHaveCount(1);
+  await expect(tools.getByRole("button", { name: home.studyTools.ai.open })).toBeEnabled();
+  await expect(tools.getByText(home.flashCards.title)).toHaveCount(0);
+  await page.setViewportSize({ width: 768, height: 1024 });
+  expect(await tools.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
 
 test("Save & Exit before starting remembers a preference without locking the lesson", async ({ page }) => {
   await page.route(endpoint, route => route.fulfill({ json: lockedCourse }));
@@ -175,6 +210,115 @@ test("a failed save keeps the locked lesson open and allows retry", async ({ pag
   await expect(page.getByRole("heading", { name: t.lessonThinkAboutIt })).toBeVisible();
 });
 
+async function mockResumedPathA(page: Page, activity: string, answers: Record<string, string> = {}) {
+  const record: ReadingRecord = {
+    lesson: "1.1", preferred: "A", active: "A", revision: 1, completed: [], grades: {},
+    sessions: { A: {
+      version: 1, activity, furthest: activity, screen: "third", cover: false, intro: 0,
+      annotations: [], essayAnnotations: [], formatting: "", answers, revising: false,
+    } },
+  };
+  await page.route(endpoint, route => route.fulfill({ json: lockedCourse }));
+  await page.route("**/english-reading-writing/progress", route => route.fulfill({ json: [record] }));
+  await page.route("**/english-reading-writing/progress/1.1", route => route.fulfill({ json: record }));
+}
+
+for (const [choice, last] of [[t.learningPathAButton, 31], [t.learningPathBButton, 44]] as const) {
+  test(`server skip lets ${choice} finish without answers and unlocks the next lesson`, async ({ page }) => {
+    skipPages.add(page);
+    await page.route(endpoint, route => route.fulfill({ json: lockedCourse }));
+    await page.goto("/en" + path);
+    await page.getByRole("button", { name: t.startLearning, exact: true }).click();
+    await startSection(page, 0);
+    await page.getByText(choice, { exact: true }).click();
+    const next = page.getByRole("button", { name: t.lessonNextStep, exact: true });
+    await next.click();
+    await next.click();
+    await startSection(page, 1);
+    await page.locator("footer button[aria-expanded]").click();
+    await page.getByRole("button", { name: `Question ${last}`, exact: true }).click();
+    await page.getByRole("button", { name: t.lessonFinish, exact: true }).click();
+    await page.getByRole("button", { name: t.lessonReturnHome, exact: true }).click();
+    await expect(page.getByRole("button", { name: /Making of a Scientist/ })).toBeEnabled();
+  });
+}
+
+test("without server skip the final self assessment is required", async ({ page }) => {
+  await mockResumedPathA(page, "selfAssessment");
+  await page.goto("/en" + path);
+  await page.getByRole("button", { name: t.continueLearning, exact: true }).click();
+  await expect(page.getByRole("button", { name: t.lessonFinish, exact: true })).toBeDisabled();
+});
+
+test("reflection keeps the first answer and the student's explanation separate", async ({ page }) => {
+  const first = "Predictions must be testable.";
+  const draft = "I still think a prediction needs a fair test.";
+  await mockResumedPathA(page, "reflection", { "A.firstIdea": first, "A.reflection": draft });
+  await page.goto("/en" + path);
+  await page.getByRole("button", { name: t.continueLearning, exact: true }).click();
+  await expect(page.getByText(first, { exact: true })).toHaveCSS("min-height", "136px");
+  const guidance = page.getByText(t.lessonReflectionActivity.keepGuidance, { exact: true });
+  await expect(guidance).toBeHidden();
+  await page.getByText(t.lessonReflectionActivity.keepAnswer, { exact: true }).click();
+  await expect(guidance).toBeVisible();
+  await expect(page.getByRole("textbox")).toHaveValue(draft);
+  await page.getByRole("button", { name: t.lessonNextStep, exact: true }).click();
+  const heading = page.getByRole("heading", { name: /Activity 8\.2:/ });
+  await expectActivityHeading(heading);
+});
+
+test("matching lines stay centered when definitions wrap and the panel resizes", async ({ page, isMobile }) => {
+  const lesson = units[0].lessons[0];
+  if (!hasEnglishReadingLessonContent(lesson)) throw new Error("Missing lesson 1.1");
+  await mockResumedPathA(page, "vocabularyMatch");
+  if (!isMobile) await page.setViewportSize({ width: 1920, height: 1157 });
+  await page.goto("/en" + path);
+  await page.getByRole("button", { name: t.continueLearning, exact: true }).click();
+  const questions = page.getByRole("region", { name: t.lessonQuestionPanel });
+  const choice = (text: string) => questions.getByRole("button").filter({ has: page.getByText(text, { exact: true }) });
+  const term = choice(lesson.vocabularyMatching.terms[0]);
+  const definition = choice(lesson.vocabularyMatching.definitions[1]);
+  await term.click();
+  await definition.click();
+  const line = questions.locator("svg line");
+  const offset = async (item: Locator, endpoint: "y1" | "y2") => {
+    const center = await item.locator("span[aria-hidden]").evaluate(el => {
+      const box = el.getBoundingClientRect();
+      return box.top + box.height / 2;
+    });
+    return Math.abs(center - await line.evaluate((el, key) =>
+      el.closest("svg")!.getBoundingClientRect().top + Number(el.getAttribute(key)), endpoint));
+  };
+  for (const width of isMobile ? [390, 360] : [1920, 1152, 820]) {
+    await page.setViewportSize({ width, height: 1157 });
+    await expect.poll(() => offset(term, "y1")).toBeLessThan(1);
+    await expect.poll(() => offset(definition, "y2")).toBeLessThan(1);
+    expect(await questions.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  }
+});
+
+test("Path A Step 7 restores the formatted interpretation without showing the Step 1 answer", async ({ page, isMobile }) => {
+  if (!isMobile) await page.setViewportSize({ width: 820, height: 1180 });
+  const copy = zh.learning.home;
+  const first = "An idea should be testable.";
+  const draft = "Evidence can change a theory.";
+  await mockResumedPathA(page, "interpretationWriting", {
+    "A.firstIdea": first, "A.interpretationWriting": draft,
+    "A.interpretationWriting.formatting": JSON.stringify([{ tag: "B", children: [draft] }]),
+  });
+  await page.goto("/zh" + path);
+  await page.getByRole("button", { name: copy.continueLearning, exact: true }).click();
+  await expect(page.getByRole("group", { name: copy.initialEssay.toolbar.label })).toBeVisible();
+  await expect(page.getByText(first, { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: copy.lessonInterpretationWriting.heading, exact: true })).toBeVisible();
+  await expect(page.getByText(copy.lessonInterpretationWriting.authorStates, { exact: true })).toBeVisible();
+  await expect(page.getByText(/120–180 个单词/)).toBeVisible();
+  const editor = page.getByRole("textbox");
+  await expect(editor.locator("b")).toHaveText(draft);
+  await expect(editor).toHaveText(draft);
+  await expect(editor).toHaveAccessibleName(/.+/);
+});
+
 test("Path B shows the localized activity heading and exits from the question footer", async ({ page, isMobile }) => {
   if (!isMobile) await page.setViewportSize({ width: 820, height: 1180 });
   const copy = zh.learning.home;
@@ -191,8 +335,11 @@ test("Path B shows the localized activity heading and exits from the question fo
   await expect(page.locator("footer button[aria-expanded]")).toHaveCount(0);
   await page.getByRole("button", { name: copy.lessonNextStep, exact: true }).click();
   await startSection(page, 1, zh.learning.home);
-  await expect(page.getByRole("button", { name: copy.lessonMarkForReview })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "活动 1.1：展开论证", exact: true })).toBeVisible();
+  const review = page.getByRole("button", { name: copy.lessonMarkForReview });
+  await expect(review).toHaveAttribute("aria-pressed", "false");
+  await review.click();
+  await expect(review).toHaveAttribute("aria-pressed", "true");
+  await expectActivityHeading(page.getByRole("heading", { name: "活动 1.1：展开论证", exact: true }));
   const essay = page.getByRole("textbox", { name: copy.lessonEssayResponseLabel });
   await essay.fill("An unfinished argument.");
   await expect(page.locator("footer button[aria-expanded]")).toBeVisible();
@@ -200,12 +347,14 @@ test("Path B shows the localized activity heading and exits from the question fo
   await expect(page.getByRole("button", { name: copy.continueLearning })).toBeVisible();
   await page.getByRole("button", { name: copy.continueLearning }).click();
   await expect(essay).toHaveText("An unfinished argument.");
+  await expect(review).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("radio", { name: copy.learningPathAButton })).toHaveCount(0);
   await page.getByRole("button", { name: copy.lessonSaveExit }).click();
   await expect(page.getByRole("button", { name: copy.continueLearning })).toBeVisible();
 });
 
 test("essay instructions scroll the page while the editor keeps wheel scrolling inside", async ({ page, isMobile }) => {
+  skipPages.add(page);
   if (!isMobile) await page.setViewportSize({ width: 1280, height: 650 });
   await page.route(endpoint, route => route.fulfill({ json: lockedCourse }));
   await page.goto("/en" + path);
@@ -217,6 +366,8 @@ test("essay instructions scroll the page while the editor keeps wheel scrolling 
   await next.click();
   await startSection(page, 1);
   const editor = page.getByRole("textbox", { name: t.lessonEssayResponseLabel });
+  await expectActivityHeading(page.getByRole("heading", { name: "Activity 1.1: Develop Your Argument", exact: true }));
+  await expect(editor).toHaveCSS("font-size", "18px");
   const instructions = page.getByText(t.initialEssay.prompt, { exact: true });
   const panel = page.locator("section[tabindex]").filter({ has: editor });
   await expect(instructions).toBeVisible();
@@ -236,7 +387,7 @@ test("essay instructions scroll the page while the editor keeps wheel scrolling 
     expect(await page.evaluate(() => window.scrollY)).toBe(position);
   }
 
-  if (canSkipIncompleteActivities()) {
+  {
     const original = await panel.locator("blockquote").innerText();
     const draft = "A theory should make predictions that can be tested. ".repeat(35).trim();
     await editor.fill(draft);
@@ -253,6 +404,7 @@ test("essay instructions scroll the page while the editor keeps wheel scrolling 
 
     await next.click(); // Revisit the original essay
     const questions = page.getByRole("region", { name: t.lessonQuestionPanel });
+    await expectActivityHeading(questions.getByRole("heading", { name: /^Activity 7\.1:/ }));
     const preview = questions.getByRole("region", { name: t.lessonOriginalEssay });
     await expect(preview).toHaveText(draft);
     await expect(preview).toHaveCSS("overflow-y", "auto");
@@ -292,6 +444,7 @@ test("essay instructions scroll the page while the editor keeps wheel scrolling 
 
     await next.click(); // Author's example
     await next.click(); // Comparison table
+    await expect(questions.getByText(`Question 3: ${t.lessonCompareExamples.title}`, { exact: true })).toBeVisible();
     await expect(questions.getByText(t.lessonCompareExamples.tip)).toHaveCount(1);
     const picker = page.locator("footer button[aria-expanded]");
     for (const [local, number] of [["1A", "38A"], ["1B", "38B"], ["2A", "39A"], ["2B", "39B"], ["3", "40"]]) {
@@ -343,6 +496,8 @@ test("essay instructions scroll the page while the editor keeps wheel scrolling 
     await next.click();
     await expect(questions.getByRole("heading", { name: t.lessonComparisonWriting.discoveryHeading })).toHaveCount(0);
     await expect(picker).toHaveText("Question 41 of 44");
+    await expect(questions.getByRole("group", { name: t.initialEssay.toolbar.label })).toBeVisible();
+    await expect(questions.getByRole("textbox")).toBeEmpty();
     const comparisonHint = questions.getByText(/Use your earlier answers to plan your comparison/);
     await expect(comparisonHint).toBeHidden();
     await questions.locator("summary").filter({ hasText: t.lessonWritingTip }).click();
@@ -421,7 +576,7 @@ for (const short of [false, true]) {
     await expect(page.getByText(lesson.beforeReading.intro, { exact: true })).toHaveCount(0);
     await expect(page.getByText(t.lessonImagineScenario, { exact: true })).toHaveCount(0);
     await expect(scenario).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: t.lessonActivities.predict, level: 2 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: `Question 2: ${t.lessonActivities.predict}`, exact: true, level: 2 })).toBeVisible();
     await expect(page.getByText(lesson.beforeReading.initialPrompt)).toBeVisible();
     await expect(page.getByText("Write 1–2 sentences explaining your thinking.", { exact: true })).toBeVisible();
     await expect(page.getByText(/Response Length:/)).toHaveCount(0);
@@ -471,7 +626,10 @@ for (const short of [false, true]) {
   });
 }
 
-test("evidence is checked on paste and short answers require passing feedback for the current draft", async ({ page }) => {
+for (const skipIncomplete of [false, true]) {
+test(skipIncomplete ? "skip allows unchecked evidence and short answers" :
+  "evidence is checked on paste and short answers require passing feedback for the current draft", async ({ page }) => {
+  if (skipIncomplete) skipPages.add(page);
   const course = structuredClone(lockedCourse);
   const lesson = course[0].lessons[0];
   if (!("beforeReading" in lesson)) throw new Error("Missing lesson content");
@@ -535,7 +693,6 @@ test("evidence is checked on paste and short answers require passing feedback fo
   await startSection(page, 2);
   await next.click();
   await next.click();
-  const skipIncomplete = canSkipIncompleteActivities();
   if (!skipIncomplete) {
     await next.click();
     const reminder = page.getByRole("dialog", { name: t.lessonAnnotationsRequiredTitle });
@@ -553,14 +710,27 @@ test("evidence is checked on paste and short answers require passing feedback fo
   await next.click(); // Third reading
   await next.click(); // Vocabulary introduction
   await startSection(page, 3);
-  await expect(page.getByRole("heading", { name: "Activity 3.1: Vocabulary in Context", exact: true })).toBeVisible();
+  await expectActivityHeading(page.getByRole("heading", { name: "Activity 3.1: Vocabulary in Context", exact: true }));
   for (const [index, item] of lesson.vocabularyQuestions.entries()) {
     await next.click();
     await expect(page.getByRole("heading", { name: "Activity 3.1: Vocabulary in Context", exact: true })).toBeVisible();
-    await expect(page.getByText(`Question ${index + 1}: ${item.term}.`, { exact: true })).toBeVisible();
+    const questionTitle = page.getByText(`Question ${index + 1}: ${item.term}.`, { exact: true });
+    await expect(questionTitle).toBeVisible();
+    await expect(questionTitle).toHaveCSS("font-size", "18px");
+    await expect(questionTitle).toHaveCSS("color", "rgb(4, 94, 150)");
+    const heading = page.getByRole("heading", { name: "Activity 3.1: Vocabulary in Context", exact: true });
+    await expectActivityHeading(heading);
+    const option = page.getByText(`A. ${item.options[0]}`, { exact: true });
+    await expect(option).toHaveCSS("font-size", "16px");
+    await expect(option).toHaveCSS("line-height", "24px");
+    await expect(option).toHaveCSS("border-radius", "16px");
+    await expect(check).toHaveCSS("font-size", "16px");
     await expect(page.locator("footer button[aria-expanded]")).toBeVisible();
     await expect(page.getByRole("button", { name: t.lessonSaveExit })).toBeVisible();
     if (index === 0) {
+      const flagBox = (await flag.boundingBox())!;
+      const titleBox = (await questionTitle.boundingBox())!;
+      expect(Math.abs(flagBox.y + flagBox.height / 2 - titleBox.y - titleBox.height / 2)).toBeLessThan(2);
       await flag.click();
       await expect(flag).toHaveAttribute("aria-pressed", "true");
     } else if (index === 1) {
@@ -580,14 +750,15 @@ test("evidence is checked on paste and short answers require passing feedback fo
     const context = legend.getByText(item.sentence, { exact: true });
     await expect(context).toHaveCSS("font-weight", "400");
     await expect(context.locator("strong")).toHaveText(item.question.match(/“([^”]+)”/)![1]);
-    await expect(context.locator("strong")).toHaveCSS("font-weight", "700");
-    await expect(legend.getByText(item.question, { exact: true })).toHaveCSS("font-weight", "700");
+    await expect(context).toHaveCSS("font-size", "18px");
+    await expect(context.locator("strong")).toHaveCSS("font-weight", "400");
+    await expect(legend.getByText(item.question, { exact: true })).toHaveCSS("font-weight", "500");
     await page.getByRole("radio", { name: item.options[item.correctIndex] }).check();
     await check.click();
   }
   await next.click(); // Matching
-  await expect(page.getByRole("heading", { name: "Activity 3.2: Match the Vocabulary", exact: true })).toBeVisible();
-  await expect(page.getByText("Match each word or phrase with its meaning.", { exact: true })).toHaveCSS("font-weight", "700");
+  await expectActivityHeading(page.getByRole("heading", { name: "Activity 3.2: Match the Vocabulary", exact: true }));
+  await expect(page.getByText("Match each word or phrase with its meaning.", { exact: true })).toHaveCSS("font-weight", "500");
   await expect(page.getByText("Use what you learned from the previous questions.", { exact: true })).toHaveCSS("font-weight", "400");
   const back = page.getByRole("button", { name: t.lessonBack, exact: true });
   const saveExit = page.getByRole("button", { name: t.lessonSaveExit });
@@ -601,7 +772,7 @@ test("evidence is checked on paste and short answers require passing feedback fo
   await next.click(); // Central idea introduction
   await startSection(page, 4);
   await expect(page.getByRole("heading", { name: t.lessonCentralIdeaStepTitle, exact: true })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Activity 4.1: Identify the Central Idea", exact: true })).toBeVisible();
+  await expectActivityHeading(page.getByRole("heading", { name: "Activity 4.1: Identify the Central Idea", exact: true }));
   await expect(page.getByRole("heading", { name: t.lessonFindTheBigIdea })).toBeVisible();
   await next.click();
   const matching = page.getByRole("heading", { name: "Activity 3.2: Match the Vocabulary", exact: true });
@@ -620,7 +791,7 @@ test("evidence is checked on paste and short answers require passing feedback fo
   await startSection(page, 4);
   await next.click();
   const central = lesson.centralIdeaQuestion;
-  await expect(page.getByRole("heading", { name: "Activity 4.1: Identify the Central Idea", exact: true })).toBeVisible();
+  await expectActivityHeading(page.getByRole("heading", { name: "Activity 4.1: Identify the Central Idea", exact: true }));
   await page.getByText(central.options[central.correctIndex]).click();
   await check.click();
   await next.click();
@@ -628,9 +799,13 @@ test("evidence is checked on paste and short answers require passing feedback fo
   await input.fill("A theory must survive testing.");
   await next.click();
   await startSection(page, 5);
-  await expect(page.getByRole("heading", { name: "Activity 5.1: Find the Supporting Evidence", exact: true })).toBeVisible();
+  await expectActivityHeading(page.getByRole("heading", { name: "Activity 5.1: Find the Supporting Evidence", exact: true }));
   await next.click();
-  await expect(page.getByRole("heading", { name: "Activity 5.1: Find the Supporting Evidence", exact: true })).toBeVisible();
+  await expectActivityHeading(page.getByRole("heading", { name: "Activity 5.1: Find the Supporting Evidence", exact: true }));
+
+  await expect(input).toHaveCSS("font-size", "18px");
+  await expect(input).toHaveCSS("min-height", "150px");
+  await expect(input).toHaveCSS("border-radius", "24px");
   const paste = (text: string) => input.evaluate((el, value) => {
     const clipboardData = new DataTransfer();
     clipboardData.setData("text/plain", value);
@@ -679,6 +854,12 @@ test("evidence is checked on paste and short answers require passing feedback fo
   const example = page.getByText(t.lessonExampleResponse, { exact: true });
   await expect(page.getByText("Write 2–3 sentences.", { exact: true })).toBeVisible();
   await expect(input).toHaveCSS("overscroll-behavior-y", "contain");
+  if (skipIncomplete) {
+    await expect(next).toBeEnabled();
+    await next.click();
+    await expect(input).toHaveCount(0);
+    return;
+  }
   await input.fill("A tank is heated. Its pressure rises.");
   await expect(next).toBeDisabled();
   await check.click();
@@ -740,14 +921,42 @@ test("evidence is checked on paste and short answers require passing feedback fo
   await startSection(page, 7);
   await next.click();
   await expect(saveExit).toBeVisible();
+  const toolbar = page.getByRole("group", { name: t.initialEssay.toolbar.label });
+  await expect(toolbar).toBeVisible();
+  await expect(page.getByText("Predictions must be testable.", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Writing Prompt", exact: true })).toBeVisible();
+  await expect(page.getByText("The author states:", { exact: true })).toBeVisible();
+  await expect(page.locator("p").filter({ hasText: "Response Length: 120–180 words" })).toBeVisible();
+  const tip = page.locator("details").filter({ hasText: "Plan before you write." });
+  const toggle = tip.locator("summary");
+  await expect(toggle).toHaveCount(1);
+  await expect(tip.locator("ol")).toBeHidden();
+  await toggle.click();
+  await expect(tip.getByRole("heading", { name: t.lessonInterpretationWriting.criteria })).toBeVisible();
+  await expect(tip.locator("ol > li")).toHaveCount(4);
+  await expect(tip.getByRole("heading", { name: t.lessonInterpretationWriting.writingSupport })).toBeVisible();
+  await expect(tip.locator("ul > li")).toHaveCount(4);
+  await toggle.click();
+  await expect(tip.locator("ul")).toBeHidden();
+  await expect(input).toBeEmpty();
+  await input.fill("A prediction can fail.");
+  await input.selectText();
+  await toolbar.getByRole("button", { name: t.initialEssay.toolbar.bold }).click();
+  await expect(input.locator("b")).toHaveText("A prediction can fail.");
+  await input.fill("test ".repeat(181));
+  await expect(input).toHaveText("A prediction can fail.");
   await back.click();
   await expect(input).toHaveValue(reasoning);
   await next.click();
   await startSection(page, 7);
+  await next.click();
+  await expect(input.locator("b")).toHaveText("A prediction can fail.");
   await expect(saveExit).toBeVisible();
   await saveExit.click();
   await expect(page.getByRole("button", { name: t.continueLearning })).toBeVisible();
 });
+
+}
 
 test("course navigation preserves the header and sidebar even while lessons load", async ({ page, isMobile }) => {
   await page.goto("/en/learning");

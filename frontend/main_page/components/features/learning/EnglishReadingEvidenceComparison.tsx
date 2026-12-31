@@ -16,7 +16,7 @@ export default function EnglishReadingEvidenceComparison({ name, valueFor, onCha
   const captionId = `${id}-caption`;
 
   return (
-    <div className="space-y-6 text-base leading-6 text-[#333] sm:space-y-10 lg:text-lg">
+    <div className="space-y-6 text-base leading-6 text-[#333] sm:space-y-10 lg:text-lg/6">
       <div className="space-y-4">
         <div id={instructionsId} className="space-y-4">
           <p>{t("lessonCompareExamples.instructions")}</p>
@@ -27,19 +27,19 @@ export default function EnglishReadingEvidenceComparison({ name, valueFor, onCha
               </li>
             ))}
           </ul>
+        </div>
+        <EnglishReadingWritingTip label={t("lessonWritingTip")}>
+          <p className="mb-3">{t("lessonCompareExamples.tip")}</p>
           <EnglishReadingSentenceFrames
             frames={["myExample", "authorExample", "myReasoning", "authorReasoning"].map((frame) => t(`lessonCompareExamples.frames.${frame}`))}
           />
-        </div>
-        <EnglishReadingWritingTip label={t("lessonWritingTip")}>
-          <p>{t("lessonCompareExamples.tip")}</p>
         </EnglishReadingWritingTip>
       </div>
 
       <div role="region" aria-labelledby={captionId} tabIndex={0} className="overflow-x-auto scroll-ps-28 rounded-3xl border-2 border-[#BFD7EB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#045E96]">
         <table className="w-full min-w-[30rem] table-fixed border-separate border-spacing-0 text-start text-base leading-6 [&_tr>*]:border-e-2 [&_tr>*]:border-b-2 [&_tr>*]:border-[#BFD7EB] [&_tr>*:last-child]:border-e-0 [&_tbody_tr:last-child>*]:border-b-0">
           <caption id={captionId} className="sr-only">{t("lessonCompareExamples.title")}</caption>
-          <colgroup><col className="w-[21%]" /><col /><col /></colgroup>
+          <colgroup><col className="w-[20.7%]" /><col /><col /></colgroup>
           <thead className="bg-[#EDF4FC] text-[#045E96]">
             <tr>
               <th scope="col" className="sticky start-0 z-10 h-[4.5rem] bg-[#EDF4FC] p-4 font-medium">{t("lessonCompareExamples.comparisonColumn")}</th>

@@ -46,6 +46,7 @@ services:
       - PORT=8000
       - DEBUG=false
       - ENVIRONMENT=production
+      - LEARNING_SKIP=${LEARNING_SKIP:-false}
       - CORS_ORIGINS=http://localhost:3000,http://frontend:3000
       - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/main_page_db
       - REDIS_URL=redis://redis:6379/0

@@ -23,12 +23,12 @@ export default function EnglishReadingAnswerFeedback({ correct, title, message, 
   const colors = correct ? "bg-[#D7FCE3] text-[#15803D]" : "bg-[#FF8E7D]/10 text-[#E45C44]";
 
   return (
-    <div className={`grid min-h-[6.25rem] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-2xl px-4 py-4 sm:gap-x-5 sm:px-10 [@media(max-height:900px)]:min-h-[5.25rem] [@media(max-height:900px)]:py-3 ${colors}`}>
+    <div className={`grid min-h-[6.25rem] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-2xl px-4 py-4 sm:gap-x-5 sm:px-10 sm:py-2 [@media(max-height:900px)]:min-h-[5.25rem] [@media(max-height:900px)]:py-3 ${colors}`}>
       <div className="relative grid size-[60px] place-items-center">
         <Image src={`${assets}/feedback-icon-background.svg`} alt="" width={60} height={60} className="absolute inset-0" />
         <Image src={`${assets}/feedback-${variant}.svg`} alt="" width={24} height={24} className="relative" />
       </div>
-      <div className="min-w-0 space-y-1.5">
+      <div className="min-w-0 space-y-2">
         <p className="text-lg font-medium">{title ?? t(correct ? "lessonAnswerFeedbackCorrect" : "lessonAnswerFeedbackIncorrect")}</p>
         {message != null && <div lang={messageLanguage} className="text-base leading-snug">
           {typeof message === "string" ? <p>{message}</p> : message}

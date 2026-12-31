@@ -1,8 +1,10 @@
+import { activityHeadingClass } from "./englishReadingTypography";
 import Image from "next/image";
-import { useEffect, useId, useRef, useState, type Ref, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode, type Ref, type RefObject } from "react";
 import { useTranslations } from "next-intl";
 import { countEnglishReadingWords } from "@/lib/englishReadingQuestions";
 import { getAnnotationSegments, type PassageAnnotation } from "@/lib/englishReadingAnnotations";
+import { EnglishReadingWritingTip } from "./EnglishReadingWritingControls";
 import EnglishReadingSplitPane from "./EnglishReadingSplitPane";
 import styles from "./EnglishReadingWritingCourse.module.css";
 
@@ -55,12 +57,13 @@ export function EnglishReadingEssayPreview({ draft, contentRef, annotations, sel
   }, [annotations, draft, previewRef]);
 
   return draft.text.trim()
-    ? <div ref={previewRef} className={`text-base leading-6 text-[#333] ${essayFormattingClass} ${selectionClass}`} />
+    ? <div ref={previewRef} className={`text-lg leading-6 text-[#333] ${essayFormattingClass} ${selectionClass}`} />
     : <p className="text-[#555]">{t("lessonOriginalEssayEmpty")}</p>;
 }
 
 type Props = {
   headingRef: Ref<HTMLHeadingElement>;
+  reviewFlag: ReactNode;
   intro?: { heading: string; paragraphs: readonly string[] };
   statement: string;
   examples: string;
@@ -82,7 +85,7 @@ export function EnglishReadingInitialPrompt({ statement, examples }: Pick<Props,
   );
 }
 
-export default function EnglishReadingInitialEssay({ headingRef, intro, statement, examples, draft, onDraftChange }: Props) {
+export default function EnglishReadingInitialEssay({ headingRef, reviewFlag, intro, statement, examples, draft, onDraftChange }: Props) {
   const t = useTranslations("learning.home");
   const id = useId();
   const [guideWidth, setGuideWidth] = useState(51);
@@ -95,7 +98,7 @@ export default function EnglishReadingInitialEssay({ headingRef, intro, statemen
       onResize={setGuideWidth}
       dividerLabel={t("initialEssay.resizePanels")}
       passage={(
-        <section aria-labelledby={`${id}-guide`} tabIndex={0} className={`${panelClass} space-y-6 text-base leading-6 text-[#333] lg:flex-1 lg:rounded-bl-2xl lg:text-lg`}>
+        <section aria-labelledby={`${id}-guide`} tabIndex={0} className={`${panelClass} space-y-6 text-lg leading-6 text-[#333] lg:flex-1 lg:rounded-bl-2xl`}>
           <h2 id={`${id}-guide`} ref={headingRef} tabIndex={-1} className="text-xl font-bold text-[#045E96] outline-offset-4 sm:text-2xl">
             {intro?.heading ?? t("initialEssay.beforeReading")}
           </h2>
@@ -112,24 +115,25 @@ export default function EnglishReadingInitialEssay({ headingRef, intro, statemen
               ))}
             </ol>
           </div>
+          <EnglishReadingWritingTip label={t("initialEssay.support")}>
+            <h3 className="font-medium">{t("initialEssay.support")}</h3>
+            <ul className="mt-2 list-disc space-y-1 ps-5">
+              {writingStarters.map((item) => (
+                <li key={item}>{t.rich(`initialEssay.starters.${item}`, { strong: (text) => <strong className="font-semibold">{text}</strong> })}</li>
+              ))}
+            </ul>
+          </EnglishReadingWritingTip>
         </section>
       )}
     >
-      <section aria-labelledby={`${id}-response`} tabIndex={0} className={`${panelClass} flex flex-col gap-8 rounded-b-2xl border-t border-[#D7E4EE] text-base leading-6 text-[#333] lg:rounded-bl-none lg:border-t-0 lg:text-lg 2xl:gap-10 2xl:ps-[4.5rem]`}>
-        <div className="shrink-0 space-y-4">
+      <section aria-labelledby={`${id}-response`} tabIndex={0} className={`${panelClass} flex flex-col gap-8 rounded-b-2xl border-t border-[#D7E4EE] text-lg leading-6 text-[#333] lg:rounded-bl-none lg:border-t-0 2xl:gap-10 2xl:pt-[2.875rem] 2xl:ps-[4.5rem]`}>
+        <div className="shrink-0 space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-x-2">
-            <h2 id={`${id}-response`} className="font-medium text-[#045E96]">{t("lessonActivityTitle", { number: "1.1", title: t("lessonDevelopYourArgument") })}</h2>
+            <h2 id={`${id}-response`} className={activityHeadingClass}>{t("lessonActivityTitle", { number: "1.1", title: t("lessonDevelopYourArgument") })}</h2>
+            {reviewFlag}
           </div>
           <div id={id} className="space-y-6">
             <EnglishReadingInitialPrompt statement={statement} examples={examples} />
-            <details>
-              <summary className="cursor-pointer rounded-sm py-1 font-bold text-[#045E96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#045E96]">{t("initialEssay.support")}</summary>
-              <ul className="mt-2 list-disc space-y-1 ps-5">
-                {writingStarters.map((item) => (
-                  <li key={item}>{t.rich(`initialEssay.starters.${item}`, { strong: (text) => <strong className="font-semibold">{text}</strong> })}</li>
-                ))}
-              </ul>
-            </details>
           </div>
         </div>
         <div className="flex flex-1 flex-col gap-2.5">
@@ -143,9 +147,16 @@ export default function EnglishReadingInitialEssay({ headingRef, intro, statemen
   );
 }
 
-function EssayEditor({ draft, onDraftChange, promptId }: Pick<Props, "draft" | "onDraftChange"> & { promptId: string }) {
+export function EssayEditor({ draft, onDraftChange, promptId, labelledBy, inputRef, readOnly, acceptText }: Pick<Props, "draft" | "onDraftChange"> & {
+  promptId: string;
+  labelledBy?: string;
+  inputRef?: RefObject<HTMLDivElement>;
+  readOnly?: boolean;
+  acceptText?: (text: string) => boolean;
+}) {
   const t = useTranslations("learning.home");
-  const editorRef = useRef<HTMLDivElement>(null);
+  const localRef = useRef<HTMLDivElement>(null);
+  const editorRef = inputRef ?? localRef;
   const selectionRef = useRef<Range | null>(null);
   const initialDraft = useRef(draft);
   const [toolbar, setToolbar] = useState({ bold: false, italic: false, underline: false, undo: false, redo: false });
@@ -178,9 +189,15 @@ function EssayEditor({ draft, onDraftChange, promptId }: Pick<Props, "draft" | "
       document.removeEventListener("selectionchange", readSelection);
       editor.removeEventListener("input", readSelection);
     };
-  }, []);
+  }, [editorRef]);
 
   const saveDraft = (editor: HTMLDivElement) => {
+    if (readOnly) return;
+    if (acceptText && !acceptText(editor.innerText)) {
+      editor.replaceChildren(...(draft.content.length ? draft.content.map(node => node.cloneNode(true)) : [draft.text]));
+      window.getSelection()?.collapse(editor, editor.childNodes.length);
+      return;
+    }
     onDraftChange({
       text: editor.innerText,
       content: Array.from(editor.childNodes, (node) => node.cloneNode(true)),
@@ -225,7 +242,7 @@ function EssayEditor({ draft, onDraftChange, promptId }: Pick<Props, "draft" | "
       aria-label={t(`initialEssay.toolbar.${icon}`)}
       title={t(`initialEssay.toolbar.${icon}`)}
       aria-pressed={options?.pressed}
-      disabled={options?.disabled}
+      disabled={readOnly || options?.disabled}
       className={controlClass}
       onMouseDown={(event) => event.preventDefault()}
       onClick={action}
@@ -242,6 +259,7 @@ function EssayEditor({ draft, onDraftChange, promptId }: Pick<Props, "draft" | "
             aria-label={t("initialEssay.toolbar.size")}
             className="h-8 cursor-pointer appearance-none rounded pe-5 focus-visible:outline-2 focus-visible:outline-[#045E96]"
             value={fontSize}
+            disabled={readOnly}
             onChange={(event) => {
               const size = event.target.value as keyof typeof fontSizes;
               setFontSize(size);
@@ -269,18 +287,20 @@ function EssayEditor({ draft, onDraftChange, promptId }: Pick<Props, "draft" | "
         {!draft.text.trim() ? <span aria-hidden="true" className="pointer-events-none absolute start-5 top-5 text-lg text-[#333]/60">{placeholder}</span> : null}
         <div
           ref={editorRef}
-          contentEditable
+          contentEditable={!readOnly}
+          aria-readonly={readOnly}
           role="textbox"
-          aria-label={t("lessonEssayResponseLabel")}
+          aria-labelledby={labelledBy}
+          aria-label={labelledBy ? undefined : t("lessonEssayResponseLabel")}
           aria-describedby={promptId}
           aria-placeholder={placeholder}
           aria-multiline
-          className={`absolute inset-0 overflow-y-auto overscroll-y-contain rounded-b-[1.375rem] p-5 outline-none [scrollbar-gutter:stable] ${essayFormattingClass}`}
+          className={`absolute inset-0 overflow-y-auto overscroll-y-contain rounded-b-[1.375rem] p-5 text-lg leading-6 outline-none [scrollbar-gutter:stable] ${essayFormattingClass}`}
           onInput={(event) => saveDraft(event.currentTarget)}
           onPaste={(event) => {
             event.preventDefault();
+            if (readOnly) return;
             document.execCommand("insertText", false, event.clipboardData.getData("text/plain"));
-            saveDraft(event.currentTarget);
           }}
           onDrop={(event) => event.preventDefault()}
         />

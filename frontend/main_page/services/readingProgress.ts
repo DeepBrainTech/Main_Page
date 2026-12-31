@@ -4,6 +4,7 @@ import type { PassageAnnotation } from "@/lib/englishReadingAnnotations";
 import type { ShortAnswerResult, WritingFeedbackHistory } from "./englishReadingWritingApi";
 
 export type ReadingSummary = {
+  learningSkip?: boolean;
   lesson: string;
   revision: number;
   preferred: Path;

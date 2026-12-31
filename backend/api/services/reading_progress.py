@@ -1,5 +1,6 @@
 """One versioned record per student and lesson, with a single active path."""
 
+import os
 from datetime import datetime
 from typing import Literal
 
@@ -73,7 +74,11 @@ def validate_snapshot(lesson, path, state):
         raise HTTPException(422, "invalid_reading_snapshot")
 
 
-def check_completion(lesson, path, state, grades):
+def learning_skip_enabled() -> bool:
+    return os.getenv("LEARNING_SKIP", "").strip().lower() == "true"
+
+
+def check_completion(lesson, path, state, grades, *, skip=False):
     def answer(key):
         return state.answers.get(f"{path}.{key}", "").strip()
 
@@ -82,6 +87,8 @@ def check_completion(lesson, path, state, grades):
             raise HTTPException(422, "reading_incomplete")
 
     require(state.activity == "selfAssessment" and not state.cover and not state.intro)
+    if skip:
+        return
     require(len(answer("centralIdea").split()) >= 2)
     goals = (lesson["reflectionActivity"]["goals"] if path == "A"
              else lesson["pathB"]["essayComparison"]["selfAssessmentGoals"])
@@ -176,7 +183,8 @@ def change(db: Session, user_id, number, body):
             raise HTTPException(409, "reading_path_inactive")
         validate_snapshot(lesson, path, body.snapshot)
         if body.action == "complete":
-            check_completion(lesson, path, body.snapshot, row.grades.get(path, {}))
+            check_completion(lesson, path, body.snapshot, row.grades.get(path, {}),
+                             skip=learning_skip_enabled())
             row.completed = [*row.completed, path]
             row.active = None
         row.sessions = {**row.sessions, path: body.snapshot.model_dump()}

@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type Ref } from "react";
+import { activityHeadingClass } from "./englishReadingTypography";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useReadingAutosave } from "@/hooks/useReadingAutosave";
 import { restoreDraft, serializeDraft } from "@/lib/readingDraft";
@@ -14,7 +15,7 @@ import { applyPassageAnnotation, hasHighlightedSentence, type PassageAnnotation 
 import { EnglishReadingAnswerCheck, EnglishReadingCheckButton, EnglishReadingChoice, EnglishReadingResponseField } from "./EnglishReadingQuestionFields";
 import EnglishReadingAnnotationDialog from "./EnglishReadingAnnotationDialog";
 import EnglishReadingEvidenceComparison from "./EnglishReadingEvidenceComparison";
-import EnglishReadingInitialEssay, { type InitialEssayDraft } from "./EnglishReadingInitialEssay";
+import EnglishReadingInitialEssay, { EssayEditor, type InitialEssayDraft } from "./EnglishReadingInitialEssay";
 import EnglishReadingPlainEssay from "./EnglishReadingPlainEssay";
 import EnglishReadingEssayRevisit from "./EnglishReadingEssayRevisit";
 import EnglishReadingInitialEssayChecklist from "./EnglishReadingInitialEssayChecklist";
@@ -49,7 +50,6 @@ const READING_STEPS = [
   "buildYourInterpretation",
   "reflectOnYourLearning",
 ] as const;
-const allowIncompleteQuestionNavigation = process.env.learning_skip === "true";
 type Props = {
   lesson: EnglishReadingLesson;
   pathOverviewKey?: string;
@@ -76,6 +76,7 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
   const t = useTranslations("learning.home");
   const locale = useLocale();
   const idPrefix = useId();
+  const learningSkip = record.learningSkip === true;
   const locked = record.active ?? review;
   const [activePath, setActivePath] = useState<EnglishReadingPath>(locked ?? record.preferred);
   const saved = locked ? record.sessions[locked] : undefined;
@@ -83,7 +84,7 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
   const questions = useMemo(() => getEnglishReadingActivities(lesson, activePath), [lesson, activePath]);
   const resume = !review && saved ? questions.find(item => item.id === saved.activity) : undefined;
   const [showCover, setShowCover] = useState(resume ? saved!.cover : true);
-  const writingInputRef = useRef<HTMLTextAreaElement>(null);
+  const writingInputRef = useRef<HTMLDivElement>(null);
   const [currentStep, setCurrentStep] = useState(resume?.step ?? (locked ? 1 : 0));
   const [choosingPath, setChoosingPath] = useState(!locked && Boolean(lesson.pathB));
   const showLearningTarget = currentStep === 0 && !choosingPath;
@@ -144,6 +145,11 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
   const feedbackEndpoint = activePath === "A" ? lesson.interpretationWritingPrompt?.feedbackEndpoint
     : activePath === "B" ? lesson.pathB?.comparisonWritingPrompt?.feedbackEndpoint : undefined;
   const feedbackQuestionId = activePath === "B" ? "comparisonWriting" : "interpretationWriting";
+  const writingKey = `${activePath}.${feedbackQuestionId}`;
+  const writingFormatKey = `${writingKey}.formatting`;
+  const [writingContent, setWritingContent] = useState(() =>
+    answers[writingKey] === saved?.answers[writingKey] ? restoreDraft(answers[writingFormatKey]) : [],
+  );
   const writingFeedback = useEnglishReadingWritingFeedback(feedbackEndpoint, locale, activePath, grades?.writing,
     saved?.revising && !grades?.writing?.result.completed);
 
@@ -248,7 +254,7 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
     && Boolean(activeQuestion.prompt.feedbackEndpoint) && !showStepIntro;
   const markedForReview = answer(reviewKey) === "true";
   const toggleReview = () => persistAnswer(reviewKey, String(!markedForReview));
-  const reviewControls = currentStep === 1 ? null : { markedForReview, onToggleReview: toggleReview };
+  const reviewControls = currentStep === 1 && activePath === "A" ? null : { markedForReview, onToggleReview: toggleReview };
   const reviewFlag = reviewControls && <EnglishReadingReviewFlag marked={markedForReview} onToggle={toggleReview} />;
   const field = (id: string, label: string, {
     rows, placeholder, check, sentenceRange,
@@ -273,16 +279,12 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
 
   const renderWritingInput = (key: string, id: string, description: string, options?: {
     label?: string;
-    maxWords?: number;
-    readOnly?: boolean;
     shortAnswer?: boolean;
-    ref?: Ref<HTMLTextAreaElement>;
   }) => (
     <EnglishReadingWritingInput
-      ref={options?.ref}
       id={id}
       name={key}
-      readOnly={options?.readOnly}
+      shortResponse
       maxLength={options?.shortAnswer ? 2000 : undefined}
       aria-invalid={options?.shortAnswer ? shortResult?.passed === false : undefined}
       value={answer(answerKey(key))}
@@ -291,12 +293,6 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
       placeholder={t("lessonWritingResponsePlaceholder")}
       onChange={(event) => {
         const value = event.target.value;
-        const maxWords = options?.maxWords;
-        if (maxWords !== undefined) {
-          const exceedsLimit = countWords(value) > maxWords;
-          setWordLimitExceeded(exceedsLimit);
-          if (exceedsLimit) return;
-        }
         if (options?.shortAnswer && shortResult) {
           setShortResults(current => ({ ...current, [answerKey(key)]: undefined }));
         }
@@ -306,7 +302,7 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
   );
 
   const renderConnectQuestion = (question: string) => (
-    <strong className="font-bold">{t("lessonQuestionPrefix")}{" "}<span lang="en">{question}</span></strong>
+    <strong className="font-medium">{t("lessonQuestionPrefix")}{" "}<span lang="en">{question}</span></strong>
   );
 
   const renderWritingResponse = (key: string, response: EnglishReadingWritingResponse) => {
@@ -327,7 +323,7 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
       shortResult && !shortResult.passed ? `${id}-feedback` : null,
     ].filter(Boolean).join(" ");
     return (
-      <div className="space-y-6 text-base leading-6 text-[#333] sm:space-y-10 lg:text-lg">
+      <div className="space-y-6 text-lg leading-6 text-[#333] sm:space-y-10">
         <div className="space-y-4">
           {isFollowUp ? (
             <ol id={`${id}-statement`} className="list-decimal space-y-1 ps-5">
@@ -397,7 +393,7 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
   const renderReading = () => {
     if (readingScreen === "third") {
       return (
-      <section key="thirdReading" className="space-y-4 text-base leading-6 text-[#333] lg:text-lg">
+      <section key="thirdReading" className="space-y-4 text-lg leading-6 text-[#333]">
         <div className="flex items-start justify-between gap-3">
           <h2 ref={stepHeadingRef} tabIndex={-1} className="font-medium text-[#045E96] outline-offset-4">
             {t("lessonThirdReadingHeading")}
@@ -410,7 +406,7 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
       );
     }
     return readingScreen === "second" ? (
-      <section key="secondReading" className="space-y-4 text-base leading-6 text-[#333] lg:text-lg">
+      <section key="secondReading" className="space-y-4 text-lg leading-6 text-[#333]">
         <div className="flex items-start justify-between gap-3">
           <h2 ref={stepHeadingRef} tabIndex={-1} className="font-medium text-[#045E96] outline-offset-4">
             {t("lessonSecondReadingHeading")}
@@ -426,7 +422,7 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
         </ul>
       </section>
     ) : (
-      <div key="firstReading" className="space-y-10 text-base leading-6 text-[#333] lg:text-lg">
+      <div key="firstReading" className="space-y-10 text-lg leading-6 text-[#333]">
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-2">
             <p>{t("lessonReadingIntro")}</p>
@@ -461,6 +457,7 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
           statement={pathB.initial}
           examples={pathB.examples}
           draft={essayDraft}
+          reviewFlag={reviewFlag}
           onDraftChange={(draft) => {
             setEssayAnnotations((current) => current.length ? [] : current);
             setEssayDraft(draft);
@@ -495,60 +492,102 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
     const missingEssay = originalEssay !== undefined && !originalEssay.trim();
     const readyToCheck = !missingEssay && !readOnly && !checkedAnswer && wordCount >= minWords && wordCount <= maxWords;
     const summaryClass = "cursor-pointer rounded-sm py-1 font-bold text-[#045E96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#045E96]";
-    return (
-      <div key={key} className="space-y-6 text-base leading-6 text-[#333] sm:space-y-10 lg:text-lg">
-        <div className="space-y-4">
-          <details open>
-            <summary className={summaryClass}>{t("lessonInterpretationWriting.heading")}</summary>
-            <div className="mt-3 space-y-4">
-              {prompt.passageTitle ? (
-                <p id={`${id}-source`}>
-                  {t.rich("lessonComparisonWriting.compareWithPassage", {
-                    title: prompt.passageTitle,
-                    em: (title) => <em lang="en">{title}</em>,
-                  })}
-                </p>
-              ) : prompt.quote ? (
-                <>
-                  <p>{t("lessonInterpretationWriting.authorStates")}</p>
-                  <blockquote lang="en">{prompt.quote}</blockquote>
-                </>
-              ) : null}
-              <label htmlFor={id} lang="en" className="block font-bold">{prompt.question}</label>
-              <div id={`${id}-instructions`} lang="en" className="space-y-4">
-                {prompt.instructions.map((instruction) => <p key={instruction}>{instruction}</p>)}
-              </div>
-              <p id={`${id}-length`}>
-                {t.rich("lessonInterpretationWriting.responseLength", {
-                  range: prompt.wordRange.join("–"),
-                  strong: (text) => <strong>{text}</strong>,
-                })}
-              </p>
-              <EnglishReadingWritingTip tip={prompt.tip} />
-            </div>
-          </details>
-          <details>
-            <summary className={summaryClass}>{t("lessonInterpretationWriting.criteria")}</summary>
-            <ol className="mt-3 list-decimal space-y-2 ps-5" lang="en">
-              {prompt.criteria.map(({ title, description }) => (
-                <li key={title}><strong>{title}:</strong>{" "}{description}</li>
-              ))}
-            </ol>
-          </details>
-          <details>
-            <summary className={summaryClass}>{t("lessonInterpretationWriting.writingSupport")}</summary>
-            <ul className="mt-3 list-disc space-y-2 ps-5" lang="en">
-              {prompt.writingSupport.map(({ title, sentence }) => (
-                <li key={title}><strong>{title}:</strong>{" "}{sentence}</li>
-              ))}
-            </ul>
-          </details>
+    const interpretation = key === "interpretationWriting";
+    const criteria = (
+      <ol className="mt-3 list-decimal space-y-2 ps-5" lang="en">
+        {prompt.criteria.map(({ title, description }) => (
+          <li key={title}><strong>{title}:</strong>{" "}{description}</li>
+        ))}
+      </ol>
+    );
+    const starters = (
+      <ul className="mt-3 list-disc space-y-2 ps-5" lang="en">
+        {prompt.writingSupport.map(({ title, sentence }) => (
+          <li key={title}><strong>{title}:</strong>{" "}{sentence}</li>
+        ))}
+      </ul>
+    );
+    const question = (
+      <>
+        <p id={id} lang="en" className="font-bold">{prompt.question}</p>
+        <div id={`${id}-instructions`} lang="en" className={interpretation ? "space-y-6" : "space-y-4"}>
+          {prompt.instructions.map((instruction) => <p key={instruction}>{instruction}</p>)}
         </div>
+        <p id={`${id}-length`}>
+          {t.rich("lessonInterpretationWriting.responseLength", {
+            range: prompt.wordRange.join("–"),
+            strong: (text) => <strong>{text}</strong>,
+          })}
+        </p>
+      </>
+    );
+    return (
+      <div key={key} className="space-y-6 text-lg leading-6 text-[#333] sm:space-y-10">
+        {interpretation ? (
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <p>{t("lessonInterpretationWriting.authorStates")}</p>
+              {prompt.quote && <blockquote lang="en">{prompt.quote}</blockquote>}
+            </div>
+            {question}
+            <EnglishReadingWritingTip label={t("lessonWritingTip")}>
+              <p><strong>{t("lessonWritingTip")}:</strong>{" "}<span lang="en">{prompt.tip}</span></p>
+              <h3 className="mt-4 font-bold">{t("lessonInterpretationWriting.criteria")}</h3>
+              {criteria}
+              <h3 className="mt-4 font-bold">{t("lessonInterpretationWriting.writingSupport")}</h3>
+              {starters}
+            </EnglishReadingWritingTip>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <details open>
+              <summary className={summaryClass}>{t("lessonInterpretationWriting.heading")}</summary>
+              <div className="mt-3 space-y-4">
+                {prompt.passageTitle && (
+                  <p id={`${id}-source`}>
+                    {t.rich("lessonComparisonWriting.compareWithPassage", {
+                      title: prompt.passageTitle,
+                      em: (title) => <em lang="en">{title}</em>,
+                    })}
+                  </p>
+                )}
+                {question}
+                <EnglishReadingWritingTip tip={prompt.tip} />
+              </div>
+            </details>
+            <details>
+              <summary className={summaryClass}>{t("lessonInterpretationWriting.criteria")}</summary>
+              {criteria}
+            </details>
+            <details>
+              <summary className={summaryClass}>{t("lessonInterpretationWriting.writingSupport")}</summary>
+              {starters}
+            </details>
+          </div>
+        )}
         <div>
-          {renderWritingInput(key, id, `${prompt.passageTitle ? `${id}-source ` : ""}${id}-instructions ${id}-length`, { maxWords, readOnly, ref: writingInputRef })}
-          <div className="mt-2 flex flex-wrap justify-between gap-x-3 text-sm">
+          <EssayEditor
+            inputRef={writingInputRef}
+            labelledBy={id}
+            promptId={`${prompt.passageTitle ? `${id}-source ` : ""}${id}-instructions ${id}-length`}
+            readOnly={readOnly}
+            draft={{ text: draft, content: writingContent }}
+            acceptText={(text) => {
+              const exceedsLimit = countWords(text) > maxWords;
+              setWordLimitExceeded(exceedsLimit);
+              return !exceedsLimit;
+            }}
+            onDraftChange={({ text, content }) => {
+              setWritingContent(content);
+              const encoded = serializeDraft(content);
+              setAnswers(current => ({
+                ...current, [writingKey]: text, [writingFormatKey]: encoded.length <= 32000 ? encoded : "",
+              }));
+            }}
+          />
+          <div className="mt-2 flex flex-wrap justify-between gap-x-3 text-base">
             <p role="status" className="text-[#8B2B20]">{wordLimitExceeded ? t("lessonInterpretationWriting.wordLimit", { max: maxWords }) : null}</p>
-            <p className="text-[#555]">{t("lessonInterpretationWriting.wordCount", { count: wordCount, max: maxWords })}</p>
+            <p className="text-[#333]/60">{t("lessonInterpretationWriting.wordCount", { count: wordCount, max: maxWords })}</p>
           </div>
           {prompt.feedbackEndpoint ? (
             <>
@@ -589,7 +628,7 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
     const activity = (number: string, name: string) => t("lessonActivityTitle", { number, title: name });
     switch (step) {
       case 1:
-        return t("lessonActivities.predict");
+        return t("lessonNumberedQuestion", { number: 2, title: t("lessonActivities.predict") });
       case 3:
         return kind === "matching" ? activity("3.2", t("lessonVocabularyMatchHeading"))
           : activity("3.1", t("lessonActivities.context"));
@@ -605,7 +644,7 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
         return name ? activity(`6.${index + 1}`, name) : getStepTitle(step);
       }
       case 7:
-        if (activePath === "A") return t("lessonWritingResponseLabel");
+        if (activePath === "A") return t(kind === "interpretationWriting" ? "lessonInterpretationWriting.heading" : "lessonWritingResponseLabel");
         switch (id) {
           case "comparisonTable.0":
           case "comparisonTable.1":
@@ -649,44 +688,52 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
       : activeQuestion.kind === "authorResponse" && ["explainReasoning", "explainOwnReasoning", "identifyImprovement"].includes(id)
         ? t(`lessonAuthorResponse.${activeQuestion.topic}.title`) : null;
     const subtitle = reasoningTitle ? t("lessonNumberedQuestion", { number: reasoningNumber, title: reasoningTitle })
-      : step === 3 && kind === "choice" && title
+      : id === "vocabularyMatch" ? t("lessonVocabularyMatchHeading")
+      : id === "comparisonTable.0" || id === "comparisonTable.1" ? t("lessonQuestionNumber", { number: index + 1 })
+      : ((step === 3 && kind === "choice") || id.startsWith("evidence.")) && title
       ? t.rich("lessonQuestionTitle", {
         number: index + 1, title, english: (chunks) => <span lang="en">{chunks}</span>,
       })
-      : activeQuestion.kind === "compareExamples" ? t("lessonCompareExamples.title")
+      : id === "authorSupportingEvidence" ? t("lessonNumberedQuestion", { number: 2, title: t("lessonAuthorResponse.supportingEvidence.title") })
+      : activeQuestion.kind === "compareExamples" ? t("lessonNumberedQuestion", { number: 3, title: t("lessonCompareExamples.title") })
       : activeQuestion?.kind === "authorResponse" ? t(`lessonAuthorResponse.${activeQuestion.topic}.title`)
       : activeQuestion?.kind === "highlightEvidence" && !activeQuestion.prompt ? t("lessonAuthorResponse.findEvidence.title")
       : title && hasSubtaskTitle ? <span lang="en">{title}</span> : null;
+    const isQuestionLabel = step === 1 || (step === 7 && activePath === "A" && kind !== "interpretationWriting");
+    const headingStyle = isQuestionLabel
+      ? "min-w-0 break-words text-lg font-medium leading-6 outline-offset-4"
+      : activityHeadingClass;
     return (
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
-        <h2 ref={stepHeadingRef} tabIndex={-1} className="min-w-0 break-words py-2.5 text-lg font-medium leading-snug text-[#045E96] outline-offset-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[#045E96]">
+        <h2 ref={stepHeadingRef} tabIndex={-1} className={`${headingStyle} ${subtitle ? "basis-full mb-5 @lg:mb-7" : "flex-1"}`}>
           {heading}
         </h2>
+        {subtitle && <p className="min-w-0 flex-1 break-words text-lg font-medium leading-6">{subtitle}</p>}
         {reviewFlag}
-        {subtitle ? <p className="col-span-full break-words font-medium">{subtitle}</p> : null}
       </div>
     );
   };
   const isLastQuestion = activeQuestionIndex >= 0 && activeQuestionIndex === questions.length - 1;
   const firstUnchecked = questions.findIndex(item => isShortAnswer(item) && !shortResults[answerKey(item.id)]?.passed);
-  const lastNavigableQuestionIndex = allowIncompleteQuestionNavigation ? questions.length - 1
+  const lastNavigableQuestionIndex = learningSkip ? questions.length - 1
     : firstUnchecked < 0 ? furthestQuestionIndex : Math.min(furthestQuestionIndex, firstUnchecked);
   const writingHistory = writingFeedback.history;
-  const requiresRevision = isGradedWritingQuestion && Boolean(writingHistory?.latest && !writingHistory.completed);
+  const requiresRevision = !learningSkip && isGradedWritingQuestion && Boolean(writingHistory?.latest && !writingHistory.completed);
   const canRevise = requiresRevision && !writingFeedback.isRevising && !writingFeedback.submitting;
   const writingBlocksNext = isGradedWritingQuestion && (requiresRevision || writingFeedback.submitting);
   const questionComplete = activeQuestion && isEnglishReadingActivityComplete(
     activeQuestion, (id) => answer(answerKey(id)), writingHistory?.completed ?? false,
   );
-  const canGoNext = !waitingForPassageEnd && !writingBlocksNext && (!gradingShortAnswer || shortResult?.passed) && (currentStep === 0
-    || showWordBank || showStepLeadIn || questionComplete
-      || (allowIncompleteQuestionNavigation && activeQuestionIndex >= 0 && !isLastQuestion));
+  const canGoNext = !writingBlocksNext && (learningSkip || (
+    !waitingForPassageEnd && (!gradingShortAnswer || shortResult?.passed)
+    && (currentStep === 0 || showWordBank || showStepLeadIn || questionComplete)
+  ));
   const reviseWriting = () => {
     const latest = writingHistory?.latest;
     if (!canRevise || !latest) return;
     persistAnswer(answerKey(feedbackQuestionId), latest.answer);
     writingFeedback.startRevision();
-    writingInputRef.current?.focus();
+    requestAnimationFrame(() => writingInputRef.current?.focus());
   };
   const showQuestionPicker = activeQuestionIndex >= 0 && !showCover && !showWordBank && !showStepLeadIn && !showLessonCompletion;
   const markedQuestions = new Set(questions.flatMap((item, index) =>
@@ -708,14 +755,14 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
 
   const next = () => {
     if (!canGoNext) return;
-    if (activePath === "B" && currentStep === 1 && activeQuestion?.kind === "initialEssay") {
+    if (!learningSkip && activePath === "B" && currentStep === 1 && activeQuestion?.kind === "initialEssay") {
       setShowInitialEssayChecklist(true);
       return;
     }
     if (currentStep === 2 && readingScreen === "second") {
       const hasHighlight = annotations.some(({ tool }) => tool === "highlight");
       const hasUnderline = annotations.some(({ tool }) => tool === "underline");
-      if (allowIncompleteQuestionNavigation || (hasHighlight && hasUnderline)) setReadingScreen("third");
+      if (learningSkip || (hasHighlight && hasUnderline)) setReadingScreen("third");
       else setShowAnnotationDialog(true);
       return;
     }
@@ -758,10 +805,10 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
     return (
       <>
         {evidenceMatching ? (
-          <p lang="en" className="text-base leading-6 text-[#333] lg:text-lg">{evidenceMatching.instruction}</p>
+          <p lang="en" className="text-lg leading-6 text-[#333]">{evidenceMatching.instruction}</p>
         ) : (
-          <div className="space-y-2 text-base leading-6 text-[#333] lg:text-lg">
-            <p><strong className="font-bold">{t("lessonVocabularyMatchInstruction")}</strong></p>
+          <div className="space-y-2 text-lg leading-6 text-[#333]">
+            <p className="font-medium">{t("lessonVocabularyMatchInstruction")}</p>
             <p>{t("lessonVocabularyMatchHint")}</p>
           </div>
         )}
@@ -818,8 +865,8 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
           </div>
         ) : activity.feedbackIncorrect;
         const scenarioIntro = activity.step === 6 && activity.index === 0 ? lesson.connectIdeasIntro : undefined;
-        const prompt = id === "compareReasoning" ? t.rich("lessonQuestionTitleWithoutPeriod", {
-          number: reasoningNumber, title: activity.prompt, english: (chunks) => <span lang="en">{chunks}</span>,
+        const prompt = id === "compareReasoning" || id === "beforeReadingChoice" ? t.rich("lessonQuestionTitleWithoutPeriod", {
+          number: id === "beforeReadingChoice" ? 1 : reasoningNumber, title: activity.prompt, english: (chunks) => <span lang="en">{chunks}</span>,
         }) : activity.step === 6 ? renderConnectQuestion(activity.prompt) : activity.reviewInstruction ? (
           <>
             <span lang="en" className="block">{activity.prompt}</span>
@@ -828,16 +875,16 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
         ) : activity.titleWithPeriod ? (
           <>
             {activity.sentence ? (
-              <span className="mb-3 block font-normal">
+              <span className="mb-6 block font-normal">
                 {t("lessonVocabularyReadContext")}
-                <span lang="en" className="block">
+                <span lang="en" className="mt-2 block">
                   {splitVocabularySentence(activity.sentence, activity.prompt, activity.title).map((part, index) =>
-                    index % 2 ? <strong key={index} className="font-bold">{part}</strong> : part,
+                    index % 2 ? <strong key={index} className="font-normal">{part}</strong> : part,
                   )}
                 </span>
               </span>
             ) : null}
-            <strong lang="en" className="block font-bold">{activity.prompt}</strong>
+            <span lang="en" className="block font-medium">{activity.prompt}</span>
           </>
         ) : activity.prompt;
         const valueKey = answerKey(id);
@@ -852,7 +899,6 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
             correctFeedback={activity.feedbackCorrect}
             incorrectFeedback={incorrectFeedback}
             requireCheck={activity.requireCheck}
-            largeOptions={Boolean(activity.reviewInstruction)}
             selected={selected}
             checkedValue={answer(checkedKey)}
             onSelect={(index, isChecked) => {
@@ -877,24 +923,24 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
         return (
           <div key={id} className="space-y-6">
             {scenarioIntro ? (
-              <div className="space-y-2 whitespace-pre-line text-base leading-6 text-[#333] lg:text-lg">
+              <div className="space-y-2 whitespace-pre-line text-lg leading-6 text-[#333]">
                 {scenarioIntro.paragraphs.map(lessonText).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
               </div>
             ) : null}
             {activity.intro ? (
-              <div lang="en" className="space-y-3 text-base leading-6 text-[#333]">
+              <div lang="en" className="space-y-3 text-lg leading-6 text-[#333]">
                 <h3 className="font-medium">{activity.intro.heading}</h3>
                 <p>{activity.intro.text}</p>
               </div>
             ) : null}
             {activity.reviewInstruction ? (
-              <div className="space-y-3 text-base leading-6 text-[#333]">
+              <div className="space-y-3 text-lg leading-6 text-[#333]">
                 <h3 className="font-medium">{t("lessonAuthorPosition.heading")}</h3>
                 <p>{t("lessonAuthorPosition.instructions")}</p>
               </div>
             ) : null}
             {activity.scenario ? (
-              <div lang="en" className="space-y-4 text-base leading-6 text-[#333]">
+              <div lang="en" className="space-y-4 text-lg leading-6 text-[#333]">
                 {activity.scenario.intro.split("\n").filter(Boolean).map(paragraph => (
                   <p key={paragraph}>
                     {paragraph.startsWith("Read what each ") ? <strong>{paragraph}</strong> : paragraph}
@@ -909,7 +955,7 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
               </div>
             ) : null}
             {activity.excerpt ? (
-              <div className="space-y-3 text-base leading-6 text-[#333]">
+              <div className="space-y-3 text-lg leading-6 text-[#333]">
                 <p lang={activity.excerpt.intro ? "en" : undefined} className="font-medium">
                   {activity.excerpt.intro ?? t(activity.reviewInstruction ? "lessonAuthorPosition.excerptIntro" : "lessonReadPassageExcerpt")}
                 </p>
@@ -1010,12 +1056,12 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
         const valueKey = answerKey(isEssayExcerpt ? `${id}.mine` : id);
         const label = (
           <label htmlFor={inputId} className={isEssayExcerpt ? `block font-medium ${isSupportingEvidence ? "" : "pt-2"}` : "sr-only"}>
-            {t(isSupportingEvidence ? "lessonEssayExcerpt.compareSupportingEvidence.prompt"
-              : isEssayExcerpt ? `${translationKey}.title` : "lessonWritingResponseLabel")}
+            {isSupportingEvidence ? t("lessonNumberedQuestion", { number: 1, title: t("lessonEssayExcerpt.compareSupportingEvidence.prompt") })
+              : t(isEssayExcerpt ? `${translationKey}.title` : "lessonWritingResponseLabel")}
           </label>
         );
         return (
-          <div key={id} className="space-y-8 text-base leading-6 text-[#333] lg:text-lg 2xl:space-y-10">
+          <div key={id} className="space-y-8 text-lg leading-6 text-[#333] 2xl:space-y-10">
             {isSupportingEvidence ? (
               <div className="space-y-4">
                 <h3 className="text-lg font-medium">{t("lessonEssayExcerpt.compareSupportingEvidence.heading")}</h3>
@@ -1074,6 +1120,7 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
             </div>
             <EnglishReadingWritingInput
               id={inputId}
+              shortResponse={frameKeys.length > 0 || isIdentifyImprovement}
               name={id}
               required
               aria-describedby={instructionsId}
@@ -1313,7 +1360,7 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
             onStart={() => setShowCover(false)}
           />
         ) : (
-        <div className={`flex flex-1 flex-col rounded-2xl bg-white ${choosingPath ? "px-5 py-7 sm:px-7 xl:py-14" : showLessonCompletion ? "min-h-80" : showCenteredIntro ? "min-h-0 px-4 py-7 sm:px-7 xl:py-14 [@media(max-height:900px)]:py-4" : showSplitPane ? "min-h-0" : "min-h-[28rem] px-4 py-7 sm:px-7 sm:py-8 lg:px-10 xl:px-12"}`}>
+        <div className={`flex flex-1 flex-col rounded-2xl bg-white ${choosingPath ? "px-5 py-7 sm:px-7 xl:py-14" : showLessonCompletion ? "min-h-80" : showCenteredIntro ? "min-h-0 px-4 py-7 sm:px-7 xl:py-14 [@media(max-height:900px)]:py-4" : showSplitPane || showRichInitialEssay ? "min-h-0" : "min-h-[28rem] px-4 py-7 sm:px-7 sm:py-8 lg:px-10 xl:px-12"}`}>
           {showLessonCompletion ? (
             <EnglishReadingLessonCompletion headingRef={stepHeadingRef} />
           ) : (
@@ -1348,11 +1395,11 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
               </fieldset>
             </div>
           ) : showScenario ? (
-            <section className="mx-auto w-full max-w-[55rem] text-[#333]">
+            <section className="mx-auto w-full max-w-[55rem] text-lg leading-6 text-[#333]">
               {questionIndex === 0 && (
                 <>
                   <div className="mb-5 flex items-center justify-between gap-2 [@media(max-height:900px)]:mb-3">
-                    <h2 ref={stepHeadingRef} tabIndex={-1} className="text-xl font-bold text-[#045E96] sm:text-2xl">
+                    <h2 ref={stepHeadingRef} tabIndex={-1} className="text-lg font-medium leading-6">
                       {t("lessonThinkAboutIt")}
                     </h2>
                   </div>
@@ -1397,23 +1444,23 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
                 showEssayHint={showEssayRevisit}
               />
             )}>
-              <section ref={questionPaneRef} aria-label={t("lessonQuestionPanel")} tabIndex={0} className={`${styles.scrollableLessonPanel} space-y-5 rounded-b-2xl p-5 sm:p-7 lg:rounded-bl-none ${analysisIntro || showEssayRevisit ? "2xl:p-14" : ""} ${showEssayRevisit ? "2xl:ps-[4.5rem]" : ""}`}>
+              <section ref={questionPaneRef} aria-label={t("lessonQuestionPanel")} tabIndex={0} className={`${styles.scrollableLessonPanel} @container space-y-1.5 rounded-b-2xl p-5 text-lg leading-6 text-[#333] sm:p-7 lg:rounded-bl-none 2xl:p-14 2xl:ps-[4.5rem]`}>
                 {showEssayRevisit ? (
                   <EnglishReadingEssayRevisit headingRef={stepHeadingRef} draft={essayDraft} />
                 ) : analysisIntro ? (
                   <div className="space-y-6">
-                    <h2 ref={stepHeadingRef} tabIndex={-1} className="text-2xl font-bold leading-8 text-[#045E96] outline-offset-4">
+                    <h2 ref={stepHeadingRef} tabIndex={-1} className={activityHeadingClass}>
                       {showInterpretationSummary && !showComparison ? analysisIntro.subtitle : getActivityHeading()}
                     </h2>
                     <div className="space-y-4">
                       {showIntroSubtitle && (
                         <h3 className="text-lg font-medium leading-6 text-[#045E96]">{analysisIntro.subtitle}</h3>
                       )}
-                      <div className="space-y-2 text-base leading-6 text-[#333] lg:text-lg">
+                      <div className="space-y-2 text-lg leading-6 text-[#333]">
                         {analysisIntro.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                       </div>
                       {showVocabularyIntro ? (
-                        <div className="space-y-2 text-base leading-6 text-[#333] lg:text-lg">
+                        <div className="space-y-2 text-lg leading-6 text-[#333]">
                           <p>{t("lessonVocabularyActivityLead")}</p>
                           <ol className="list-decimal space-y-1 ps-6">
                             <li>{t("lessonVocabularyReadSentence")}</li>
@@ -1424,16 +1471,16 @@ export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, 
                         </div>
                       ) : null}
                       {showComparison ? (
-                        <p className="text-base leading-6 text-[#333] lg:text-lg">
+                        <p className="text-lg leading-6 text-[#333]">
                           {t.rich("lessonComparisonIntro.target", { strong: (chunks) => <strong className="font-medium">{chunks}</strong> })}
                         </p>
                       ) : null}
                     </div>
                   </div>
                 ) : showPathBReflection ? (
-                  <div className="space-y-6 text-base leading-6 text-[#333] sm:text-lg">
+                  <div className="space-y-6 text-lg leading-6 text-[#333]">
                     {showOriginalPositionReflection ? (
-                      <h2 ref={stepHeadingRef} tabIndex={-1} className="text-xl font-bold text-[#045E96] outline-offset-4 sm:text-2xl">
+                      <h2 ref={stepHeadingRef} tabIndex={-1} className={activityHeadingClass}>
                         {t("lessonActivityTitle", { number: "8.1", title: t("lessonActivities.position") })}
                       </h2>
                     ) : null}

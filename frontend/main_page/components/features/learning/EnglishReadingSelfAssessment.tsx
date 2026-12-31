@@ -1,3 +1,4 @@
+import { activityHeadingClass } from "./englishReadingTypography";
 import { useId, type Ref } from "react";
 import { useTranslations } from "next-intl";
 import {
@@ -21,8 +22,8 @@ export default function EnglishReadingSelfAssessment({ headingRef, goals, getCho
 
   return (
     <section className="@container mx-auto w-full max-w-[55rem] space-y-7 text-[#333] sm:space-y-10">
-      <div className="space-y-4 text-base leading-6 sm:text-lg">
-        <h2 ref={headingRef} tabIndex={-1} className="font-medium text-[#045E96] outline-offset-4">{title}</h2>
+      <div className="space-y-4 text-lg leading-6">
+        <h2 ref={headingRef} tabIndex={-1} className={`mb-10 ${activityHeadingClass}`}>{title}</h2>
         <p className="font-medium">{t("intro")}</p>
         <p id={instructionId} className="pt-2">{t("instructions")}</p>
       </div>

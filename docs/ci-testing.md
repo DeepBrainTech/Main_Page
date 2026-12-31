@@ -124,6 +124,22 @@ services are simulated in the regular tests. Real provider configuration, Stripe
 test-mode delivery, production-scale load and deployment-specific builds still
 need separate validation. The email smoke workflow is separate.
 
+### Manually testing English Reading lesson completion
+
+Use a disposable student account. Finishing a lesson saves progress and unlocks
+the next lesson for that student. The switch applies to all students using the API,
+including in production, regardless of database or environment.
+
+Set `LEARNING_SKIP=true` in `backend/api/.env` for direct API runs or development
+Compose. For production Compose, set it in the project root `.env` or the shell
+running Compose. Restart the API or recreate its container to apply the change.
+The switch defaults to off.
+
+Reopen the lesson, select the last question in the footer and click Finish lesson.
+The lesson progress response includes `learningSkip` when starting or resuming a path.
+The frontend no longer reads `learning_skip` at build time. Disable the switch and
+restart or recreate the API when done. Saved completions remain in the database.
+
 Legacy unused-variable, explicit-any, hook-dependency, unescaped-text, and prefer-const
 lint findings remain warnings. Syntax, hook-order, unreachable-code and applicable
 Next.js errors block CI. CommonJS is allowed in JavaScript config and test scripts.

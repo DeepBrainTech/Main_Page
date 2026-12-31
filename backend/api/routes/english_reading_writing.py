@@ -61,7 +61,7 @@ def get_lesson_progress(lesson: str, response: Response, current_user: User = De
     _check_lesson(lesson, current_user, db)
     response.headers["Cache-Control"] = "private, no-store"
     row = db.get(ReadingProgress, (current_user.id, lesson))
-    return progress.details(row) if row else None
+    return {**progress.details(row), "learningSkip": progress.learning_skip_enabled()} if row else None
 
 
 @router.put("/progress/{lesson}")
@@ -69,7 +69,8 @@ def update_progress(lesson: str, body: progress.Update, response: Response,
                     current_user: User = Depends(get_current_active_user), db: Session = Depends(get_db)):
     _check_lesson(lesson, current_user, db)
     response.headers["Cache-Control"] = "private, no-store"
-    return progress.change(db, current_user.id, lesson, body)
+    result = progress.change(db, current_user.id, lesson, body)
+    return {**result, "learningSkip": progress.learning_skip_enabled()}
 
 
 def _active_grades(db, user_id, lesson, path):

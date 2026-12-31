@@ -1,7 +1,6 @@
 import type { TestLevel } from "../testGames";
 
-const objects = ["flower", "pillow", "basket", "candle", "book", "vase", "star"] as const;
-export type Landmark = typeof objects[number];
+export type Landmark = "flower" | "pillow" | "basket" | "candle" | "book" | "vase" | "star";
 export interface Point { x: number; y: number }
 export interface Question {
   scene: Partial<Record<Landmark, Point>>;
@@ -34,34 +33,34 @@ function question(scene: Question["scene"], standing: Landmark, facing: Landmark
 const level1 = {
   flower: { x: 80, y: 206.79 },
   star: { x: 320, y: 206.79 },
-  basket: { x: 80, y: 345.36 },
-  candle: { x: 320, y: 345.36 },
   book: { x: 167.85, y: 54.64 },
+  candle: { x: 320, y: 345.36 },
+  basket: { x: 167.85, y: 345.36 },
 };
 
 const level2 = {
-  flower: { x: 181.83, y: 186.7 },
-  star: { x: 353.83, y: 186.7 },
-  basket: { x: 181.83, y: 286 },
-  candle: { x: 353.83, y: 286 },
-  book: { x: 244.78, y: 77.65 },
-  vase: { x: 46.17, y: 322.35 },
+  flower: { x: 44, y: 200 },
+  star: { x: 122, y: 64.9 },
+  book: { x: 200, y: 44 },
+  candle: { x: 278, y: 335.1 },
+  basket: { x: 335.1, y: 122 },
+  vase: { x: 278, y: 64.9 },
 };
 
 const level3 = {
-  flower: { x: 118.1, y: 66.77 },
-  star: { x: 286.1, y: 66.77 },
-  basket: { x: 118.1, y: 234.77 },
-  candle: { x: 286.1, y: 163.76 },
-  book: { x: 202.1, y: 212.26 },
-  vase: { x: 46.7, y: 333.23 },
-  pillow: { x: 353.3, y: 317.56 },
+  flower: { x: 200, y: 200 },
+  star: { x: 200, y: 50 },
+  book: { x: 200, y: 350 },
+  candle: { x: 50, y: 200 },
+  basket: { x: 90.19, y: 50 },
+  vase: { x: 145.1, y: 145.1 },
+  pillow: { x: 286.6, y: 350 },
 };
 
 export const practiceQuestions = [
   question(level1, "flower", "book", "star"),
   question(level1, "star", "flower", "candle"),
-  question(level1, "book", "flower", "candle"),
+  question(level1, "book", "flower", "basket"),
 ];
 
 export const example = practiceQuestions[0];
@@ -69,40 +68,40 @@ export const example = practiceQuestions[0];
 // Standing and facing set the perspective shift. The target sets the response.
 const questions = {
   1: [
-    question(level1, "basket", "flower", "star"),
-    question(level1, "candle", "star", "flower"),
-    question(level1, "flower", "book", "basket"),
-    question(level1, "star", "book", "candle"),
-    question(level1, "basket", "star", "book"),
+    question(level1, "flower", "book", "candle"),
+    question(level1, "star", "book", "flower"),
+    question(level1, "candle", "flower", "star"),
     question(level1, "candle", "flower", "basket"),
+    question(level1, "candle", "star", "flower"),
+    question(level1, "basket", "book", "candle"),
+    question(level1, "flower", "star", "book"),
     question(level1, "flower", "star", "candle"),
-    question(level1, "basket", "candle", "flower"),
     question(level1, "star", "flower", "book"),
-    question(level1, "candle", "basket", "star"),
+    question(level1, "basket", "candle", "book"),
   ],
   2: [
-    question(level2, "basket", "star", "vase"),
-    question(level2, "candle", "flower", "star"),
-    question(level2, "vase", "basket", "flower"),
-    question(level2, "flower", "star", "vase"),
-    question(level2, "candle", "basket", "book"),
-    question(level2, "basket", "vase", "star"),
-    question(level2, "star", "basket", "candle"),
-    question(level2, "flower", "candle", "book"),
-    question(level2, "book", "star", "basket"),
     question(level2, "flower", "vase", "candle"),
+    question(level2, "candle", "flower", "basket"),
+    question(level2, "star", "book", "flower"),
+    question(level2, "star", "vase", "flower"),
+    question(level2, "vase", "star", "candle"),
+    question(level2, "book", "flower", "candle"),
+    question(level2, "vase", "basket", "flower"),
+    question(level2, "book", "star", "basket"),
+    question(level2, "flower", "candle", "book"),
+    question(level2, "vase", "flower", "basket"),
   ],
   3: [
-    question(level3, "flower", "star", "basket"),
-    question(level3, "star", "flower", "pillow"),
-    question(level3, "flower", "candle", "vase"),
-    question(level3, "star", "basket", "pillow"),
-    question(level3, "candle", "book", "star"),
-    question(level3, "flower", "book", "candle"),
-    question(level3, "star", "pillow", "flower"),
-    question(level3, "flower", "vase", "candle"),
-    question(level3, "flower", "basket", "star"),
-    question(level3, "star", "candle", "book"),
+    question(level3, "vase", "candle", "star"),
+    question(level3, "vase", "candle", "basket"),
+    question(level3, "vase", "book", "star"),
+    question(level3, "vase", "book", "basket"),
+    question(level3, "vase", "flower", "basket"),
+    question(level3, "flower", "pillow", "candle"),
+    question(level3, "flower", "book", "star"),
+    question(level3, "flower", "book", "vase"),
+    question(level3, "flower", "candle", "book"),
+    question(level3, "flower", "candle", "pillow"),
   ],
 };
 

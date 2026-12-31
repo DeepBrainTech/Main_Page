@@ -1,3 +1,4 @@
+import { activityHeadingClass } from "./englishReadingTypography";
 import type { Ref } from "react";
 import { useTranslations } from "next-intl";
 import { EnglishReadingEssayPreview, type InitialEssayDraft } from "./EnglishReadingInitialEssay";
@@ -11,9 +12,9 @@ export default function EnglishReadingEssayRevisit({ headingRef, draft }: Props)
   const t = useTranslations("learning.home");
 
   return (
-    <div className="flex h-full flex-col gap-6 text-base leading-6 text-[#333] lg:text-lg 2xl:gap-10">
+    <div className="flex h-full flex-col gap-6 text-lg leading-6 text-[#333] 2xl:gap-10">
       <div className="shrink-0 space-y-4">
-        <h2 ref={headingRef} tabIndex={-1} className="font-medium text-[#045E96] outline-offset-4">{t("lessonActivityTitle", { number: "7.1", title: t("lessonEssayRevisit.title") })}</h2>
+        <h2 ref={headingRef} tabIndex={-1} className={activityHeadingClass}>{t("lessonActivityTitle", { number: "7.1", title: t("lessonEssayRevisit.title") })}</h2>
         <h3 className="font-medium">{t("lessonEssayRevisit.heading")}</h3>
         <p>{t("lessonEssayRevisit.instructions")}</p>
       </div>

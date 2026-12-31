@@ -1,3 +1,4 @@
+import { activityHeadingClass } from "./englishReadingTypography";
 import { useId, type Ref } from "react";
 import { readingSentenceInstruction } from "@/lib/readingSentenceInstruction";
 import { useTranslations } from "next-intl";
@@ -22,8 +23,8 @@ export default function EnglishReadingReflection({
   const starterId = `${id}-starter`;
 
   return (
-    <section className="mx-auto w-full max-w-[55rem] space-y-6 text-base leading-6 text-[#333] sm:text-lg">
-      <h2 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-[#045E96] outline-offset-4 sm:text-2xl">
+    <section className="mx-auto w-full max-w-[55rem] space-y-6 text-lg leading-6 text-[#333]">
+      <h2 ref={headingRef} tabIndex={-1} className={activityHeadingClass}>
         {t("lessonActivityTitle", { number: "8.1", title: t("lessonActivities.firstIdea") })}
       </h2>
       <div className="space-y-2">
@@ -33,7 +34,7 @@ export default function EnglishReadingReflection({
       </div>
       <div className="space-y-2">
         <h3 className="text-base font-semibold">{t("lessonReflectionActivity.original")}</h3>
-        <p className="whitespace-pre-wrap break-words rounded-3xl border-2 border-[#BFD7EB] bg-[#EDF4FC]/50 p-5">
+        <p className="min-h-[8.5rem] whitespace-pre-wrap break-words rounded-3xl border-2 border-[#BFD7EB] bg-[#EDF4FC]/50 p-5">
           {original.trim() ? original : t("lessonReflectionActivity.emptyOriginal")}
         </p>
       </div>
@@ -46,23 +47,31 @@ export default function EnglishReadingReflection({
             </span>
           )}
         </div>
-        <p id={`${id}-keep`}>{t("lessonReflectionActivity.keepGuidance")}</p>
       </div>
-      <EnglishReadingWritingTip tip={activity.tip} />
-      <p id={starterId}>
-        <strong>{t("lessonOptionalSentenceStarter")}</strong>{" "}
-        <span lang="en">“{activity.sentenceStarter}”</span>
-      </p>
+      <EnglishReadingWritingTip label={t("lessonWritingTip")}>
+        <p lang="en">{activity.tip}</p>
+        <p id={starterId} className="mt-3">
+          <strong>{t("lessonOptionalSentenceStarter")}</strong>{" "}
+          <span lang="en">“{activity.sentenceStarter}”</span>
+        </p>
+      </EnglishReadingWritingTip>
       <EnglishReadingWritingInput
         reflection
         id={id}
         name="reflection"
+        placeholder={activity.sentenceStarter}
         rows={3}
         lang="en"
         value={value}
         aria-describedby={`${helpId} ${id}-keep ${starterId}`}
         onChange={(event) => onChange(event.target.value)}
       />
+      <details className="text-base">
+        <summary className="mx-auto w-fit cursor-pointer list-none rounded-full border-2 border-[#E0ECF8] bg-[#EDF4FC] px-6 py-3 text-center font-medium text-[#045E96] focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+          {t("lessonReflectionActivity.keepAnswer")}
+        </summary>
+        <p id={`${id}-keep`} className="mt-3 text-center">{t("lessonReflectionActivity.keepGuidance")}</p>
+      </details>
     </section>
   );
 }

@@ -13,7 +13,7 @@ type Preview = { source: Choice; from: Point; to: Point; target: number | null; 
 const dragThreshold = 5;
 const snapRadius = 28;
 const releaseDuration = 140;
-const matchingColumns = "grid grid-cols-[minmax(0,1fr)_var(--matching-gap)_minmax(0,1fr)] [--matching-gap:clamp(1rem,14%,7.5rem)]";
+const matchingColumns = "grid grid-cols-[minmax(0,1fr)_var(--matching-gap)_minmax(0,1fr)] [--matching-gap:clamp(1rem,14.55%,7.0625rem)]";
 
 function connectionPath(from: Point, to: Point, side: Side) {
   const bend = Math.min(48, Math.abs(to.x - from.x) * 0.42);
@@ -42,7 +42,24 @@ export default function EnglishReadingVocabularyMatching({ exercise, columnHeadi
   const suppressPointerClick = useRef(false);
   const { terms, definitions, correctDefinitionIndices } = exercise;
   const rowCount = Math.max(terms.length, definitions.length);
-  const rowCenter = (index: number) => `${(index + 0.5) * 100 / rowCount}%`;
+  const [rowCenters, setRowCenters] = useState<number[]>([]);
+
+  useEffect(() => {
+    const board = boardRef.current;
+    if (!board) return;
+    // Wrapped definitions can make adjacent rows different heights.
+    const dots = Array.from({ length: rowCount }, (_, i) => handles.current.term[i] ?? handles.current.definition[i]);
+    const observer = new ResizeObserver(() => {
+      const top = board.getBoundingClientRect().top;
+      setRowCenters(dots.map(dot => {
+        const rect = dot?.getBoundingClientRect();
+        return rect ? rect.top + rect.height / 2 - top : 0;
+      }));
+    });
+    observer.observe(board);
+    for (const dot of dots) if (dot?.parentElement) observer.observe(dot.parentElement);
+    return () => observer.disconnect();
+  }, [exercise, rowCount]);
   const dragSource = preview?.opacity === undefined ? preview?.source : undefined;
 
   useEffect(() => () => {
@@ -215,7 +232,7 @@ export default function EnglishReadingVocabularyMatching({ exercise, columnHeadi
       >
         <span
           lang="en"
-          className={`flex size-full min-h-[4.75rem] items-center rounded-2xl border-2 px-2 py-3 text-sm leading-5 text-[#333] [overflow-wrap:anywhere] motion-safe:transition-colors sm:px-5 sm:text-base sm:leading-6 sm:tracking-[0.3px] ${side === "term" ? "col-start-1" : "col-start-2"} row-start-1 ${selected || source || target ? "border-[#045E96] bg-[#DCEBFA]" : "border-[#BFD7EB] bg-[#EDF4FC] group-hover:border-[#045E96]"}`}
+          className={`flex size-full min-h-[4.75rem] items-center rounded-2xl border-2 px-2 py-3 text-base leading-6 text-[#333] [overflow-wrap:anywhere] motion-safe:transition-colors sm:px-5 ${side === "term" ? "col-start-1" : "col-start-2"} row-start-1 ${selected || source || target ? "border-[#045E96] bg-[#DCEBFA]" : "border-[#BFD7EB] bg-[#EDF4FC] group-hover:border-[#045E96]"}`}
         >
           {text}
         </span>
@@ -248,7 +265,7 @@ export default function EnglishReadingVocabularyMatching({ exercise, columnHeadi
         if (drag.current) finishDrag(drag.current.pointerId);
         setPending(null);
       }}
-      className={`relative auto-rows-fr [--matching-handle-size:1.25rem] ${matchingColumns}`}
+      className={`relative [--matching-handle-size:1.25rem] ${matchingColumns}`}
     >
       <svg aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 h-full w-[calc(var(--matching-gap)_+_var(--matching-handle-size))] -translate-x-1/2">
         {matches.map((match, term) => match === "" ? null : (
@@ -256,8 +273,8 @@ export default function EnglishReadingVocabularyMatching({ exercise, columnHeadi
             key={term}
             x1="0%"
             x2="100%"
-            y1={rowCenter(term)}
-            y2={rowCenter(Number(match))}
+            y1={rowCenters[term]}
+            y2={rowCenters[Number(match)]}
             stroke="currentColor"
             strokeWidth={2}
             opacity={(dragSource?.side === "term" ? dragSource.index === term : dragSource?.index === Number(match)) ? 0.25 : undefined}

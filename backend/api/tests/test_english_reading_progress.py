@@ -4,7 +4,7 @@ from uuid import uuid4
 
 from portal_case import PortalCase
 from models import ReadingProgress, UserCourseEntitlement
-from services.reading_progress import LESSONS
+from services.reading_progress import LESSONS, learning_skip_enabled
 
 
 def snapshot(path, activity="readPassage"):
@@ -80,6 +80,46 @@ class ReadingProgressTest(PortalCase):
         self.put("start", "B", 0)
         self.put("start", "B", 0, status=403, lesson="2.1")
         self.put("start", "A", 0, status=404, lesson="1.99")
+
+    @patch.dict(os.environ, ENVIRONMENT="production", LEARNING_SKIP="true")
+    def test_skip_allows_both_paths_only_from_final_screen(self):
+        self.sign_in()
+        for revision, path in [(0, "A"), (2, "B")]:
+            self.assertTrue(self.put("start", path, revision)["learningSkip"])
+            self.assertTrue(self.request("GET", self.root + "/1.1")["learningSkip"])
+            self.put("complete", path, revision + 1, snapshot(path), 422)
+            final = snapshot(path, "selfAssessment")
+            self.put("complete", path, revision + 1, {**final, "cover": True}, 422)
+            self.put("complete", path, revision + 1, {**final, "furthest": "bad"}, 422)
+            self.put("complete", path, revision, final, 409)
+            done = self.put("complete", path, revision + 1, final)
+            self.assertIn(path, done["completed"])
+            self.assertIsNone(done["active"])
+        self.put("start", "A", 0, lesson="1.2")
+        self.put("start", "A", 0, status=403, lesson="2.1")
+
+    @patch.dict(os.environ, ENVIRONMENT="production", LEARNING_SKIP="false")
+    def test_skip_fails_closed_and_cannot_be_requested_by_client(self):
+        self.sign_in()
+        self.assertFalse(self.put("start", "A", 0)["learningSkip"])
+        final = snapshot("A", "selfAssessment")
+        self.request("PUT", self.root + "/1.1", 422, json=dict(
+            action="complete", path="A", revision=1, snapshot=final, learningSkip=True))
+        self.put("complete", "A", 1, final, 422)
+        del os.environ["LEARNING_SKIP"]
+        self.assertFalse(self.request("GET", self.root + "/1.1")["learningSkip"])
+        self.put("complete", "A", 1, final, 422)
+
+    @patch.dict(os.environ, LEARNING_SKIP="true")
+    def test_skip_only_depends_on_backend_flag(self):
+        os.environ.pop("ENVIRONMENT", None)
+        self.assertTrue(learning_skip_enabled())
+        for environment in ("development", "production", "staging"):
+            with self.subTest(environment=environment), patch.dict(os.environ, ENVIRONMENT=environment):
+                self.assertTrue(learning_skip_enabled())
+                for value in ("", "false", "1", "invalid"):
+                    os.environ["LEARNING_SKIP"] = value
+                    self.assertFalse(learning_skip_enabled())
 
     def test_out_of_order_history_cannot_skip_a_missing_lesson(self):
         user = self.sign_in()

@@ -19,8 +19,8 @@ export default function EnglishReadingReviewFlag({ marked, onToggle, tone }: Pro
   const icon = <span aria-hidden="true" className="size-6 bg-current forced-color-adjust-none" style={{ mask: marked ? filledFlagMask : flagMask }} />;
   if (!tone) {
     return (
-      <div className="inline-flex min-w-0 items-center text-sm sm:text-base">
-        <span className="text-[#333]/60">{label}</span>
+      <div className="inline-flex min-w-0 items-center text-base">
+        <span className="text-[#333]/60 @max-sm:sr-only">{label}</span>
         <button
           type="button"
           aria-label={label}

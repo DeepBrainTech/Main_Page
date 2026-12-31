@@ -2906,6 +2906,7 @@
         }
       },
       "lessonReflectionActivity": {
+        "keepAnswer": "I’d like to keep my original answer.",
         "shortQuestion": "Would you change or add to your answer?",
         "recall": "Remember what you thought before reading the passage?",
         "intro": "At the beginning of the lesson, you answered:",
@@ -2967,6 +2968,20 @@
       "removeSavedCourse": "Unsave {title}",
       "noCourses": "No courses available in this category yet.",
       "studyToolsHeading": "Study Tools",
+      "flashCards": {
+        "title": "Flash Cards",
+        "position": "Lesson {lesson} · {current} / {total}",
+        "word": "Show word",
+        "meaning": "Show meaning",
+        "previous": "Previous card",
+        "close": "Close",
+        "next": "Next card",
+        "error": "Unable to load flash cards. Please try again.",
+        "loading": "Loading…",
+        "description": "Review vocabulary exercises from all completed English reading lessons.",
+        "empty": "Complete an English reading lesson to add its vocabulary here.",
+        "start": "Review words"
+      },
       "studyTools": {
         "ai": {
           "opening": "Opening DeepBrainTech AI…",
