@@ -9,9 +9,9 @@ export default function PricingSection() {
   const billingInterval: MembershipBillingInterval = annual ? "annual" : "monthly";
 
   return (
-    <section id="plans" className="relative overflow-hidden bg-white px-5 py-20 sm:px-8 lg:py-28">
+    <section id="plans" className="relative overflow-hidden bg-white px-5 pt-12 pb-20 sm:px-8 lg:pb-40">
       <PricingBackground />
-      <div className="relative mx-auto w-[calc(100%-2.5rem)] max-w-[92.8125rem] sm:w-[calc(100%-4rem)]">
+      <div className="relative mx-auto w-full max-w-[92.5rem]">
         <MembershipPlans
           variant="landing"
           currentPlan="free"

@@ -7,7 +7,7 @@ import type { EnglishReadingVocabulary } from "@/types/englishReadingWriting";
 import { findEnglishReadingGlossaryMatches } from "@/lib/englishReadingGlossary";
 import { getAnnotationSegments, hasOverlappingAnnotation, passageExcerpt, type AnnotationTool, type PassageAnnotation } from "@/lib/englishReadingAnnotations";
 import EnglishReadingDefinition from "./EnglishReadingDefinition";
-import { EnglishReadingEssayPreview, type InitialEssayDraft } from "./EnglishReadingInitialEssay";
+import { EnglishReadingEssayPreview, EnglishReadingInitialPrompt, type InitialEssayDraft } from "./EnglishReadingInitialEssay";
 import EnglishReadingNotebook from "./EnglishReadingNotebook";
 import styles from "./EnglishReadingWritingCourse.module.css";
 
@@ -20,7 +20,8 @@ type Props = {
   onRemove: (index: number) => void;
   canUndo: boolean;
   onUndo: () => void;
-  comparisonEssay?: InitialEssayDraft;
+  onReachEnd?: (status: "fits" | "scrolled") => void;
+  comparisonEssay?: { draft: InitialEssayDraft; statement: string; examples: string };
   essayAnnotations: PassageAnnotation[];
   onApplyEssay: (annotation: PassageAnnotation) => void;
   showEssayHint?: boolean;
@@ -54,7 +55,7 @@ function observeHintPosition(container: HTMLElement, button: HTMLElement, hint: 
   };
 }
 
-export default function EnglishReadingPassage({ title, paragraphs, wordBank, annotations, onApply, onRemove, canUndo, onUndo, comparisonEssay, essayAnnotations, onApplyEssay, showEssayHint }: Props) {
+export default function EnglishReadingPassage({ title, paragraphs, wordBank, annotations, onApply, onRemove, canUndo, onUndo, onReachEnd, comparisonEssay, essayAnnotations, onApplyEssay, showEssayHint }: Props) {
   const t = useTranslations("learning.home");
   const noteHintId = useId();
   const definitionId = useId();
@@ -72,6 +73,10 @@ export default function EnglishReadingPassage({ title, paragraphs, wordBank, ann
   const [activeTool, setActiveTool] = useState<AnnotationTool | null>(null);
   const [underlinePreview, setUnderlinePreview] = useState<UnderlinePreview[]>([]);
   const [noteHintDismissed, setNoteHintDismissed] = useState(false);
+  const dismissNoteHint = () => {
+    noteButtonRef.current?.focus({ preventScroll: true });
+    setNoteHintDismissed(true);
+  };
   const [status, setStatus] = useState("");
   const [definition, setDefinition] = useState<{ anchor: HTMLElement; entry: EnglishReadingVocabulary } | null>(null);
   const [referenceTab, setReferenceTab] = useState<"passage" | "essay">("passage");
@@ -108,6 +113,28 @@ export default function EnglishReadingPassage({ title, paragraphs, wordBank, ann
     if (!essayHintAvailable || !anchor || !tab || !hint) return;
     return observeHintPosition(anchor, tab, hint);
   }, [essayHintAvailable]);
+
+  useEffect(() => {
+    const panel = scrollRef.current;
+    const content = passageRef.current;
+    if (!onReachEnd || !panel || !content) return;
+
+    const checkEnd = () => {
+      // scrollTop can be fractional even though the heights are rounded.
+      const maxScroll = panel.scrollHeight - panel.clientHeight;
+      if (panel.clientHeight > 0 && maxScroll - panel.scrollTop <= 1) {
+        onReachEnd(maxScroll <= 1 ? "fits" : "scrolled");
+      }
+    };
+    const observer = new ResizeObserver(checkEnd);
+    observer.observe(panel);
+    observer.observe(content);
+    panel.addEventListener("scroll", checkEnd, { passive: true });
+    return () => {
+      observer.disconnect();
+      panel.removeEventListener("scroll", checkEnd);
+    };
+  }, [onReachEnd]);
 
   useEffect(() => {
     const scrollArea = scrollRef.current;
@@ -246,7 +273,7 @@ export default function EnglishReadingPassage({ title, paragraphs, wordBank, ann
     { id: "passage", label: t("passagePanelLabel") },
     { id: "essay", label: t("lessonYourEssayColumn") },
   ] as const;
-  const scrollClass = `max-h-[min(55dvh,38rem)] overflow-auto px-5 pb-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#045E96] sm:px-7 lg:min-h-0 lg:max-h-none lg:flex-1 lg:overscroll-y-contain lg:rounded-bl-2xl ${hasEssayTab ? "h-[min(55dvh,38rem)] pt-4 lg:h-auto" : ""}`;
+  const scrollClass = `max-h-[min(55dvh,38rem)] overflow-auto px-5 pb-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#045E96] sm:px-7 lg:min-h-0 lg:max-h-none lg:flex-1 lg:rounded-bl-2xl ${hasEssayTab ? "h-[min(55dvh,38rem)] pt-4 lg:h-auto" : ""}`;
   const selectionClass = activeTool === "highlight" ? "selection:bg-[#FEF08A]" : activeTool === "underline" ? styles.passageUnderlineMode : "";
   const preview = activeTool === "underline" && underlinePreview.length > 0 ? (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 m-0">
@@ -316,10 +343,10 @@ export default function EnglishReadingPassage({ title, paragraphs, wordBank, ann
           <div className="ml-auto flex flex-wrap items-center justify-end gap-2.5">
             <div role="group" aria-label={t("passageAnnotationTools")} className="flex flex-wrap rounded-[14px] bg-[#EDF4FC] text-[#045E96]">
               {(["highlight", "underline", "note"] as const).map((tool) => (
-                <div key={tool} className="group" onPointerLeave={tool === "note" ? () => setNoteHintDismissed(false) : undefined} onBlur={tool === "note" ? (event) => {
+                <div key={tool} className="group" onBlur={tool === "note" ? (event) => {
                   if (!event.currentTarget.contains(event.relatedTarget)) setNoteHintDismissed(false);
                 } : undefined} onKeyDown={tool === "note" ? (event) => {
-                  if (event.key === "Escape") setNoteHintDismissed(true);
+                  if (event.key === "Escape" && !showEssay) dismissNoteHint();
                 } : undefined}>
                   <button
                     ref={tool === "note" ? noteButtonRef : undefined}
@@ -337,10 +364,7 @@ export default function EnglishReadingPassage({ title, paragraphs, wordBank, ann
                     <div ref={noteHintRef} className="invisible absolute top-[var(--passage-hint-top,100%)] left-[var(--passage-hint-left,0px)] z-20 flex w-max max-w-[calc(100%_-_2.5rem)] items-center gap-2 rounded-[0.6rem] border border-[#BFD7EB] bg-[#FFF3D2] px-4 py-3 text-base leading-6 text-[#045E96] shadow-lg before:absolute before:inset-x-0 before:-top-4 before:h-4 group-focus-within:visible group-hover:visible sm:max-w-[calc(100%_-_3.5rem)]">
                       <span aria-hidden="true" className="absolute -top-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 border-t border-l border-[#BFD7EB] bg-[#FFF3D2]" />
                       <span id={noteHintId} role="tooltip">{t("passageNoteHint")}</span>
-                      <button type="button" aria-label={t("passageDismissNoteHint")} className="grid size-7 shrink-0 place-items-center rounded focus-visible:outline-2 focus-visible:outline-[#045E96]" onClick={() => {
-                        setNoteHintDismissed(true);
-                        noteButtonRef.current?.focus();
-                      }}>
+                      <button type="button" aria-label={t("passageDismissNoteHint")} className="grid size-7 shrink-0 place-items-center rounded focus-visible:outline-2 focus-visible:outline-[#045E96]" onClick={dismissNoteHint}>
                         <Image src={`${assetPath}/passage-note-hint-close.svg`} alt="" width={14} height={14} />
                       </button>
                     </div>
@@ -429,10 +453,15 @@ export default function EnglishReadingPassage({ title, paragraphs, wordBank, ann
           tabIndex={showEssay ? 0 : undefined}
           className={`${scrollClass} space-y-4`}
         >
+          <section className="space-y-2 rounded-2xl bg-[#EDF4FC] p-5 text-base leading-6 text-[#333]">
+            <h2 className="text-lg font-semibold text-[#045E96]">{t("lessonOriginalWritingPrompt")}</h2>
+            <EnglishReadingInitialPrompt statement={comparisonEssay.statement} examples={comparisonEssay.examples} />
+            <p>{t("initialEssay.wordCountRequirement")}</p>
+          </section>
           <h2 className="text-2xl font-medium text-[#333]">{t("lessonYourEssayColumn")}</h2>
           <div className="relative">
             <EnglishReadingEssayPreview
-              draft={comparisonEssay}
+              draft={comparisonEssay.draft}
               contentRef={essayRef}
               annotations={essayAnnotations}
               selectionClass={selectionClass}

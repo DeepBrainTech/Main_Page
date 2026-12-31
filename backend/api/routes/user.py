@@ -2,6 +2,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from auth import get_current_active_user
+from config.learning_commerce import MENTAL_MATH_COURSE_KEY
 from database import get_db
 from models import User
 from schemas import (
@@ -168,6 +169,20 @@ async def get_making_whole_question_video(
     )
 
 
+@router.get("/learning/pro-course/{course_key}", response_model=APIResponse)
+def pro_course_status(course_key: str, current_user: User = Depends(get_current_active_user),
+                      db: Session = Depends(get_db)):
+    return APIResponse(success=True, message="ok",
+                       data=learning_commerce.pro_course_status(db, current_user, course_key))
+
+
+@router.post("/learning/pro-course/{course_key}", response_model=APIResponse)
+def choose_pro_course(course_key: str, current_user: User = Depends(get_current_active_user),
+                     db: Session = Depends(get_db)):
+    return APIResponse(success=True, message="ok",
+                       data=learning_commerce.choose_pro_course(db, current_user, course_key))
+
+
 @router.get("/learning/mental-math/bundle-access", response_model=APIResponse)
 async def get_mental_math_bundle_access(
     current_user: User = Depends(get_current_active_user),
@@ -187,7 +202,8 @@ async def unlock_mental_math_with_diamonds(
         None, description="Reuse this UUID when retrying the same operation"
     ),
 ):
-    return await learning_commerce.unlock_mental_math_with_diamonds(
+    return await learning_commerce.unlock_course_with_diamonds(
+        course_key=MENTAL_MATH_COURSE_KEY,
         body=body, current_user=current_user, db=db, request_id=request_id
     )
 

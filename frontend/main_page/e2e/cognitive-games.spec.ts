@@ -910,8 +910,8 @@ test("Change Detection submits the final selection only after Next", async ({ pa
   const progress = dialog.getByRole("progressbar");
   const board = dialog.locator("[data-change-board]");
   const stage = (state: string) => dialog.locator(`[data-change-stage="${state}"]`);
-  const readBoard = () => board.locator("[data-change-cell]").evaluateAll((cells) =>
-    cells.map((cell) => cell.getAttribute("data-change-cell")),
+  const readBoard = () => board.evaluate((grid) =>
+    Array.from(grid.querySelectorAll("[data-change-cell]"), (cell) => cell.getAttribute("data-change-cell")),
   );
   const readTrial = async () => {
     await expect(stage("sample")).toBeVisible();

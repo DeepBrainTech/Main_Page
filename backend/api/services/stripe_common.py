@@ -70,11 +70,7 @@ def _format_amount(amount: int, currency: str | None) -> str:
 
 
 def _plan_label(plan: str | None) -> str:
-    if plan == "premium":
-        return "Premium"
-    if plan == "plus":
-        return "Plus"
-    return "Membership"
+    return plan.title() if plan in ("plus", "pro", "premium", "elite") else "Membership"
 
 
 def _source_event(event_id: str | None, suffix: str) -> str | None:

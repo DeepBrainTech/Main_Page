@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
@@ -13,12 +14,21 @@ load_dotenv()
 # 导入路由
 from routes import auth, billing, english_reading_writing, games, user, leaderboard, monkey_chat, notifications
 from database import engine, init_db
+from services.course_notifications import reminder_loop
+from services.membership_rewards import membership_reward_loop
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
-    yield
+    reminders = asyncio.create_task(reminder_loop())
+    rewards = asyncio.create_task(membership_reward_loop())
+    try:
+        yield
+    finally:
+        reminders.cancel()
+        rewards.cancel()
+        await asyncio.gather(reminders, rewards, return_exceptions=True)
 
 
 app = FastAPI(

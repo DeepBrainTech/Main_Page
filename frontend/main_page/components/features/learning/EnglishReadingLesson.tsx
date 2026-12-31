@@ -2,9 +2,14 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type Ref } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { COMPARE_CLAIMS_OPTIONS, EXAMINE_OWN_REASONING_OPTIONS, ORIGINAL_POSITION_OPTIONS, countEnglishReadingWords as countWords, formatEnglishReadingSelections, getEnglishReadingActivities, isEnglishReadingActivityComplete, type EnglishReadingActivity } from "@/lib/englishReadingQuestions";
+import { useReadingAutosave } from "@/hooks/useReadingAutosave";
+import { restoreDraft, serializeDraft } from "@/lib/readingDraft";
+import type { ReadingRecord, ReadingSummary, ReadingSnapshot } from "@/services/readingProgress";
+import { COMPARE_CLAIMS_OPTIONS, EXAMINE_OWN_REASONING_OPTIONS, ORIGINAL_POSITION_OPTIONS, countEnglishReadingWords as countWords, formatEnglishReadingSelections, getEnglishReadingActivities, getReadingQuestionNumbers, isEnglishReadingActivityComplete, type EnglishReadingActivity } from "@/lib/englishReadingQuestions";
 import type { EnglishReadingLesson, EnglishReadingLessonText, EnglishReadingPath, EnglishReadingStepIntro, EnglishReadingWritingResponse } from "@/types/englishReadingWriting";
 import EnglishReadingPassage from "./EnglishReadingPassage";
+import EnglishShortAnswerCheck from "./EnglishShortAnswerCheck";
+import type { ShortAnswerResult } from "@/services/englishReadingWritingApi";
 import { applyPassageAnnotation, hasHighlightedSentence, type PassageAnnotation } from "@/lib/englishReadingAnnotations";
 import { EnglishReadingAnswerCheck, EnglishReadingCheckButton, EnglishReadingChoice, EnglishReadingResponseField } from "./EnglishReadingQuestionFields";
 import EnglishReadingAnnotationDialog from "./EnglishReadingAnnotationDialog";
@@ -14,14 +19,17 @@ import EnglishReadingPlainEssay from "./EnglishReadingPlainEssay";
 import EnglishReadingEssayRevisit from "./EnglishReadingEssayRevisit";
 import EnglishReadingInitialEssayChecklist from "./EnglishReadingInitialEssayChecklist";
 import EnglishReadingLessonCompletion from "./EnglishReadingLessonCompletion";
-import EnglishReadingQuestionPicker from "./EnglishReadingQuestionPicker";
 import EnglishReadingReflection from "./EnglishReadingReflection";
 import EnglishReadingSelfAssessment from "./EnglishReadingSelfAssessment";
+import EnglishReadingStepCover from "./EnglishReadingStepCover";
+import EnglishReadingQuestionPicker from "./EnglishReadingQuestionPicker";
 import EnglishReadingReviewFlag from "./EnglishReadingReviewFlag";
 import EnglishReadingSplitPane from "./EnglishReadingSplitPane";
 import EnglishReadingVocabularyMatching from "./EnglishReadingVocabularyMatching";
 import EnglishReadingWordBank from "./EnglishReadingWordBank";
-import { EnglishReadingResponseLength, EnglishReadingSentenceFrames, EnglishReadingWritingInput, EnglishReadingWritingTip } from "./EnglishReadingWritingControls";
+import { splitVocabularySentence } from "@/lib/readingVocabulary";
+import { readingSentenceInstruction } from "@/lib/readingSentenceInstruction";
+import { EnglishReadingSentenceFrames, EnglishReadingWritingInput, EnglishReadingWritingTip } from "./EnglishReadingWritingControls";
 import EnglishReadingWritingFeedback from "./EnglishReadingWritingFeedback";
 import { useEnglishReadingWritingFeedback } from "@/hooks/useEnglishReadingWritingFeedback";
 import styles from "./EnglishReadingWritingCourse.module.css";
@@ -44,29 +52,51 @@ const READING_STEPS = [
 const allowIncompleteQuestionNavigation = process.env.learning_skip === "true";
 type Props = {
   lesson: EnglishReadingLesson;
-  unitTitleKey: string;
   pathOverviewKey?: string;
-  initialPath: EnglishReadingPath | null;
-  onPathStarted: (path: EnglishReadingPath) => void;
+  record: ReadingRecord;
+  review?: EnglishReadingPath;
+  onSaved: (row: ReadingSummary) => void;
+  onStarted: (row: ReadingSummary) => void;
   onClose: () => void;
 };
 
-export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOverviewKey, initialPath, onPathStarted, onClose }: Props) {
+function EvidenceTip({ highlight = false }: { highlight?: boolean }) {
+  const t = useTranslations("learning.home");
+  return (
+    <EnglishReadingWritingTip label={t("lessonWritingTip")}>
+      <div className="space-y-3">
+        <p>{t(highlight ? "lessonEssayExcerpt.evidence.highlightTip" : "lessonEssayExcerpt.evidence.tip")}</p>
+        <p>{t(highlight ? "lessonEssayExcerpt.evidence.highlightFallback" : "lessonEssayExcerpt.evidence.fallback")}</p>
+      </div>
+    </EnglishReadingWritingTip>
+  );
+}
+
+export default function EnglishReadingLesson({ lesson, pathOverviewKey, record, review, onSaved, onStarted, onClose }: Props) {
   const t = useTranslations("learning.home");
   const locale = useLocale();
   const idPrefix = useId();
-  const startingPath = lesson.pathB ? initialPath : "A";
-  const [activePath, setActivePath] = useState<EnglishReadingPath | null>(startingPath);
+  const locked = record.active ?? review;
+  const [activePath, setActivePath] = useState<EnglishReadingPath>(locked ?? record.preferred);
+  const saved = locked ? record.sessions[locked] : undefined;
+  const grades = locked ? record.grades[locked] : undefined;
+  const questions = useMemo(() => getEnglishReadingActivities(lesson, activePath), [lesson, activePath]);
+  const resume = !review && saved ? questions.find(item => item.id === saved.activity) : undefined;
+  const [showCover, setShowCover] = useState(resume ? saved!.cover : true);
   const writingInputRef = useRef<HTMLTextAreaElement>(null);
-  const [currentStep, setCurrentStep] = useState(startingPath ? 1 : 0);
+  const [currentStep, setCurrentStep] = useState(resume?.step ?? (locked ? 1 : 0));
+  const [choosingPath, setChoosingPath] = useState(!locked && Boolean(lesson.pathB));
+  const showLearningTarget = currentStep === 0 && !choosingPath;
   const [showLessonCompletion, setShowLessonCompletion] = useState(false);
-  const [readingScreen, setReadingScreen] = useState<ReadingScreen>("wordBank");
+  const [readingScreen, setReadingScreen] = useState<ReadingScreen>(resume ? saved!.screen : "wordBank");
+  const [passageStatus, setPassageStatus] = useState<"pending" | "fits" | "scrolled">("pending");
+  const waitingForPassageEnd = currentStep === 2 && readingScreen === "first" && passageStatus === "pending";
   const [showAnnotationDialog, setShowAnnotationDialog] = useState(false);
   const [showInitialEssayChecklist, setShowInitialEssayChecklist] = useState(false);
-  const [questionIndex, setQuestionIndex] = useState(0);
-  const [furthestQuestionIndex, setFurthestQuestionIndex] = useState(0);
-  const [annotationHistory, setAnnotationHistory] = useState<PassageAnnotation[][]>([[]]);
-  const [essayAnnotations, setEssayAnnotations] = useState<PassageAnnotation[]>([]);
+  const [questionIndex, setQuestionIndex] = useState(resume ? saved!.intro || resume.index : 0);
+  const [furthestQuestionIndex, setFurthestQuestionIndex] = useState(review ? questions.length - 1 : Math.max(0, questions.findIndex(item => item.id === saved?.furthest)));
+  const [annotationHistory, setAnnotationHistory] = useState<PassageAnnotation[][]>([saved?.annotations ?? []]);
+  const [essayAnnotations, setEssayAnnotations] = useState<PassageAnnotation[]>(saved?.essayAnnotations ?? []);
   const annotations = annotationHistory[annotationHistory.length - 1];
   const [passageWidth, setPassageWidth] = useState(50);
   const applyAnnotation = useCallback((annotation: PassageAnnotation) => {
@@ -87,22 +117,42 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
   const undoAnnotation = useCallback(() => {
     setAnnotationHistory((history) => history.length > 1 ? history.slice(0, -1) : history);
   }, []);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const initialEssayDraft = useRef<InitialEssayDraft>({ text: "", content: [] });
+  const [answers, setAnswers] = useState<Record<string, string>>(() => {
+    const restored = { ...saved?.answers };
+    const latest = grades?.writing?.result.latest;
+    if (latest && (!saved?.revising || grades?.writing?.result.completed)) {
+      restored[activePath === "A" ? "A.interpretationWriting" : "B.comparisonWriting"] = latest.answer;
+    }
+    return restored;
+  });
+  const [shortResults, setShortResults] = useState<Record<string, ShortAnswerResult | undefined>>(() => {
+    const results: Record<string, ShortAnswerResult> = {};
+    for (const key of ["connect.0", "interpretation"] as const) {
+      const entry = grades?.[key];
+      const id = activePath + "." + key;
+      if (entry && entry.answer.trim() === answers[id]?.trim()) results[id] = entry.result;
+    }
+    return results;
+  });
+  const [essayDraft, setEssayDraft] = useState<InitialEssayDraft>(() => ({
+    text: answers["B.initialEssay"] ?? "", content: restoreDraft(saved?.formatting),
+  }));
+  const formatting = useMemo(() => serializeDraft(essayDraft.content), [essayDraft]);
   const [wordLimitExceeded, setWordLimitExceeded] = useState(false);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const questionPaneRef = useRef<HTMLElement>(null);
   const feedbackEndpoint = activePath === "A" ? lesson.interpretationWritingPrompt?.feedbackEndpoint
     : activePath === "B" ? lesson.pathB?.comparisonWritingPrompt?.feedbackEndpoint : undefined;
   const feedbackQuestionId = activePath === "B" ? "comparisonWriting" : "interpretationWriting";
-  const writingFeedback = useEnglishReadingWritingFeedback(feedbackEndpoint, locale);
+  const writingFeedback = useEnglishReadingWritingFeedback(feedbackEndpoint, locale, activePath, grades?.writing,
+    saved?.revising && !grades?.writing?.result.completed);
 
   useEffect(() => {
     if (questionPaneRef.current) questionPaneRef.current.scrollTop = 0;
     stepHeadingRef.current?.focus();
-  }, [activePath, currentStep, questionIndex, readingScreen, showLessonCompletion]);
+  }, [currentStep, questionIndex, readingScreen, showLessonCompletion, showLearningTarget, showCover]);
 
-  const goToStep = (step: number, index = 0, screen: ReadingScreen = "wordBank") => {
+  const setStepContent = (step: number, index: number, screen: ReadingScreen) => {
     setShowLessonCompletion(false);
     setWordLimitExceeded(false);
     setQuestionIndex(index);
@@ -110,14 +160,13 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
     setCurrentStep(step);
   };
 
-  const persistAnswer = (key: string, value: string) => {
-    setAnswers((current) => ({ ...current, [key]: value }));
+  const goToStep = (step: number, index = 0, screen: ReadingScreen = "wordBank") => {
+    if (step > 0 && step !== currentStep) setShowCover(true);
+    setStepContent(step, index, screen);
   };
 
-  const beginSelectedPath = () => {
-    if (!activePath) return;
-    onPathStarted(activePath);
-    goToStep(1);
+  const persistAnswer = (key: string, value: string) => {
+    setAnswers((current) => ({ ...current, [key]: value }));
   };
 
   const lessonTitle = t(`englishLessonTitles.${lesson.titleKey}`);
@@ -128,15 +177,15 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
   const essayComparison = activePath === "B" ? lesson.pathB?.essayComparison : undefined;
   const showComparison = Boolean(essayComparison) && currentStep === 7;
   const hasStepIntro = (step: number) => step === 3 || step === 4 || step === 5
-    || (step === 6 && Boolean(lesson.connectIdeasIntro)) || (step === 7 && (essayComparison || interpretationIntro));
+    || (step === 7 && (essayComparison || interpretationIntro));
   const showStepIntro = questionIndex === STEP_INTRO_INDEX;
   const showEssayRevisit = showComparison && questionIndex === ESSAY_REVISIT_INDEX;
   const showStepLeadIn = showStepIntro || showEssayRevisit;
   const showVocabularyIntro = currentStep === 3 && showStepIntro;
   const showInterpretationSummary = currentStep === 7 && showStepIntro;
+  const showIntroSubtitle = !showInterpretationSummary || showComparison;
   const lessonText = (text: EnglishReadingLessonText) => typeof text === "string" ? text : t(text.translationKey);
-  const translateIntro = (intro: EnglishReadingStepIntro, title: string) => ({
-    title,
+  const translateIntro = (intro: EnglishReadingStepIntro) => ({
     subtitle: lessonText(intro.heading),
     paragraphs: intro.paragraphs.map(lessonText),
   });
@@ -145,11 +194,9 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
     return t.has(fallbackKey) ? [t(fallbackKey)] : [];
   };
   const analysisIntro = !showStepIntro ? null : currentStep === 3 ? {
-    title: t("lessonVocabularyStepTitle"),
     subtitle: t("lessonVocabularyHeading"),
     paragraphs: [t("lessonVocabularyIntro"), t("lessonVocabularyContext")],
   } : currentStep === 4 ? {
-    title: t("lessonCentralIdeaStepTitle"),
     subtitle: t("lessonFindTheBigIdea"),
     paragraphs: [
       t("lessonCentralIdeaHint"),
@@ -157,44 +204,56 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
       ...lessonIntroCopy(lesson.centralIdeaTask, `lessonCentralIdeaTask.${lesson.titleKey}`),
     ],
   } : currentStep === 5 ? {
-    title: t("lessonEvidenceStepTitle"),
     subtitle: t("lessonExploreTheEvidence"),
     paragraphs: [
       t("lessonEvidencePurpose"),
       ...lessonIntroCopy(lesson.evidenceContext, `lessonEvidenceContext.${lesson.titleKey}`),
       t("lessonEvidenceTask"),
     ],
-  } : currentStep === 6 && lesson.connectIdeasIntro
-    ? translateIntro(lesson.connectIdeasIntro, t("lessonConnectIdeasStepTitle"))
-    : showComparison && essayComparison
-      ? translateIntro(essayComparison.intro, t("lessonStepTitle", { step: 7, title: t("lessonCompareYourWriting") }))
+  } : showComparison && essayComparison
+      ? translateIntro(essayComparison.intro)
     : showInterpretationSummary && interpretationIntro
-      ? translateIntro(interpretationIntro, t("lessonStepTitle", { step: 7, title: t("readingStepLabels.buildYourInterpretation") }))
+      ? translateIntro(interpretationIntro)
       : null;
   const answerKey = (key: string) => `${activePath}.${key}`;
   const answer = (key: string) => answers[key]
     ?? (key === answerKey(feedbackQuestionId) ? writingFeedback.history?.latest?.answer ?? "" : "");
-  const questions = useMemo(() => getEnglishReadingActivities(lesson, activePath), [lesson, activePath]);
+  const questionNumbers = useMemo(() => getReadingQuestionNumbers(questions), [questions]);
   const getStepEntryIndex = (step: number) => questions.findIndex((item) => item.step === step);
   const activeQuestionIndex = questions.findIndex((item) =>
     item.step === currentStep && item.index === (showStepLeadIn ? 0 : questionIndex),
   );
   const activeQuestion = questions[activeQuestionIndex];
+  const snapshot: ReadingSnapshot | null = record.active && activeQuestion ? {
+    version: 1, activity: activeQuestion.id, furthest: questions[furthestQuestionIndex]?.id ?? activeQuestion.id,
+    screen: readingScreen, cover: showCover, intro: showStepIntro ? -1 : showEssayRevisit ? -2 : 0,
+    answers, annotations, essayAnnotations, formatting, revising: writingFeedback.isRevising,
+  } : null;
+  const sync = useReadingAutosave(record, activePath, snapshot, onSaved);
+  const exit = () => {
+    if (review || sync.finished) onClose();
+    else void sync.commit(locked ? "save" : "prefer", onClose);
+  };
+  const reasoningStart = questions.findIndex(item => item.id === "compareReasoning");
+  const reasoningNumbers = useMemo(() => reasoningStart < 0 ? []
+    : getReadingQuestionNumbers(questions.slice(reasoningStart)), [questions, reasoningStart]);
+  const reasoningNumber = reasoningNumbers[activeQuestionIndex - reasoningStart];
+  const isShortAnswer = (item: EnglishReadingActivity) => item.kind === "exampleResponse"
+    && (item.id === "connect.0" || item.id === "interpretation");
+  const gradingShortAnswer = activeQuestion && isShortAnswer(activeQuestion) && !showStepLeadIn;
+  const shortResult = gradingShortAnswer ? shortResults[answerKey(activeQuestion.id)] : undefined;
   const showSplitQuestionHeading = currentStep !== 2 && !showStepLeadIn && Boolean(activeQuestion);
   const reviewKey = answerKey(`review.${showStepIntro ? `intro.${currentStep}` : activeQuestion?.id ?? currentStep}`);
-  const questionTitle = activeQuestion?.title;
-  const showVocabularyMatching = activeQuestion?.kind === "matching" && !activeQuestion.evidence;
   const isGradedWritingQuestion = activeQuestion?.kind === "interpretationWriting"
     && Boolean(activeQuestion.prompt.feedbackEndpoint) && !showStepIntro;
   const markedForReview = answer(reviewKey) === "true";
   const toggleReview = () => persistAnswer(reviewKey, String(!markedForReview));
-  const reviewFlag = <EnglishReadingReviewFlag marked={markedForReview} onToggle={toggleReview} />;
-  const review = { markedForReview, onToggleReview: toggleReview };
+  const reviewControls = currentStep === 1 ? null : { markedForReview, onToggleReview: toggleReview };
+  const reviewFlag = reviewControls && <EnglishReadingReviewFlag marked={markedForReview} onToggle={toggleReview} />;
   const field = (id: string, label: string, {
     rows, placeholder, check, sentenceRange,
   }: Pick<React.ComponentProps<typeof EnglishReadingResponseField>, "rows" | "placeholder" | "check" | "sentenceRange"> = {}) => {
     const valueKey = answerKey(id);
-    const checkedKey = `${valueKey}.checked`;
     const value = answer(valueKey);
     return (
       <EnglishReadingResponseField
@@ -206,13 +265,8 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
         check={check}
         sentenceRange={sentenceRange}
         value={value}
-        checkedValue={answer(checkedKey)}
-        onChange={(nextValue) => {
-          if (check) setAnswers((current) => ({ ...current, [valueKey]: nextValue, [checkedKey]: "" }));
-          else persistAnswer(valueKey, nextValue);
-        }}
-        onCheck={() => persistAnswer(checkedKey, value)}
-        review={review}
+        onChange={(nextValue) => persistAnswer(valueKey, nextValue)}
+        review={reviewControls}
       />
     );
   };
@@ -221,6 +275,7 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
     label?: string;
     maxWords?: number;
     readOnly?: boolean;
+    shortAnswer?: boolean;
     ref?: Ref<HTMLTextAreaElement>;
   }) => (
     <EnglishReadingWritingInput
@@ -228,6 +283,8 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
       id={id}
       name={key}
       readOnly={options?.readOnly}
+      maxLength={options?.shortAnswer ? 2000 : undefined}
+      aria-invalid={options?.shortAnswer ? shortResult?.passed === false : undefined}
       value={answer(answerKey(key))}
       aria-label={options?.label}
       aria-describedby={description}
@@ -240,43 +297,55 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
           setWordLimitExceeded(exceedsLimit);
           if (exceedsLimit) return;
         }
+        if (options?.shortAnswer && shortResult) {
+          setShortResults(current => ({ ...current, [answerKey(key)]: undefined }));
+        }
         persistAnswer(answerKey(key), value);
       }}
     />
+  );
+
+  const renderConnectQuestion = (question: string) => (
+    <strong className="font-bold">{t("lessonQuestionPrefix")}{" "}<span lang="en">{question}</span></strong>
   );
 
   const renderWritingResponse = (key: string, response: EnglishReadingWritingResponse) => {
     const id = `${idPrefix}-${key.replace(/\./g, "-")}`;
     const value = answer(answerKey(key));
     const exampleKey = answerKey(`${key}.exampleShown`);
-    const exampleShown = answer(exampleKey) === "true";
+    const exampleShown = gradingShortAnswer ? shortResult?.passed === true : answer(exampleKey) === "true";
     const exampleId = `${id}-example`;
     const isFollowUp = "instructions" in response;
-    const evidenceQuestionNumber = isFollowUp
-      ? questions.findIndex((item) => item.id === "evidenceConnection") + 1
-      : 0;
+    const direction = readingSentenceInstruction(key, response.sentenceRange);
+    const lengthText = direction && t(`lessonWritingResponseLength.${direction.key}`, { range: direction.range });
+    const lengthLine = direction && !direction.inline ? <p id={`${id}-length`}>{lengthText}</p> : null;
     const descriptions = [
       isFollowUp || response.statement ? `${id}-statement` : null,
-      `${id}-length`,
+      lengthLine ? `${id}-length` : null,
       response.sentenceStarter ? `${id}-starter` : null,
       response.sentenceFrames?.length ? `${id}-frames` : null,
+      shortResult && !shortResult.passed ? `${id}-feedback` : null,
     ].filter(Boolean).join(" ");
     return (
       <div className="space-y-6 text-base leading-6 text-[#333] sm:space-y-10 lg:text-lg">
         <div className="space-y-4">
           {isFollowUp ? (
             <ol id={`${id}-statement`} className="list-decimal space-y-1 ps-5">
-              <li>{t("lessonFollowUpChooseExample", { number: evidenceQuestionNumber })}</li>
+              <li>{t("lessonFollowUpChooseExample")}</li>
               {response.instructions.map((instruction) => <li key={instruction} lang="en">{instruction}</li>)}
             </ol>
           ) : (
             <>
-              <label htmlFor={id} lang="en" className="block font-medium">{response.instruction}</label>
+              <label htmlFor={id} className="block font-medium">
+                {key === "interpretation" ? renderConnectQuestion(response.instruction) : <span lang="en">{response.instruction}</span>}
+                {direction?.inline ? <>{" "}{lengthText}</> : null}
+              </label>
               {response.statement ? <p id={`${id}-statement`} lang="en">{response.statement}</p> : null}
             </>
           )}
-          <EnglishReadingResponseLength id={`${id}-length`} range={response.sentenceRange} />
+          {key !== "interpretation" && lengthLine}
           <EnglishReadingWritingTip tip={response.tip} />
+          {key === "interpretation" && lengthLine}
           {response.sentenceStarter ? (
             <p id={`${id}-starter`} className="text-base">
               <strong>{t("lessonOptionalSentenceStarter")}</strong>{" "}<span lang="en">{response.sentenceStarter}</span>
@@ -291,12 +360,27 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
         <div>
           {renderWritingInput(key, id, descriptions, {
             label: isFollowUp ? t("lessonWritingResponseLabel") : undefined,
+            shortAnswer: gradingShortAnswer,
           })}
-          <EnglishReadingCheckButton
-            ready={exampleShown || countWords(value) >= 2}
-            onCheck={() => persistAnswer(exampleKey, String(!exampleShown))}
-            feedback={{ id: exampleId, expanded: exampleShown }}
-          />
+          {gradingShortAnswer ? (
+            <EnglishShortAnswerCheck
+              key={answerKey(key)}
+              path={activePath}
+              lesson={lesson.number}
+              question={key}
+              answer={value}
+              range={response.sentenceRange}
+              id={`${id}-feedback`}
+              result={shortResult}
+              onResult={result => setShortResults(current => ({ ...current, [answerKey(key)]: result }))}
+            />
+          ) : (
+            <EnglishReadingCheckButton
+              ready={exampleShown || countWords(value) >= 2}
+              onCheck={() => persistAnswer(exampleKey, String(!exampleShown))}
+              feedback={{ id: exampleId, expanded: exampleShown }}
+            />
+          )}
           <div id={exampleId} role="status">
             {exampleShown ? (
               <div className="mt-5 space-y-2 rounded-2xl bg-[#EDF4FC] p-5 text-base">
@@ -347,6 +431,7 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
           <div className="space-y-2">
             <p>{t("lessonReadingIntro")}</p>
             <p>{t("lessonReadingPurpose")}</p>
+            {passageStatus !== "fits" && <p className="text-[#045E96]">{t("lessonScrollToEnd")}</p>}
           </div>
           {reviewFlag}
         </div>
@@ -375,11 +460,10 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
           }}
           statement={pathB.initial}
           examples={pathB.examples}
-          reviewFlag={reviewFlag}
-          draft={initialEssayDraft.current}
+          draft={essayDraft}
           onDraftChange={(draft) => {
             setEssayAnnotations((current) => current.length ? [] : current);
-            initialEssayDraft.current = draft;
+            setEssayDraft(draft);
             persistAnswer(answerKey("initialEssay"), draft.text);
           }}
         />
@@ -392,7 +476,6 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
         statement={pathB.initial}
         examples={pathB.examples}
         value={answer(answerKey("initialEssay"))}
-        reviewFlag={reviewFlag}
         responseField={field("initialEssay", t("lessonEssayResponseLabel"), { rows: 14 })}
       />
     );
@@ -408,7 +491,7 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
     const checkedAnswer = [writingFeedback.history?.original?.answer, writingFeedback.history?.latest?.answer].some(
       (submitted) => submitted?.trim().replace(/\s+/g, " ") === draft.trim().replace(/\s+/g, " "),
     );
-    const originalEssay = prompt.passageTitle ? initialEssayDraft.current.text : undefined;
+    const originalEssay = prompt.passageTitle ? essayDraft.text : undefined;
     const missingEssay = originalEssay !== undefined && !originalEssay.trim();
     const readyToCheck = !missingEssay && !readOnly && !checkedAnswer && wordCount >= minWords && wordCount <= maxWords;
     const summaryClass = "cursor-pointer rounded-sm py-1 font-bold text-[#045E96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#045E96]";
@@ -441,11 +524,7 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
                   strong: (text) => <strong>{text}</strong>,
                 })}
               </p>
-              {prompt.passageTitle ? (
-                <EnglishReadingWritingTip label={t("lessonWritingTip")}>
-                  <p>{t("lessonComparisonWriting.reviewQuestions")}{" "}<span lang="en">{prompt.tip}</span></p>
-                </EnglishReadingWritingTip>
-              ) : <EnglishReadingWritingTip tip={prompt.tip} />}
+              <EnglishReadingWritingTip tip={prompt.tip} />
             </div>
           </details>
           <details>
@@ -502,43 +581,105 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
   const showPositionChoiceExplanation = activeQuestion?.kind === "authorResponse" && activeQuestion.topic === "explainPositionChoice";
   const showPathBReflection = showOriginalPositionReflection || showPositionChoiceExplanation;
   const showSelfAssessment = activeQuestion?.kind === "selfAssessment";
-  const showCenteredIntro = showScenario || showWordBank || showReflectionStep || showSelfAssessment || showLessonCompletion;
+  const showCenteredIntro = showLearningTarget || showScenario || showWordBank || showReflectionStep || showSelfAssessment || showLessonCompletion;
   const showSplitPane = currentStep >= 2 && !showCenteredIntro;
-  const renderQuestionHeading = (Heading: "h2" | "h3" = "h2") => {
-    const number = activeQuestionIndex + 1;
-    const localizedTitle = activeQuestion?.kind === "compareClaims" ? t("lessonCompareClaims.title")
-      : activeQuestion?.kind === "interpretationWriting" ? activeQuestion.prompt.title
-      : activeQuestion?.kind === "compareExamples" ? t("lessonCompareExamples.title")
-      : activeQuestion?.kind === "examineOwnReasoning" ? t("lessonExamineOwnReasoning.title")
+  const getActivityHeading = () => {
+    if (!activeQuestion) return null;
+    const { step, index, id, kind, title } = activeQuestion;
+    const activity = (number: string, name: string) => t("lessonActivityTitle", { number, title: name });
+    switch (step) {
+      case 1:
+        return t("lessonActivities.predict");
+      case 3:
+        return kind === "matching" ? activity("3.2", t("lessonVocabularyMatchHeading"))
+          : activity("3.1", t("lessonActivities.context"));
+      case 4:
+        return id === "centralIdeaChoice" ? activity("4.1", t("lessonActivities.identify"))
+          : activity("4.2", t("lessonActivities.explain"));
+      case 5:
+        return id.startsWith("evidence.") ? activity("5.1", t("lessonActivities.find"))
+          : activity("5.2", t("lessonActivities.connect"));
+      case 6: {
+        const key = `lessonActivities.connectIdeas.${lesson.titleKey}.${index + 1}`;
+        const name = index < 2 && t.has(key) ? t(key) : title;
+        return name ? activity(`6.${index + 1}`, name) : getStepTitle(step);
+      }
+      case 7:
+        if (activePath === "A") return t("lessonWritingResponseLabel");
+        switch (id) {
+          case "comparisonTable.0":
+          case "comparisonTable.1":
+            return activity("7.1", t("lessonEssayRevisit.title"));
+          case "comparisonTable.2":
+          case "authorPosition.explanation":
+          case "authorPosition.evidence":
+            return activity("7.2", t("lessonActivities.argument"));
+          case "compareClaims":
+          case "compareRelationship":
+            return activity("7.3", t("lessonCompareClaims.title"));
+          case "compareSupportingEvidence":
+          case "authorSupportingEvidence":
+          case "compareExamples":
+            return activity("7.4", t("lessonEssayExcerpt.compareSupportingEvidence.title"));
+          case "compareReasoning":
+          case "explainReasoning":
+          case "examineOwnReasoning":
+          case "explainOwnReasoning":
+          case "identifyImprovement":
+            return activity("7.5", t("lessonActivities.reasoning"));
+          case "comparisonWriting":
+            return activity("7.6", t("lessonActivities.comparison"));
+        }
+        return getStepTitle(step);
+      case 8:
+        return kind === "selfAssessmentCheckbox" ? activity("8.2", t("lessonSelfAssessment"))
+          : activity("8.1", t(activePath === "B" ? "lessonActivities.position" : "lessonActivities.firstIdea"));
+      default:
+        return getStepTitle(step);
+    }
+  };
+  const renderQuestionHeading = () => {
+    if (!activeQuestion) return null;
+    const { step, index, id, kind, title } = activeQuestion;
+    const heading = getActivityHeading();
+    const hasSubtaskTitle = (step === 5 && kind !== "matching")
+      || (step === 6 && index === 1)
+      || id === "compareRelationship";
+    const reasoningTitle = id === "examineOwnReasoning" ? t("lessonExamineOwnReasoning.title")
+      : activeQuestion.kind === "authorResponse" && ["explainReasoning", "explainOwnReasoning", "identifyImprovement"].includes(id)
+        ? t(`lessonAuthorResponse.${activeQuestion.topic}.title`) : null;
+    const subtitle = reasoningTitle ? t("lessonNumberedQuestion", { number: reasoningNumber, title: reasoningTitle })
+      : step === 3 && kind === "choice" && title
+      ? t.rich("lessonQuestionTitle", {
+        number: index + 1, title, english: (chunks) => <span lang="en">{chunks}</span>,
+      })
+      : activeQuestion.kind === "compareExamples" ? t("lessonCompareExamples.title")
       : activeQuestion?.kind === "authorResponse" ? t(`lessonAuthorResponse.${activeQuestion.topic}.title`)
       : activeQuestion?.kind === "highlightEvidence" && !activeQuestion.prompt ? t("lessonAuthorResponse.findEvidence.title")
-      : activeQuestion?.kind === "essayExcerpt" && activeQuestion.topic === "compareSupportingEvidence"
-        ? t("lessonEssayExcerpt.compareSupportingEvidence.title") : null;
-    const title = localizedTitle ? t("lessonAuthorResponse.heading", { number, title: localizedTitle })
-      : showVocabularyMatching ? t("lessonVocabularyMatchHeading")
-      : questionTitle ? t.rich(activeQuestion?.titleWithPeriod ? "lessonQuestionTitle" : "lessonQuestionTitleWithoutPeriod", {
-        number,
-        title: questionTitle,
-        english: (chunks) => <span lang="en">{chunks}</span>,
-      }) : t("lessonQuestionNumber", { number });
+      : title && hasSubtaskTitle ? <span lang="en">{title}</span> : null;
     return (
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
-        <Heading ref={stepHeadingRef} tabIndex={-1} className="min-w-0 break-words py-2.5 text-lg font-medium leading-snug text-[#045E96] outline-offset-4">
-          {title}
-        </Heading>
+        <h2 ref={stepHeadingRef} tabIndex={-1} className="min-w-0 break-words py-2.5 text-lg font-medium leading-snug text-[#045E96] outline-offset-4">
+          {heading}
+        </h2>
         {reviewFlag}
+        {subtitle ? <p className="col-span-full break-words font-medium">{subtitle}</p> : null}
       </div>
     );
   };
   const isLastQuestion = activeQuestionIndex >= 0 && activeQuestionIndex === questions.length - 1;
-  const lastNavigableQuestionIndex = allowIncompleteQuestionNavigation ? questions.length - 1 : furthestQuestionIndex;
+  const firstUnchecked = questions.findIndex(item => isShortAnswer(item) && !shortResults[answerKey(item.id)]?.passed);
+  const lastNavigableQuestionIndex = allowIncompleteQuestionNavigation ? questions.length - 1
+    : firstUnchecked < 0 ? furthestQuestionIndex : Math.min(furthestQuestionIndex, firstUnchecked);
   const writingHistory = writingFeedback.history;
   const requiresRevision = isGradedWritingQuestion && Boolean(writingHistory?.latest && !writingHistory.completed);
   const canRevise = requiresRevision && !writingFeedback.isRevising && !writingFeedback.submitting;
   const writingBlocksNext = isGradedWritingQuestion && (requiresRevision || writingFeedback.submitting);
-  const canGoNext = !writingBlocksNext && (currentStep === 0
-    ? activePath !== null
-    : showWordBank || showStepLeadIn || Boolean(activeQuestion && isEnglishReadingActivityComplete(activeQuestion, (id) => answer(answerKey(id)), writingHistory?.completed ?? false))
+  const questionComplete = activeQuestion && isEnglishReadingActivityComplete(
+    activeQuestion, (id) => answer(answerKey(id)), writingHistory?.completed ?? false,
+  );
+  const canGoNext = !waitingForPassageEnd && !writingBlocksNext && (!gradingShortAnswer || shortResult?.passed) && (currentStep === 0
+    || showWordBank || showStepLeadIn || questionComplete
       || (allowIncompleteQuestionNavigation && activeQuestionIndex >= 0 && !isLastQuestion));
   const reviseWriting = () => {
     const latest = writingHistory?.latest;
@@ -547,14 +688,14 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
     writingFeedback.startRevision();
     writingInputRef.current?.focus();
   };
+  const showQuestionPicker = activeQuestionIndex >= 0 && !showCover && !showWordBank && !showStepLeadIn && !showLessonCompletion;
   const markedQuestions = new Set(questions.flatMap((item, index) =>
-    answer(answerKey(`review.${item.id}`)) === "true" ? [index] : [],
+    item.step !== 1 && answer(answerKey(`review.${item.id}`)) === "true" ? [index] : [],
   ));
-
-  const goToQuestion = (index: number, screen: ReadingScreen = "first") => {
-    if (index > lastNavigableQuestionIndex) return;
+  const goToQuestion = (index: number) => {
     const item = questions[index];
-    if (item) goToStep(item.step, item.index, screen);
+    if (!item || index === activeQuestionIndex || index > lastNavigableQuestionIndex) return;
+    setStepContent(item.step, item.index, "first");
   };
 
   const advanceToNextQuestion = () => {
@@ -578,12 +719,16 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
       else setShowAnnotationDialog(true);
       return;
     }
-    if (currentStep === 0) beginSelectedPath();
+    if (choosingPath) setChoosingPath(false);
+    else if (showLearningTarget) void sync.commit("start", onStarted);
     else if (showWordBank) setReadingScreen("first");
     else if (currentStep === 2 && readingScreen === "first") setReadingScreen("second");
     else if (showStepIntro) goToStep(currentStep, showComparison ? ESSAY_REVISIT_INDEX : 0);
     else if (showEssayRevisit) goToStep(currentStep);
-    else if (isLastQuestion) setShowLessonCompletion(true);
+    else if (isLastQuestion) {
+      if (review || sync.finished) setShowLessonCompletion(true);
+      else void sync.commit("complete", () => setShowLessonCompletion(true));
+    }
     else advanceToNextQuestion();
   };
   const back = () => {
@@ -591,10 +736,14 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
     else if (currentStep === 2 && readingScreen === "third") setReadingScreen("second");
     else if (currentStep === 2 && readingScreen === "second") setReadingScreen("first");
     else if (currentStep === 2 && readingScreen === "first") setReadingScreen("wordBank");
-    else if (showEssayRevisit) goToStep(currentStep, STEP_INTRO_INDEX);
-    else if (questionIndex === 0 && hasStepIntro(currentStep)) goToStep(currentStep, showComparison ? ESSAY_REVISIT_INDEX : STEP_INTRO_INDEX);
-    else if (activeQuestionIndex <= 0) onClose();
-    else goToQuestion(activeQuestionIndex - 1, "third");
+    else if (activeQuestionIndex === 0) exit();
+    else if (showLearningTarget && lesson.pathB) setChoosingPath(true);
+    else if (choosingPath) setShowCover(true);
+    else if (currentStep === 0) onClose();
+    else {
+      const previous = questions[activeQuestionIndex - 1];
+      if (previous) setStepContent(previous.step, previous.index, "third");
+    }
   };
 
   const renderMatching = ({ id: prefix, exercise, evidence: evidenceMatching }: Extract<EnglishReadingActivity, { kind: "matching" }>) => {
@@ -610,7 +759,12 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
       <>
         {evidenceMatching ? (
           <p lang="en" className="text-base leading-6 text-[#333] lg:text-lg">{evidenceMatching.instruction}</p>
-        ) : null}
+        ) : (
+          <div className="space-y-2 text-base leading-6 text-[#333] lg:text-lg">
+            <p><strong className="font-bold">{t("lessonVocabularyMatchInstruction")}</strong></p>
+            <p>{t("lessonVocabularyMatchHint")}</p>
+          </div>
+        )}
         <EnglishReadingVocabularyMatching
           key={prefix}
           exercise={exercise}
@@ -643,7 +797,7 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
               ...Object.fromEntries(keys.map((key) => [`${key}.checked`, current[key]])),
             }));
           }}
-          review={review}
+          review={reviewControls}
         />
       </>
     );
@@ -663,7 +817,10 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
             </ul>
           </div>
         ) : activity.feedbackIncorrect;
-        const prompt = activity.reviewInstruction ? (
+        const scenarioIntro = activity.step === 6 && activity.index === 0 ? lesson.connectIdeasIntro : undefined;
+        const prompt = id === "compareReasoning" ? t.rich("lessonQuestionTitleWithoutPeriod", {
+          number: reasoningNumber, title: activity.prompt, english: (chunks) => <span lang="en">{chunks}</span>,
+        }) : activity.step === 6 ? renderConnectQuestion(activity.prompt) : activity.reviewInstruction ? (
           <>
             <span lang="en" className="block">{activity.prompt}</span>
             <span lang="en" className="mt-2 block font-normal">{activity.reviewInstruction}</span>
@@ -671,12 +828,16 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
         ) : activity.titleWithPeriod ? (
           <>
             {activity.sentence ? (
-              <span className="mb-3 block">
+              <span className="mb-3 block font-normal">
                 {t("lessonVocabularyReadContext")}
-                <span lang="en" className="block">{activity.sentence}</span>
+                <span lang="en" className="block">
+                  {splitVocabularySentence(activity.sentence, activity.prompt, activity.title).map((part, index) =>
+                    index % 2 ? <strong key={index} className="font-bold">{part}</strong> : part,
+                  )}
+                </span>
               </span>
             ) : null}
-            <span lang="en" className="block">{activity.prompt}</span>
+            <strong lang="en" className="block font-bold">{activity.prompt}</strong>
           </>
         ) : activity.prompt;
         const valueKey = answerKey(id);
@@ -708,13 +869,18 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
               });
             }}
             onCheck={() => persistAnswer(checkedKey, selected)}
-            review={review}
+            review={reviewControls}
           />
         );
-        if (!activity.intro && !activity.scenario && !activity.excerpt && !activity.reviewInstruction) return choice;
+        if (!scenarioIntro && !activity.intro && !activity.scenario && !activity.excerpt && !activity.reviewInstruction) return choice;
 
         return (
           <div key={id} className="space-y-6">
+            {scenarioIntro ? (
+              <div className="space-y-2 whitespace-pre-line text-base leading-6 text-[#333] lg:text-lg">
+                {scenarioIntro.paragraphs.map(lessonText).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+              </div>
+            ) : null}
             {activity.intro ? (
               <div lang="en" className="space-y-3 text-base leading-6 text-[#333]">
                 <h3 className="font-medium">{activity.intro.heading}</h3>
@@ -729,7 +895,11 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
             ) : null}
             {activity.scenario ? (
               <div lang="en" className="space-y-4 text-base leading-6 text-[#333]">
-                {activity.scenario.intro ? <p>{activity.scenario.intro}</p> : null}
+                {activity.scenario.intro.split("\n").filter(Boolean).map(paragraph => (
+                  <p key={paragraph}>
+                    {paragraph.startsWith("Read what each ") ? <strong>{paragraph}</strong> : paragraph}
+                  </p>
+                ))}
                 {activity.scenario.statements.map(({ speaker, quote }) => (
                   <div key={speaker} className="space-y-1">
                     <p className="font-semibold">{speaker}</p>
@@ -783,6 +953,7 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
               </>
             )}
             <p>{t("lessonHighlightEvidence")}</p>
+            {id === "authorPosition.evidence" && <EvidenceTip highlight />}
             <EnglishReadingAnswerCheck
               checked={checked}
               ready={highlights.length > 0}
@@ -796,7 +967,7 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
                 const matched = activity.sentences.some((sentence) => hasHighlightedSentence(passage, sentence, highlights));
                 persistAnswer(answerKey(id), matched ? "correct" : `incorrect:${highlightKey}`);
               }}
-              review={review}
+              review={reviewControls}
             />
           </div>
         );
@@ -826,16 +997,13 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
         const isExplainOwnReasoning = topic === "explainOwnReasoning";
         const isIdentifyImprovement = topic === "identifyImprovement";
         const isExplainPositionChoice = topic === "explainPositionChoice";
-        const sentenceRange = isExplainReasoning ? lesson.pathB?.reasoningExplanationSentenceRange ?? "2–3"
-          : isIdentifyImprovement || isExplainPositionChoice ? "2–3"
-          : isExplainOwnReasoning || topic === "explainChoice" ? "1–2" : undefined;
+        const direction = readingSentenceInstruction(topic);
+        const lengthText = direction && t(`lessonWritingResponseLength.${direction.key}`, { range: direction.range });
+        const instructions = t(`${translationKey}.instructions`);
         const frameKeys = isExplainPositionChoice ? ["before", "after", "example"]
           : isExplainOwnReasoning ? ["choice", "example", "connection"]
           : isExplainReasoning ? ["choice", "reasoning"]
           : topic === "explainChoice" ? ["choice", "detail", "alternative"] : [];
-        const exampleQuestion = isExplainOwnReasoning
-          ? questions.findIndex(({ id: questionId }) => questionId === "compareSupportingEvidence") + 1
-          : undefined;
         const isSupportingEvidence = topic === "compareSupportingEvidence";
         const inputId = `${idPrefix}-comparison-${topic}`;
         const instructionsId = `${inputId}-instructions`;
@@ -870,10 +1038,9 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
               {isSupportingEvidence ? label : null}
               <div id={instructionsId} className="space-y-3">
                 {isSupportingEvidence ? <p>{t("lessonEssayExcerpt.compareSupportingEvidence.returnToEssay")}</p> : null}
-                <p>{t(`${translationKey}.instructions`)}</p>
+                <p>{instructions}{direction?.inline ? <>{" "}{lengthText}</> : null}</p>
+                {direction && !direction.inline ? <p>{lengthText}</p> : null}
                 {isExplainPositionChoice ? <p>{t(`${translationKey}.keepGuidance`)}</p> : null}
-                {sentenceRange ? <EnglishReadingResponseLength range={sentenceRange} /> : null}
-                {topic === "evidence" ? <p>{t("lessonEssayExcerpt.evidence.fallback")}</p> : null}
                 {isFindEvidence ? (
                   <>
                     <p>{t("lessonAuthorResponse.findEvidence.examplesIntro")}</p>
@@ -897,9 +1064,13 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
                 ) : null}
               </div>
               {isSupportingEvidence ? null : label}
-              <EnglishReadingWritingTip label={t("lessonWritingTip")}>
-                <p>{t(responseCopyKey("tip"), exampleQuestion === undefined ? undefined : { exampleQuestion })}</p>
-              </EnglishReadingWritingTip>
+              {topic === "evidence" ? (
+                <EvidenceTip />
+              ) : (
+                <EnglishReadingWritingTip label={t("lessonWritingTip")}>
+                  <p>{t(responseCopyKey("tip"))}</p>
+                </EnglishReadingWritingTip>
+              )}
             </div>
             <EnglishReadingWritingInput
               id={inputId}
@@ -1000,7 +1171,7 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
             </p>
             <EnglishReadingChoice
               name={valueKey}
-              prompt={<span>{t("lessonReturnToOriginalPosition.question", { number: activeQuestionIndex + 1 })}</span>}
+              prompt={<span>{t("lessonReturnToOriginalPosition.question")}</span>}
               options={ORIGINAL_POSITION_OPTIONS.map((option) => t(`lessonReturnToOriginalPosition.options.${option}`))}
               optionLanguage={locale}
               selected={answer(valueKey)}
@@ -1053,12 +1224,12 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
       }
     }
   };
-  const questionContent = activeQuestion && !showStepLeadIn && !showWordBank && !showLessonCompletion
+  const questionContent = !showCover && activeQuestion && !showStepLeadIn && !showWordBank && !showLessonCompletion
     ? renderActivity(activeQuestion)
     : null;
 
   const stepLength = currentStep === 2 ? READING_SCREENS.length : questions.filter(({ step }) => step === currentStep).length;
-  const stepPosition = showStepLeadIn ? 0 : (currentStep === 2 ? READING_SCREENS.indexOf(readingScreen) : questionIndex) + 1;
+  const stepPosition = showCover || showStepLeadIn ? 0 : (currentStep === 2 ? READING_SCREENS.indexOf(readingScreen) : questionIndex) + 1;
   const stepProgress = stepLength > 0 ? Math.min(stepPosition / stepLength, 1) : 0;
   const stepProgressId = `${idPrefix}-step-progress`;
 
@@ -1067,7 +1238,7 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
       return <span aria-hidden className="h-1 flex-1" />;
     }
     const targetIndex = getStepEntryIndex(from + 1);
-    const trackColor = targetIndex >= 0 && targetIndex <= lastNavigableQuestionIndex ? "bg-[#EDF4FC]" : "bg-[#E5E7EB]";
+    const trackColor = targetIndex >= 0 && targetIndex <= furthestQuestionIndex ? "bg-[#EDF4FC]" : "bg-[#E5E7EB]";
     const fill = Math.max(0, Math.min(1, stepProgress * 2 - half));
     return (
       <span aria-hidden className={`h-1 flex-1 ${trackColor}`}>
@@ -1081,17 +1252,12 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
     );
   };
   return (
-    <div className={`flex min-h-dvh w-full bg-gradient-to-br from-[#F2F7FC] to-[#E3EEF5] font-app-body ${showSplitPane ? "lg:h-dvh lg:min-h-[34rem]" : ""} ${showCenteredIntro ? "px-4 py-4 sm:px-6 xl:px-10 xl:py-10 [@media(max-height:900px)]:py-3" : "p-4 sm:p-6 xl:p-10"} ${showLessonCompletion ? styles.lessonCompletionPage : ""}`}>
-      <div className={`mx-auto flex w-full max-w-[120rem] flex-col ${showCenteredIntro ? "gap-4 xl:gap-6 [@media(max-height:900px)]:gap-3" : "gap-4"}`}>
+    <div data-fullscreen-lesson className={`relative flex min-h-dvh w-full bg-gradient-to-br from-[#F2F7FC] to-[#E3EEF5] font-app-body ${!showCover && showSplitPane ? "lg:h-dvh lg:min-h-[34rem]" : ""} ${showCover || choosingPath || showCenteredIntro ? "px-4 py-4 sm:px-6 xl:px-10 xl:py-10 [@media(max-height:900px)]:py-3" : "p-4 sm:p-6 xl:p-10"} ${showLessonCompletion ? styles.lessonCompletionPage : ""}`}>
+      <div className={`mx-auto flex w-full max-w-[120rem] flex-col ${showCover || choosingPath || showCenteredIntro ? "gap-4 xl:gap-6 [@media(max-height:900px)]:gap-3" : "gap-4"}`}>
         <header className="flex shrink-0 flex-col gap-5 rounded-2xl bg-white px-4 py-4 shadow-[0_2px_3px_rgba(0,0,0,0.06)] sm:px-6 lg:flex-row lg:items-center lg:justify-between xl:px-8 xl:py-6 [@media(max-height:900px)]:gap-3 [@media(max-height:900px)]:py-2.5">
           <div className="min-w-0 xl:w-[22rem]">
-            <p className="text-base text-[#333]/60">{t("lessonNumber", { number: lesson.number })} · {t(unitTitleKey)}</p>
+            <p className="text-base text-[#333]/60">{t("lessonNumber", { number: lesson.number })}</p>
             <h1 className="mt-1 break-words text-xl font-medium text-[#333] sm:text-2xl">{lessonTitle}</h1>
-            {currentStep === 0 && activePath ? (
-              <p className="mt-1 text-sm text-[#555]">
-                {t("lessonDuration", { duration: activePath === "B" ? lesson.pathB?.duration ?? lesson.durationA : lesson.durationA })}
-              </p>
-            ) : null}
           </div>
           <nav aria-label={t("lessonStepsLabel")} className="relative w-full min-w-0 overflow-x-auto lg:w-[53%] lg:shrink-0">
             <ol className="flex min-w-[44rem] items-start lg:min-w-0">
@@ -1101,15 +1267,15 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
                 const stepLocked = firstQuestionInStep < 0 || firstQuestionInStep > lastNavigableQuestionIndex;
                 const isCurrent = currentStep === stepNumber;
                 const circleColor = isCurrent ? "bg-[#045E96] text-[#EDF4FC]"
-                  : stepLocked && !(currentStep === 0 && stepNumber === 1) ? "bg-[#E5E7EB] text-[#333]/60"
+                  : stepLocked || firstQuestionInStep > furthestQuestionIndex ? "bg-[#E5E7EB] text-[#333]/60"
                     : "bg-[#EDF4FC] text-[#045E96]";
                 const circleClass = `grid size-10 shrink-0 place-items-center rounded-full text-xl font-semibold ${circleColor}`;
-                const stepTitle = currentStep === 0 ? t(`readingStepLabels.${stepKey}`) : getStepTitle(stepNumber);
+                const stepTitle = choosingPath ? t(`readingStepLabels.${stepKey}`) : getStepTitle(stepNumber);
                 return (
                   <li key={stepKey} className="flex min-w-0 flex-1 flex-col items-center text-center">
                     <div className="flex w-full items-center">
                       {renderConnector(stepNumber - 1, 1)}
-                      {currentStep > 0 ? (
+                      {currentStep > 0 && !showCover ? (
                         <button
                           type="button"
                           aria-current={isCurrent ? "step" : undefined}
@@ -1117,15 +1283,16 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
                           aria-describedby={isCurrent ? stepProgressId : undefined}
                           disabled={stepLocked}
                            onClick={() => {
+                             setShowCover(true);
                              if (hasStepIntro(stepNumber)) goToStep(stepNumber, STEP_INTRO_INDEX);
-                             else goToQuestion(firstQuestionInStep, "wordBank");
+                             else goToStep(stepNumber);
                            }}
                           className={`${circleClass} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#045E96] disabled:cursor-not-allowed`}
                         >
                           {stepNumber}
                         </button>
                       ) : (
-                        <span className={circleClass}>{stepNumber}</span>
+                        <span aria-current={isCurrent ? "step" : undefined} className={circleClass}>{stepNumber}</span>
                       )}
                       {renderConnector(stepNumber, 0)}
                     </div>
@@ -1138,24 +1305,43 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
           </nav>
         </header>
 
-        <main className={`flex flex-1 flex-col rounded-2xl bg-white ${showLessonCompletion ? "min-h-80" : showCenteredIntro ? "min-h-0 px-4 py-7 sm:px-7 xl:py-14 [@media(max-height:900px)]:py-4" : showSplitPane ? "min-h-0" : "min-h-[28rem] px-4 py-7 sm:px-7 sm:py-8 lg:px-10 xl:px-12"}`}>
+        {showCover ? (
+          <EnglishReadingStepCover
+            step={currentStep}
+            path={activePath}
+            title={currentStep === 0 ? t("chooseLearningPathHeading") : currentStep === 3 ? t("lessonVocabularyStepTitle") : getStepTitle(currentStep)}
+            onStart={() => setShowCover(false)}
+          />
+        ) : (
+        <div className={`flex flex-1 flex-col rounded-2xl bg-white ${choosingPath ? "px-5 py-7 sm:px-7 xl:py-14" : showLessonCompletion ? "min-h-80" : showCenteredIntro ? "min-h-0 px-4 py-7 sm:px-7 xl:py-14 [@media(max-height:900px)]:py-4" : showSplitPane ? "min-h-0" : "min-h-[28rem] px-4 py-7 sm:px-7 sm:py-8 lg:px-10 xl:px-12"}`}>
           {showLessonCompletion ? (
             <EnglishReadingLessonCompletion headingRef={stepHeadingRef} />
           ) : (
           <form aria-label={`${lesson.number} ${lessonTitle}`} onSubmit={(event) => event.preventDefault()} className="flex min-h-0 flex-1 flex-col">
-          {currentStep === 0 ? (
-            <div className="mx-auto w-full max-w-[55rem] space-y-6 text-base leading-7 text-[#333] sm:text-lg">
-              <div className="space-y-2"><h2 ref={stepHeadingRef} tabIndex={-1} className="text-xl font-bold text-[#045E96] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#045E96] sm:text-2xl">{t("chooseLearningPathHeading")}</h2><p className="font-medium">{t("chooseLearningPathIntro")}</p><p>{t(pathOverviewKey ?? "chooseLearningPathOverview")}</p></div>
-              <section className="space-y-2"><h3 className="font-semibold">{t("learningPathATitle")}</h3><p>{t("learningPathADescription")}</p></section>
-              {lesson.pathB ? <section className="space-y-2"><h3 className="font-semibold">{t("learningPathBTitle")}</h3><p>{t("learningPathBDescription")}</p></section> : null}
-              <fieldset className="grid grid-cols-1 gap-4 pt-3 sm:grid-cols-2">
-                <legend className="mb-3 font-semibold sm:col-span-2">{t("lessonChoosePathLabel")}</legend>
+          {showLearningTarget ? (
+            <section className="mx-auto my-auto w-full max-w-[48rem] space-y-5 py-8">
+              <h2 ref={stepHeadingRef} tabIndex={-1} className="text-2xl font-bold text-[#045E96] outline-offset-4 sm:text-3xl">
+                {t("lessonLearningTarget")}
+              </h2>
+              <p lang="en" className="text-lg leading-relaxed text-[#333] sm:text-xl sm:leading-relaxed">{lesson.target}</p>
+            </section>
+          ) : choosingPath ? (
+            <div className="mx-auto w-full max-w-[55rem] space-y-6 text-base text-[#333] sm:text-lg sm:leading-6">
+              <div className="space-y-2">
+                <h2 ref={stepHeadingRef} tabIndex={-1} className="font-medium outline-offset-4">{t("chooseLearningPathIntro")}</h2>
+                <p>{t(pathOverviewKey ?? "chooseLearningPathOverview")}</p>
+                  <p>{t("readingPathRule")}</p>
+              </div>
+              <section className="space-y-2"><h3 className="font-medium">{t("learningPathATitle")}</h3><p>{t("learningPathADescription")}</p></section>
+              {lesson.pathB ? <section className="space-y-2"><h3 className="font-medium">{t("learningPathBTitle")}</h3><p>{t("learningPathBDescription")}</p></section> : null}
+              <fieldset className="mx-auto grid w-full max-w-[41.25rem] grid-cols-2 gap-4 pt-5 sm:gap-[3.75rem] xl:pt-14">
+                <legend className="sr-only">{t("lessonChoosePathLabel")}</legend>
                 {(lesson.pathB ? (["A", "B"] as const) : (["A"] as const)).map((path) => {
                   const pathTitle = t(path === "A" ? "learningPathAButton" : "learningPathBButton");
                   return (
-                    <label key={path} className={`relative flex min-h-14 cursor-pointer items-center justify-center rounded-full border-2 px-5 py-3 text-center text-lg font-medium transition focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#045E96] ${activePath === path ? "border-[#045E96] bg-[#045E96] text-white" : "border-[#BFD7EB] bg-white text-[#045E96] hover:bg-[#F2F7FC]"}`}>
+                    <label key={path} className={`relative flex min-h-14 sm:min-h-[4.0625rem] cursor-pointer items-center justify-center rounded-full border-2 px-3 py-3 text-center text-lg sm:text-xl font-medium transition focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#045E96] ${activePath === path ? "border-[#045E96] bg-[#045E96] text-white" : "border-[#BFD7EB] bg-white text-[#045E96] hover:bg-[#F2F7FC]"}`}>
                       <input type="radio" name="lesson-path" checked={activePath === path} onChange={() => setActivePath(path)} className="sr-only" />
-                      <span>{pathTitle}</span>
+                      <span>{pathTitle}{record.completed.includes(path) ? " ✓" : ""}</span>
                     </label>
                   );
                 })}
@@ -1163,17 +1349,22 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
             </div>
           ) : showScenario ? (
             <section className="mx-auto w-full max-w-[55rem] text-[#333]">
-              <h2 className="mb-5 text-xl font-bold text-[#045E96] sm:text-2xl [@media(max-height:900px)]:mb-3">
-                {t("lessonBeforeReadingStepTitle")}
-              </h2>
-              <div className="mb-6 space-y-1.5 leading-6 [@media(max-height:900px)]:mb-3 [@media(max-height:900px)]:space-y-1 [@media(max-height:900px)]:leading-snug">
-                <h3 className="mb-5 font-medium [@media(max-height:900px)]:mb-2">{t("lessonThinkAboutIt")}</h3>
-                <p lang="en">{lesson.beforeReading.intro}</p>
-                <p>{t("lessonImagineScenario")}</p>
-                <p lang="en">“{lesson.beforeReading.scenario}”</p>
-              </div>
+              {questionIndex === 0 && (
+                <>
+                  <div className="mb-5 flex items-center justify-between gap-2 [@media(max-height:900px)]:mb-3">
+                    <h2 ref={stepHeadingRef} tabIndex={-1} className="text-xl font-bold text-[#045E96] sm:text-2xl">
+                      {t("lessonThinkAboutIt")}
+                    </h2>
+                  </div>
+                  <div className="mb-6 space-y-1.5 leading-6 [@media(max-height:900px)]:mb-3 [@media(max-height:900px)]:space-y-1 [@media(max-height:900px)]:leading-snug">
+                    <p lang="en">{lesson.beforeReading.intro}</p>
+                    <p>{t("lessonImagineScenario")}</p>
+                    <p lang="en">“<span className="italic">{lesson.beforeReading.scenario}</span>”</p>
+                  </div>
+                </>
+              )}
               <div className="space-y-5">
-                {renderQuestionHeading("h3")}
+                {questionIndex > 0 && renderQuestionHeading()}
                 {questionContent}
               </div>
             </section>
@@ -1195,7 +1386,12 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
                 onRemove={removeAnnotation}
                 canUndo={annotationHistory.length > 1}
                 onUndo={undoAnnotation}
-                comparisonEssay={showComparison ? initialEssayDraft.current : undefined}
+                onReachEnd={waitingForPassageEnd ? setPassageStatus : undefined}
+                comparisonEssay={showComparison && lesson.pathB ? {
+                  draft: essayDraft,
+                  statement: lesson.pathB.initial,
+                  examples: lesson.pathB.examples,
+                } : undefined}
                 essayAnnotations={essayAnnotations}
                 onApplyEssay={applyEssayAnnotation}
                 showEssayHint={showEssayRevisit}
@@ -1203,14 +1399,16 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
             )}>
               <section ref={questionPaneRef} aria-label={t("lessonQuestionPanel")} tabIndex={0} className={`${styles.scrollableLessonPanel} space-y-5 rounded-b-2xl p-5 sm:p-7 lg:rounded-bl-none ${analysisIntro || showEssayRevisit ? "2xl:p-14" : ""} ${showEssayRevisit ? "2xl:ps-[4.5rem]" : ""}`}>
                 {showEssayRevisit ? (
-                   <EnglishReadingEssayRevisit headingRef={stepHeadingRef} draft={initialEssayDraft.current} />
+                  <EnglishReadingEssayRevisit headingRef={stepHeadingRef} draft={essayDraft} />
                 ) : analysisIntro ? (
                   <div className="space-y-6">
                     <h2 ref={stepHeadingRef} tabIndex={-1} className="text-2xl font-bold leading-8 text-[#045E96] outline-offset-4">
-                      {analysisIntro.title}
+                      {showInterpretationSummary && !showComparison ? analysisIntro.subtitle : getActivityHeading()}
                     </h2>
                     <div className="space-y-4">
-                      <h3 className={`text-lg leading-6 text-[#045E96] ${showInterpretationSummary && !showComparison ? "font-bold" : "font-medium"}`}>{analysisIntro.subtitle}</h3>
+                      {showIntroSubtitle && (
+                        <h3 className="text-lg font-medium leading-6 text-[#045E96]">{analysisIntro.subtitle}</h3>
+                      )}
                       <div className="space-y-2 text-base leading-6 text-[#333] lg:text-lg">
                         {analysisIntro.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                       </div>
@@ -1236,10 +1434,10 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
                   <div className="space-y-6 text-base leading-6 text-[#333] sm:text-lg">
                     {showOriginalPositionReflection ? (
                       <h2 ref={stepHeadingRef} tabIndex={-1} className="text-xl font-bold text-[#045E96] outline-offset-4 sm:text-2xl">
-                        {t("lessonStepTitle", { step: currentStep, title: t("lessonReflectHeading") })}
+                        {t("lessonActivityTitle", { number: "8.1", title: t("lessonActivities.position") })}
                       </h2>
                     ) : null}
-                    {showPositionChoiceExplanation ? renderQuestionHeading("h3") : null}
+                    {showPositionChoiceExplanation ? renderQuestionHeading() : null}
                     {questionContent}
                   </div>
                 ) : showSplitQuestionHeading ? renderQuestionHeading() : null}
@@ -1248,11 +1446,7 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
             </EnglishReadingSplitPane>
           ) : (
             <div className="mx-auto w-full max-w-[74rem]">
-              <div className="mb-7 flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="text-sm text-[#333]/60">{t("lessonStepLabel", { step: currentStep })}</p>
-                  <h2 className="mt-1 text-xl font-bold text-[#045E96] sm:text-2xl">{getStepTitle(1)}</h2>
-                </div>
+              <div className="mb-7 flex justify-end">
                 <span className="rounded-full bg-[#EDF4FC] px-3 py-1 text-sm font-medium text-[#045E96]">{t("learningPathBButton")}</span>
               </div>
               {questionContent}
@@ -1261,21 +1455,36 @@ export default function EnglishReadingLesson({ lesson, unitTitleKey, pathOvervie
 
           </form>
           )}
-        </main>
-        <footer className={`${styles.questionFooter} shrink-0 ${showLessonCompletion ? styles.lessonCompletionFooter : ""}`}>
-          {activeQuestionIndex >= 0 && !showWordBank && !showStepLeadIn && !showReflectionStep && !showLessonCompletion ? (
-            <div className={styles.questionPicker}>
-              <EnglishReadingQuestionPicker current={activeQuestionIndex} furthest={lastNavigableQuestionIndex} total={questions.length} markedQuestions={markedQuestions} onChoose={goToQuestion} />
+        </div>
+        )}
+        {sync.error && <p role="alert" className="text-center text-red-800">{t(sync.error)}</p>}
+        <footer className={`${styles.questionFooter} ${showQuestionPicker ? styles.withPicker : ""} shrink-0 ${choosingPath ? "xl:text-xl" : ""} ${showLessonCompletion ? styles.lessonCompletionFooter : ""}`}>
+          <button type="button" className={`min-h-11 rounded-full bg-white px-3 py-2 font-medium text-[#045E96] hover:bg-[#F2F7FC] sm:px-10 xl:min-h-[3.0625rem] ${showCover ? "relative z-20" : ""}`}
+            disabled={sync.busy || writingFeedback.submitting} onClick={exit}>
+            {t(review ? "lessonReturnHome" : "lessonSaveExit")}
+          </button>
+          {sync.saving && <span role="status" className="sr-only">{t("readingSaving")}</span>}
+          {showQuestionPicker && (
+            <div className="order-last min-w-0 basis-full lg:order-none">
+              <EnglishReadingQuestionPicker
+                current={activeQuestionIndex}
+                furthest={lastNavigableQuestionIndex}
+                numbers={questionNumbers}
+                markedQuestions={markedQuestions}
+                onChoose={goToQuestion}
+              />
             </div>
-          ) : null}
-          <div className={`${styles.footerControls} flex flex-wrap justify-end gap-3`}>
-            <button type="button" onClick={back} className="min-h-11 rounded-full border-2 border-[#BFD7EB] px-7 py-2 font-medium text-[#045E96] hover:bg-[#F2F7FC] sm:min-w-[var(--nav-button-width)]">
-              {t("lessonBack")}
-            </button>
-            <button type="button" onClick={showLessonCompletion ? onClose : requiresRevision ? reviseWriting : next} disabled={!showLessonCompletion && (requiresRevision ? !canRevise : !canGoNext)} className="min-h-11 rounded-full bg-[#045E96] px-8 py-2 font-medium text-white enabled:hover:bg-[#106FAA] disabled:cursor-not-allowed disabled:bg-[#C4C4C4] disabled:text-[#555] sm:min-w-[var(--nav-button-width)]">
-              {t(showLessonCompletion ? "lessonReturnHome" : requiresRevision ? "lessonReviseWriting" : isLastQuestion ? "lessonFinish" : "lessonNextStep")}
-            </button>
-          </div>
+          )}
+          {!showCover && (
+            <div className="ms-auto flex justify-end gap-2 sm:gap-3">
+              <button type="button" disabled={sync.busy} onClick={back} className="min-h-11 rounded-full border-2 border-[#BFD7EB] px-3 py-2 font-medium sm:px-4 text-[#045E96] hover:bg-[#F2F7FC] sm:w-[var(--nav-button-width)]">
+                {t("lessonBack")}
+              </button>
+              <button type="button" onClick={showLessonCompletion ? onClose : requiresRevision ? reviseWriting : next} disabled={sync.busy || (!showLessonCompletion && (requiresRevision ? !canRevise : !canGoNext))} className="min-h-11 rounded-full bg-[#045E96] px-3 py-2 font-medium sm:px-4 text-white enabled:hover:bg-[#106FAA] disabled:cursor-not-allowed disabled:bg-[#C4C4C4] disabled:text-[#555] sm:w-[var(--nav-button-width)]">
+                {t(showLessonCompletion ? "lessonReturnHome" : requiresRevision ? "lessonReviseWriting" : isLastQuestion ? "lessonFinish" : "lessonNextStep")}
+              </button>
+            </div>
+          )}
         </footer>
         {showAnnotationDialog ? <EnglishReadingAnnotationDialog onClose={() => setShowAnnotationDialog(false)} /> : null}
         {showInitialEssayChecklist ? (

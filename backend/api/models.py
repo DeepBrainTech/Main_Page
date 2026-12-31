@@ -14,6 +14,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from database import Base
+from db_models.reading import ReadingProgress as ReadingProgress
 from db_models.accounts import User, UserNotification
 from db_models.games import (
     GameConfig,
@@ -26,7 +27,10 @@ from db_models.games import (
 from db_models.rewards import UserRewards, UserCheckIn, UserTaskClaim
 from db_models.commerce import (
     StripeCheckoutFulfillment,
+    DiamondPurchaseBonus,
     AssetTransaction,
+    MembershipRewardGrant,
+    MembershipTermination,
     CommerceOperation,
     GamePurchase,
 )
@@ -203,7 +207,10 @@ __all__ = [
     "UserCheckIn",
     "UserTaskClaim",
     "StripeCheckoutFulfillment",
+    "DiamondPurchaseBonus",
     "AssetTransaction",
+    "MembershipRewardGrant",
+    "MembershipTermination",
     "CommerceOperation",
     "GamePurchase",
     "UserItemInventory",

@@ -4,13 +4,23 @@ import stripe
 from sqlalchemy.orm import Session
 from config.stripe_billing import price_id_index
 from models import User
+from services.assets import lock_account
+from services.membership_rewards import cancel_future_grants, grant_trial_rewards, sync_reward_upgrade
 from services.stripe_common import _stripe_obj_get
 
 
 logger = logging.getLogger(__name__)
 
 
-def _clear_paid_membership(user: User) -> None:
+def _clear_paid_membership(db: Session, user: User, ended_at=None, subscription_id=None) -> None:
+    lock_account(db, user.id)
+    db.refresh(user, ["pro_course_key", "pro_course_subscription_id", "stripe_subscription_id"])
+    cancel_future_grants(db, user.id, subscription_id or user.stripe_subscription_id,
+                         datetime.utcfromtimestamp(ended_at) if ended_at else None)
+    if subscription_id and user.stripe_subscription_id and subscription_id != user.stripe_subscription_id:
+        return
+    user.pro_course_key = None
+    user.pro_course_subscription_id = None
     user.membership_plan = "free"
     user.membership_expires_at = None
     user.membership_billing_interval = None
@@ -90,7 +100,7 @@ def sync_user_from_stripe_subscription(
 ) -> None:
     st = sub.status
     if st in ("canceled", "unpaid", "incomplete_expired"):
-        _clear_paid_membership(user)
+        _clear_paid_membership(db, user, _stripe_obj_get(sub, "ended_at"), sub.id)
         db.add(user)
         db.commit()
         return
@@ -103,7 +113,24 @@ def sync_user_from_stripe_subscription(
     resolved = _resolve_plan_from_subscription(sub)
     if not resolved:
         return
+    lock_account(db, user.id)
+    db.refresh(user, ["pro_course_key", "pro_course_subscription_id"])
     plan, billing_interval = resolved
+    items = _stripe_obj_get(_stripe_obj_get(sub, "items"), "data") or []
+    item = items[0] if items else None
+    start = _stripe_obj_get(sub, "current_period_start") or _stripe_obj_get(item, "current_period_start")
+    end = _stripe_obj_get(sub, "current_period_end") or _stripe_obj_get(item, "current_period_end")
+    if st == "trialing":
+        end = _stripe_obj_get(sub, "trial_end") or end
+        grant_trial_rewards(db, user.id, plan, sub.id, datetime.utcfromtimestamp(end) if end else None)
+    elif st == "active" and start and end and not _stripe_obj_get(sub, "pending_update") and (
+        plan != user.membership_plan or billing_interval != user.membership_billing_interval
+    ):
+        sync_reward_upgrade(db, user.id, sub.id, plan, billing_interval == "annual",
+                            datetime.utcfromtimestamp(start), datetime.utcfromtimestamp(end), datetime.utcnow())
+    if plan == "plus" or user.pro_course_subscription_id != sub.id:
+        user.pro_course_key = None
+        user.pro_course_subscription_id = None
     user.membership_plan = plan
     user.membership_billing_interval = billing_interval
     user.stripe_subscription_id = sub.id
@@ -118,10 +145,8 @@ def sync_user_from_stripe_subscription(
     elif cust is not None and getattr(cust, "id", None):
         user.stripe_customer_id = cust.id
 
-    if sub.current_period_end:
-        user.membership_expires_at = datetime.utcfromtimestamp(
-            int(sub.current_period_end)
-        )
+    if end:
+        user.membership_expires_at = datetime.utcfromtimestamp(int(end))
     else:
         user.membership_expires_at = None
 

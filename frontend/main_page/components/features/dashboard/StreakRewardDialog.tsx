@@ -8,7 +8,7 @@ import type { WeeklyProgressDay } from "@/lib/weekProgress";
 export interface StreakRewardState {
   streak: number;
   coins: number;
-  membershipBonusPlan: "plus" | "premium" | null;
+  membershipBonusPlan: "plus" | "pro" | "premium" | "elite" | null;
   membershipBonusCoins: number;
   membershipBonusDiamonds: number;
   diamonds: number;
@@ -215,21 +215,19 @@ export default function StreakRewardDialog({
               </div>
               <div className="inline-flex min-w-0 flex-1 flex-col items-start justify-start gap-1">
                 <div className="self-stretch">
-                  <Image
-                    src={
-                      reward.membershipBonusPlan === "premium"
-                        ? "/checkin/PREMIUM_Bonus.svg"
-                        : "/checkin/PLUS_Bonus.svg"
-                    }
-                    alt={
-                      reward.membershipBonusPlan === "premium"
-                        ? tHome("premiumBonusAlt")
-                        : tHome("plusBonusAlt")
-                    }
-                    width={112}
-                    height={20}
-                    className="h-4-auto object-contain"
-                  />
+                  {reward.membershipBonusPlan === "elite" || reward.membershipBonusPlan === "pro" ? (
+                    <span className="font-bold text-[#106faa]">
+                      {tHome(reward.membershipBonusPlan === "elite" ? "eliteBonusAlt" : "proBonusAlt")}
+                    </span>
+                  ) : (
+                    <Image
+                      src={reward.membershipBonusPlan === "premium" ? "/checkin/PREMIUM_Bonus.svg" : "/checkin/PLUS_Bonus.svg"}
+                      alt={tHome(reward.membershipBonusPlan === "premium" ? "premiumBonusAlt" : "plusBonusAlt")}
+                      width={112}
+                      height={20}
+                      className="h-4-auto object-contain"
+                    />
+                  )}
                 </div>
                 <div className="self-stretch break-words font-app-body text-xl font-semibold leading-8 text-[#2478DC]">
                   {membershipBonusParts.map((part, index) => (

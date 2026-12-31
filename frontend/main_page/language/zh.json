@@ -166,6 +166,8 @@
     "timeDaysAgo": "{count, plural, other {# 天前}}",
     "plans": {
       "plus": "Plus 会员",
+      "pro": "Pro 会员",
+      "elite": "Elite 会员",
       "premium": "高级会员",
       "membership": "会员"
     },
@@ -193,8 +195,37 @@
         "message": "你在{game}中获得了「{achievement}」成就！"
       },
       "purchase": {
+        "coins": "您的账户已收到 {coins} {coinIcon}。",
+        "first": "已获得 {diamonds} {diamondIcon}，含首充赠送 {bonus} 钻石。",
+        "annual": "已获得 {diamonds} {diamondIcon}，含新年赠送 {bonus} 钻石。",
         "title": "购买成功",
         "message": "您的账户已收到 {diamonds} {diamondIcon}。"
+      },
+      "course": {
+        "unlocked": {
+          "title": "课程解锁成功",
+          "message": "你已花费 {cost} {diamond} 解锁「{course}」{days} 天，有效期至 {date}。"
+        },
+        "lifetime": {
+          "title": "课程永久解锁成功",
+          "message": "你已花费 {cost} {diamond} 永久解锁「{course}」。"
+        },
+        "renewed": {
+          "title": "课程续费成功",
+          "message": "你已花费 {cost} {diamond} 为「{course}」续费 {days} 天，有效期延长至 {date}。"
+        },
+        "week": {
+          "title": "课程即将到期",
+          "message": "「{course}」将于 {date} 到期。你的学习进度会继续保留。"
+        },
+        "lastDay": {
+          "title": "课程有效期还剩最后一天",
+          "message": "「{course}」将于 {date} 到期。你的学习进度会继续保留。"
+        },
+        "expired": {
+          "title": "课程已到期",
+          "message": "「{course}」的付费内容已于 {date} 到期。重新解锁后即可从上次的进度继续学习。"
+        }
       },
       "assetSpent": {
         "title": "资产消耗",
@@ -238,46 +269,51 @@
     "badges": {
       "bestValue": "超值推荐"
     },
+    "annualBonus": "新年优惠",
+    "firstBonus": "首充优惠",
+    "bonusDescription": "每年首次购买每个档位均可额外获得 <highlight>20% 钻石</highlight>。",
+    "bonusAmount": "+{bonus}",
+    "totalAmount": "{total, number} 钻石",
     "products": {
-      "diamonds10": {
-        "title": "10 钻石",
+      "diamonds100": {
+        "title": "100 钻石",
         "price": "$ 0.99"
       },
-      "diamonds25": {
-        "title": "25 钻石",
+      "diamonds210": {
+        "title": "210 钻石",
         "price": "$ 1.99"
       },
-      "diamonds70": {
-        "title": "70 钻石",
-        "price": "$ 5.99"
+      "diamonds550": {
+        "title": "550 钻石",
+        "price": "$ 4.99"
       },
-      "diamonds200": {
-        "title": "200 钻石",
-        "price": "$ 15.99"
+      "diamonds1150": {
+        "title": "1,150 钻石",
+        "price": "$ 9.99"
       },
-      "diamonds300": {
-        "title": "300 钻石",
-        "price": "$ 20.99"
+      "diamonds2400": {
+        "title": "2,400 钻石",
+        "price": "$ 19.99"
       },
-      "coins100": {
-        "title": "100 金币",
+      "coins7000": {
+        "title": "7,000 金币",
         "price": "$ 0.99"
       },
-      "coins250": {
-        "title": "250 金币",
+      "coins15000": {
+        "title": "15,000 金币",
         "price": "$ 1.99"
       },
-      "coins800": {
-        "title": "800 金币",
-        "price": "$ 5.99"
+      "coins40000": {
+        "title": "40,000 金币",
+        "price": "$ 4.99"
       },
-      "coins1500": {
-        "title": "1500 金币",
-        "price": "$ 10.99"
+      "coins85000": {
+        "title": "85,000 金币",
+        "price": "$ 9.99"
       },
-      "coins2500": {
-        "title": "2500 金币",
-        "price": "$ 15.99"
+      "coins180000": {
+        "title": "180,000 金币",
+        "price": "$ 19.99"
       }
     }
   },
@@ -409,10 +445,10 @@
     "planChangePaymentSecurityNote": "我们不会储存您的信用卡信息，所有支付信息都由 Stripe 安全管理。",
     "planChangePayNow": "立即支付",
     "planChangeConfirmNoPayment": "确认更改",
-    "planChangeDeferredPreviewSummary": "在 {date} 之前你仍为 Premium；到期后将变为 {plan}（{interval}）。本次安排在续费时生效，今日不会扣款。",
+    "planChangeDeferredPreviewSummary": "你可以继续使用当前会员权益至 {date}。续费时将切换到 {plan}（{interval}），今天不会扣款。",
     "planChangeDeferredNoChargeToday": "今日无需支付。",
     "planChangeConfirmDeferred": "确认 — 周期末切换",
-    "planChangeDeferredSuccess": "已安排：在 {date} 之后将切换为 {plan}；在此之前你仍享有 Premium。",
+    "planChangeDeferredSuccess": "已安排在 {date} 之后切换为 {plan}。在此之前你仍享有当前会员权益。",
     "planChangeAmountDueNow": "预计本次应付：{amount}",
     "planChangeNoAmountDue": "预计本次应付：{amount}（可能使用额度或未产生扣款）。",
     "planChangeInvoiceTotal": "发票合计（预览）：{amount}",
@@ -435,7 +471,39 @@
     "plans": {
       "free": "Free",
       "plus": "Plus",
-      "premium": "Premium"
+      "pro": "Pro",
+      "premium": "Premium",
+      "elite": "Elite"
+    },
+    "card": {
+      "tagline": {
+        "free": "适合初学者",
+        "plus": "适合国际象棋爱好者",
+        "pro": "适合课程学习者",
+        "premium": "最受欢迎",
+        "elite": "适合进阶学习者和棋手"
+      },
+      "diamonds": "每日钻石",
+      "coins": "每月金币",
+      "bonus": "金币获取加成",
+      "flowers": "每月鲜花",
+      "daily": "每天低于 ${price}",
+      "save": "约省 17%",
+      "courses": {
+        "limited": "部分学习内容免费，可单独解锁课程",
+        "one": "订阅期间可免费解锁一门课程",
+        "unlimited": "畅享全部课程"
+      },
+      "badge": "订阅者徽章",
+      "outfit": "Wukoo 季节限定装扮",
+      "eliteOutfit": "Wukoo 季节限定装扮及 Elite 专属款式",
+      "reviews": "每月 {count} 次在线国际象棋 AI 复盘",
+      "limitedAI": "DeepBrain Tech AI 有限使用",
+      "higherAI": "更高的 DeepBrain Tech AI 使用额度",
+      "ai": "Plus 套餐的 {count} 倍 AI 使用额度",
+      "comingSoon": "即将上线",
+      "start": "免费开始",
+      "choose": "选择 {plan}"
     },
     "features": {
       "noDailyDiamonds": {
@@ -505,6 +573,8 @@
     "rewardFlowers": "+{count} 鲜花",
     "premiumBonusAlt": "高级会员奖励",
     "plusBonusAlt": "Plus 会员奖励",
+    "proBonusAlt": "Pro 会员奖励",
+    "eliteBonusAlt": "Elite 会员奖励",
     "totalPoints": "总积分",
     "dayStreak": "连续天数",
     "daysUnit": "天",
@@ -1888,6 +1958,23 @@
       "coursesHeading": "课程",
       "mentalMathCourseTitle": "心算秘诀",
       "englishReadingWritingCourseTitle": "88 Essential English Readings & Writing",
+      "readingHub": "学习中心",
+      "readingProgress": "学习进度",
+      "readingHours": "{hours} 小时",
+      "readingTimeSpent": "本课程累计学习时长",
+      "readingTimeEstimate": "整门课程预计总时长（路径 A）",
+      "readingTotalLessons": "共 {count} 课",
+      "readingUnit": "第 {number} 单元",
+      "readingVocabulary": "词汇练习",
+      "readingFlip": "点击翻面",
+      "readingPrevious": "上一个词",
+      "readingNext": "下一个词",
+      "readingEmpty": "本课暂无生词。",
+      "readingFree": "免费",
+      "readingPrerequisite": "完成 Lesson {lesson} 后解锁",
+      "readingUnlockAll": "解锁全部课时",
+      "readingLocked": "使用钻石或订阅 Premium 即可解锁本课程的全部内容。",
+      "readingReview": "复习本课",
       "englishCoursePreview": "预览模式 · 进度不会保存。",
       "lessonPreviewSteps": "完成当前题后即可解锁下一题。",
       "lessonWriteInitialEssay": "撰写初稿",
@@ -1920,9 +2007,18 @@
         "buildYourInterpretation": "形成你的解读",
         "reflectOnYourLearning": "回顾学习内容"
       },
-      "chooseLearningPathHeading": "步骤 0：选择学习路径",
+      "lessonLearningTarget": "今日学习目标",
+      "chooseLearningPathHeading": "选择学习路径",
+      "lessonCoverMinutes": "约 {minutes} 分钟",
+      "lessonCoverStart": "点击任意位置开始",
+      "lessonSaveExit": "保存并退出",
+      "readingSaving": "正在保存…",
+      "readingPathRule": "开始学习后，须完成当前路径才能选择本课的另一条路径。带有勾号的路径已完成，可进入复习。",
+      "readingSaveFailed": "保存失败，请重试。",
+      "readingConflict": "此课已在其他页面更新。请复制未保存的内容后重新加载。",
+      "readingIncomplete": "还有未完成的题目，请检查答案和写作反馈。",
       "chooseLearningPathIntro": "开始之前，请选择你想如何阅读今天的文章。",
-      "chooseLearningPathOverview": "两种学习路径都会帮助你探索本课的观点，并运用阅读材料中的证据。",
+      "chooseLearningPathOverview": "两条学习路径都会帮助你理解科学理论如何发展，以及科学家为什么要检验自己的解释。",
       "learningPathATitle": "学习路径 A：阅读与理解",
       "learningPathADescription": "阅读文章，探究中心思想，并运用文中的证据形成自己的解读。",
       "learningPathBTitle": "学习路径 B：写作与比较",
@@ -1946,9 +2042,45 @@
       "lessonDuration": "预计用时：{duration}",
       "lessonBeforeReading": "阅读前",
       "lessonThinkAboutIt": "想一想",
-      "lessonBeforeReadingStepTitle": "第 1 步：阅读前",
+      "lessonBeforeReadingStepTitle": "阅读前",
       "lessonImagineScenario": "想象以下情景：",
       "lessonCheckMyAnswer": "检查答案",
+      "lessonEvidenceTryAgain": "再试一次",
+      "shortAnswer": {
+        "checking": "正在检查答案…",
+        "again": "重新检查",
+        "passed": "回答得很好！",
+        "revise": "请根据以下提示修改后再试。",
+        "empty": "请用自己的话写出解释。",
+        "length": "请写出 {range} 个完整句子，并检查标点。",
+        "copy": "请用自己的话解释观点。可以引用文章细节或使用给出的开头句式。",
+        "unavailable": "暂时无法检查答案，已保留你的内容，请重试。",
+        "met": "已达到",
+        "missing": "待完善",
+        "example": "指出配对活动中的一个例子。",
+        "idea": "解释例子说明的道理。",
+        "connection": "说明例子如何支持文章主旨。",
+        "detail": "引用文中相关的具体细节。",
+        "prediction": "解释为什么修正后的理论必须作出可检验的预测。",
+        "risk": "说明实验如何可能证明修正后的解释有误。",
+        "failures": "解释忽略失败如何扭曲结果。",
+        "records": "解释完整记录的重要性。",
+        "limits": "说明证据的局限性。",
+        "trial": "说明试行一年如何与证据的说服力相匹配。",
+        "views": "区分看待能源的两种角度。",
+        "solution": "说明找出实际缺少的条件如何帮助解决问题。",
+        "shape": "解释形状吻合为何只能提供线索。",
+        "ocean": "举出一种来自海底的证据。",
+        "test": "解释可能被推翻的预测为何能增强证据的说服力。",
+        "unknown": "指出隐藏或未知的因素。",
+        "cost": "说明错误决定可能造成的后果。",
+        "trip": "说明一次成功运输能证明什么。",
+        "reliability": "说明城市在依赖该方案前需要了解什么。",
+        "strong": "解释为什么只说材料坚固还不够。",
+        "forces": "说明作者建议如何具体描述材料能承受的力。",
+        "research": "解释地理和研究能揭示什么。",
+        "values": "说明研究无法决定哪些涉及价值、权利或公平的问题。"
+      },
       "lessonAnswerFeedbackCorrect": "答对了！",
       "lessonAnswerFeedbackIncorrect": "还差一点……",
       "lessonEssayShouldInclude": "你的文章应包含",
@@ -1965,6 +2097,7 @@
       "lessonWordCount": "{count} 个单词",
       "lessonEssayWordTarget": "目标：300–350 个单词 · 当前：{count} 个",
       "initialEssay": {
+        "wordCountRequirement": "字数要求：300–350 词",
         "checklist": {
           "title": "提交前请检查",
           "itemsHeading": "我已做到……",
@@ -2035,9 +2168,63 @@
       "passageNotebookCount": "笔记，{count} 条摘录",
       "passageNoNotes": "还没有笔记。",
       "passageRemoveNote": "移除笔记",
+      "lessonActivityTitle": "活动 {number}：{title}",
+      "lessonActivities": {
+        "context": "根据上下文理解词汇",
+        "identify": "找出中心思想",
+        "explain": "解释中心思想",
+        "find": "寻找支持性证据",
+        "connect": "联系证据与观点",
+        "argument": "找出作者的论点",
+        "reasoning": "比较推理过程",
+        "comparison": "撰写比较分析",
+        "position": "回顾最初的立场",
+        "firstIdea": "回顾最初的想法",
+        "predict": "作出预测",
+        "connectIdeas": {
+          "1_1": {
+            "1": "调查意外结果",
+            "2": "评估科学推理"
+          },
+          "1_2": {
+            "1": "调查意外结果",
+            "2": "评估科学推理"
+          },
+          "1_3": {
+            "1": "评估一项调查",
+            "2": "评估推理"
+          },
+          "2_1": {
+            "1": "找出缺失的资源",
+            "2": "评估推理"
+          },
+          "2_2": {
+            "1": "检验海底扩张的观点",
+            "2": "评估科学推理"
+          },
+          "2_3": {
+            "1": "规划安全路线",
+            "2": "评估推理"
+          },
+          "2_4": {
+            "1": "作出公平的决定",
+            "2": "评估推理"
+          },
+          "2_5": {
+            "1": "为戒指挑选宝石",
+            "2": "评估推理"
+          },
+          "2_6": {
+            "1": "规划公平的路线",
+            "2": "评估规划决策"
+          }
+        }
+      },
       "lessonQuestionNumber": "第 {number} 题",
+      "lessonQuestionPrefix": "问题：",
       "lessonQuestionTitle": "第 {number} 题：<english>{title}</english>。",
       "lessonQuestionTitleWithoutPeriod": "第 {number} 题：<english>{title}</english>",
+      "lessonNumberedQuestion": "第 {number} 题：{title}",
       "lessonQuestionPosition": "第 {number} 题，共 {total} 题",
       "lessonJumpToQuestion": "跳转到题目",
       "lessonPreviousQuestionGroup": "上一组题号",
@@ -2048,6 +2235,7 @@
       "lessonReadingPurpose": "每一遍阅读都有不同的目标。",
       "lessonFirstReadingHeading": "第一遍：了解文章大意",
       "lessonFirstReadingInstruction": "请从头到尾读完文章。",
+      "lessonScrollToEnd": "滚动到文章末尾后，即可点击“下一步”。",
       "lessonFirstReadingThink": "阅读时请思考：",
       "lessonSecondReadingHeading": "第二遍：寻找重要细节",
       "lessonSecondReadingInstruction": "请再读一遍文章。",
@@ -2059,12 +2247,12 @@
       "lessonAnnotationsRequiredMessage": "继续之前，请在文章中至少<highlight>高亮</highlight>一句话，并至少为一处文字<underline>加下划线</underline>。",
       "lessonBackToArticle": "返回文章",
       "lessonWordBank": "词汇表",
-      "lessonWordBankStepTitle": "第 2 步：阅读文章",
+      "lessonWordBankStepTitle": "阅读文章",
       "lessonWordBankHint": "这些词会出现在文章中。请在阅读前浏览词汇表，中文翻译可帮助理解。",
       "lessonWordBankWord": "词汇",
       "lessonWordBankDefinition": "英文释义",
       "lessonWordBankTranslation": "中文翻译",
-      "lessonVocabularyStepTitle": "第 3 步：新词汇与短语",
+      "lessonVocabularyStepTitle": "新词汇与短语",
       "lessonVocabularyHeading": "理解词义",
       "lessonVocabularyIntro": "这篇文章中的一些词语和表达可能比较陌生，有些词甚至有多种含义。",
       "lessonVocabularyContext": "观察作者在文中如何使用某个词，往往可以推断出它的意思。",
@@ -2078,20 +2266,22 @@
       "lessonCorrectAnswer": "回答正确。文章中的上下文提供了这个词义的线索。",
       "lessonTryAgain": "再试一次。重读这个词所在的句子，并结合上下文判断。",
       "lessonVocabularyMatchHeading": "匹配词汇",
+      "lessonVocabularyMatchInstruction": "将每个单词或短语与相应的释义配对。",
+      "lessonVocabularyMatchHint": "请运用你在前面几道题中学到的知识。",
       "lessonVocabularyPairedWith": "已与「{match}」配对",
       "lessonVocabularyPairCreated": "已将「{term}」与「{definition}」配对。",
       "lessonVocabularyPairRemoved": "已取消「{term}」的配对。",
       "lessonVocabularyIncorrectPair": "与「{match}」的配对不正确",
       "lessonMatchCorrect": "所有词汇均匹配正确。",
       "lessonMatchTryAgain": "请检查标出的配对后重试。",
-      "lessonCentralIdeaStepTitle": "第 4 步：发现中心思想",
+      "lessonCentralIdeaStepTitle": "发现中心思想",
       "lessonFindTheBigIdea": "寻找中心思想",
       "lessonCentralIdeaHint": "说明性文章包含一个中心思想，将文中最重要的细节联系起来。",
       "lessonCentralIdeaDevelopment": "作者可以通过举例、解释、比较和提供证据来展开这一思想。",
       "lessonCentralIdeaTask": {
         "1_1": "你的任务是判断作者想让读者了解科学理论的什么。"
       },
-      "lessonEvidenceStepTitle": "第 5 步：寻找证据",
+      "lessonEvidenceStepTitle": "寻找证据",
       "lessonExploreTheEvidence": "探究证据",
       "lessonEvidencePurpose": "作者用证据和例子来支持自己的观点。",
       "lessonEvidenceContext": {
@@ -2101,7 +2291,7 @@
       "lessonEvidenceConnection": "选择上面的一个例子，说明它如何支持中心思想。",
       "lessonConnectIdeasHeading": "联系观点",
       "lessonReadPassageExcerpt": "阅读以下文章摘录：",
-      "lessonConnectIdeasStepTitle": "第 6 步：联系观点",
+      "lessonConnectIdeasStepTitle": "联系观点",
       "lessonUnexpectedResultHeading": "调查意外结果",
       "lessonUnexpectedResultPrediction": "一位科学家利用气体动理论预测，对密封金属罐中一定量的气体加热会使气压升高。",
       "lessonUnexpectedResultObservation": "实验中，科学家给金属罐加热，但压力表的读数没有变化。",
@@ -2116,7 +2306,9 @@
       },
       "lessonComparisonWriting": {
         "compareWithPassage": "将你的原作文与<em>《{title}》</em>进行比较。",
-        "reviewQuestions": "回顾你对第 33–42 题的回答。",
+        "discoveryHeading": "你发现了什么？",
+        "discoverySummary": "你已经找出了自己最初的论点，分析了作者的立场，并比较了两篇文章中的例子和推理。",
+        "discoveryInstructions": "现在，请根据这些观察说明你的作文与课文之间的联系。",
         "missingEssay": "提交比较文章前，请先回到第 1 题完成原作文。"
       },
       "lessonInterpretationWriting": {
@@ -2190,7 +2382,7 @@
           "interpretation1": "你已经找出了主旨和证据，并探究了调查和数字的局限。",
           "interpretation2": "现在把这些想法组织成一篇解读。",
           "essay1": "新闻媒体、学校和公司常用调查了解人们的看法。有人认为回答越多，调查就越可信。",
-          "essay2": "阅读前，想一想什么能让调查结果可信。先写下自己的观点，之后再与作者的观点比较。",
+          "essay2": "阅读前，想一想什么能让调查结果可信。",
           "compare1": "阅读前，你写了一篇文章，讨论回答多的调查是否总是更可信。",
           "compare2": "你已经研究了作者如何用例子和推理来构建论证。",
           "compare3": "现在来比较两篇文章。",
@@ -2279,10 +2471,8 @@
           "interpretationHeading": "展示你的学习成果",
           "interpretation1": "你已经找出了主旨和证据，并探究了科学家怎样检验重大观点。",
           "interpretation2": "现在把这些想法组织成一篇解读。",
-          "essay1": "有些观点看起来很合理。",
-          "essay2": "人们应该在什么时候接受一个新观点？",
-          "essay3": "阅读前，想一想怎样才能让科学观点有说服力。",
-          "essay4": "先写下自己的观点，之后再与作者的观点比较。",
+          "essay1": "有些观点看起来很合理。人们应该在什么时候接受一个新观点？",
+          "essay2": "阅读前，想一想怎样才能让科学观点有说服力。",
           "compare1": "阅读前，你写了一篇文章，解释自己认为什么时候可以接受一个科学观点。",
           "compare2": "你已经研究了作者如何用例子和推理来构建论证。",
           "compare3": "现在来比较两篇文章。",
@@ -2327,10 +2517,8 @@
           "interpretationHeading": "展示你的学习成果",
           "interpretation1": "你已经找出了主旨和证据，并探究了信息不完整时该如何决策。",
           "interpretation2": "现在把这些想法组织成一篇解读。",
-          "essay1": "人们常用手头的信息作决定。",
-          "essay2": "准确的信息总能让人作出好的决定吗？",
-          "essay3": "阅读前，想一想作决定之前需要了解什么。",
-          "essay4": "先写下自己的观点，之后再与作者的观点比较。",
+          "essay1": "人们常用手头的信息作决定。准确的信息总能让人作出好的决定吗？",
+          "essay2": "阅读前，想一想作决定之前需要了解什么。",
           "compare1": "阅读前，你写了一篇文章，讨论准确的信息是否足以让人作出好的决定。",
           "compare2": "你已经研究了作者如何用例子和推理来构建论证。",
           "compare3": "现在来比较两篇文章。",
@@ -2375,10 +2563,8 @@
           "interpretationHeading": "展示你的学习成果",
           "interpretation1": "你已经找出了主旨和证据，并探究了人们该怎么评估一个大胆的方案。",
           "interpretation2": "现在把这些想法组织成一篇解读。",
-          "essay1": "世界上的一些资源储量很大。",
-          "essay2": "资源丰富就意味着人们能方便地使用它吗？",
-          "essay3": "阅读前，想一想资源供应方案需要满足哪些条件。",
-          "essay4": "先写下自己的观点，之后再与作者的观点比较。",
+          "essay1": "世界上的一些资源储量很大。资源丰富就意味着人们能方便地使用它吗？",
+          "essay2": "阅读前，想一想资源供应方案需要满足哪些条件。",
           "compare1": "阅读前，你写了一篇文章，讨论资源丰富是否意味着供应问题已经解决。",
           "compare2": "你已经研究了作者如何用例子和推理来构建论证。",
           "compare3": "现在来比较两篇文章。",
@@ -2422,17 +2608,8 @@
           "interpretationHeading": "展示你的学习成果",
           "interpretation1": "你已经找出了主旨和证据，并探究了材料的用途怎样决定哪些性质最重要。",
           "interpretation2": "现在把这些想法组织成一篇解读。",
-          "essay1": "人们常选择最结实的选项。",
-          "essay2": "最结实的材料总是最佳选择吗？",
-          "essay3": "阅读前，想一想什么让某种材料适合特定用途。材料就是用来制作物品的东西，例如钢、玻璃、木材和棉花。",
-          "essay4": "想想下面几种用途。",
-          "essay5": "窗户要能透光，还要经受风吹雨打。",
-          "essay6": "菜刀要保持锋利，掉在地上也不能轻易断裂。",
-          "essay7": "桥梁要承受重型卡车，并在日晒风雨中使用多年。",
-          "essay8": "「结实」可以有多种含义。材料可以耐刮、抗断裂或不易弯曲，也可能在一种情况下很强、在另一种情况下很弱。",
-          "essay9": "上面每种用途分别要求材料具备哪些性质？",
-          "essay10": "最结实的材料还可能不适用吗？为什么？",
-          "essay11": "先写下自己的观点，之后再与作者的观点比较。",
+          "essay1": "人们常选择最结实的选项。最结实的材料总是最佳选择吗？",
+          "essay2": "阅读前，想一想窗户、菜刀和桥梁各需要材料具备哪些特性。",
           "compare1": "阅读前，你写了一篇文章，讨论最结实的材料是否总是最佳选择。",
           "compare2": "你已经研究了作者如何用例子和推理来构建论证。",
           "compare3": "现在来比较两篇文章。",
@@ -2504,7 +2681,8 @@
             "goal2": "解释为什么研究能够缩小选择范围，却无法作出最终选择。",
             "goal3": "解释为什么有些损失无法用金钱解决。",
             "goal4": "解释为什么公众讨论能帮助弄清谁受益、谁承担代价。",
-            "goal5": "解释作者的例子如何支持主旨。"
+            "goal5": "解释作者的例子如何支持主旨。",
+            "goal6": "用文章中的证据说明我会如何选择公路路线。"
           },
           "pathBGoals": {
             "goal1": "清楚地论证谁应该决定公路修建的位置。",
@@ -2520,7 +2698,7 @@
         "centralIdeaTask": "想一想作者希望读者对科学研究有怎样的认识。",
         "investigate": {
           "heading": "调查意外的实验结果",
-          "setup": "一位研究者在学校实验室用豆苗测试一种新肥料。她原本预计施肥的豆苗会长得更高。",
+          "setup": "一位研究者在学校实验室用豆苗测试一种新肥料。\n她原本预计施肥的豆苗会长得更高。",
           "observation": "四周后，施肥的豆苗却比其他豆苗更矮。",
           "explanation": "她还不能确定原因，但怀疑根部可能受损。"
         },
@@ -2605,7 +2783,7 @@
         "explainOwnReasoning": {
           "title": "解释你的选择",
           "instructions": "你为什么选择这个答案？请指出你作文中的一句话来说明理由。",
-          "tip": "重读你在第 {exampleQuestion} 题选出的例子。问问自己：我有没有说明这个例子体现了什么，以及它为什么能支持我的论点？如果少了哪一步，请在答案中指出。",
+          "tip": "重读你在活动 7.4 中选出的例子。问问自己：我有没有说明这个例子体现了什么，以及它为什么能支持我的论点？如果少了哪一步，请在答案中指出。",
           "frames": {
             "choice": "“我选了 ___，因为我在作文里写道 ___。”",
             "example": "“我的例子说明了 ___，但我没有解释 ___。”",
@@ -2635,7 +2813,7 @@
             "vanDerWaals": "约翰内斯·范德瓦耳斯和他的新方程。",
             "newton": "牛顿定律及其适用范围。"
           },
-          "tip": "选择你最容易解释的例子。之后，你还会用到课文中的一个例子。"
+          "tip": "选择你最容易解释的例子。在活动 7.4 中，你还会用到课文中的一个例子。"
         }
       },
       "lessonEssayExcerpt": {
@@ -2649,7 +2827,7 @@
           "beforeHeading": "开始前",
           "keepInView": "请随时查看你的原作文和课文。",
           "defineExample": "请记住，例子是用来支持论点的具体事实、故事或情境。",
-          "workInOrder": "按顺序完成：先做第 35 题，再做第 36 题，最后做第 37 题。",
+          "workInOrder": "先找出自己的例子，再找出作者的例子，最后比较两者。",
           "prompt": "你用了什么例子？",
           "returnToEssay": "回到你的原作文。",
           "instructions": "复制并粘贴一个你用来支持自己立场的例子。",
@@ -2664,12 +2842,14 @@
           "title": "你用了什么证据？",
           "instructions": "从你的作文中复制并粘贴一个用来支持论点的例子。",
           "tip": "例子是具体的事实、故事或情境。找找“for example”“such as”或“when”等表达，选出最能支持你主要论点的例子。",
+          "highlightTip": "例子是具体的事实、故事或情境。找找“for example”“such as”或“when”等表达，选出最能支持作者主要论点的例子。",
+          "highlightFallback": "如果你选的句子没有具体的例子，请看看它前后的句子。用高亮标出给出具体例子的完整句子。",
           "fallback": "如果你没有写具体的例子，请复制并粘贴最接近的一句话。你将在本课后面的活动中思考如何改进。"
         }
       },
       "lessonCompareExamples": {
         "title": "比较例子",
-        "instructions": "完成下面的表格。请参考你在第 35 和 36 题的答案。",
+        "instructions": "完成下面的表格。请参考你在第 1 和第 2 题中的答案。每格写一到两句话。",
         "comparisonColumn": "比较项",
         "placeholder": "在这里写下你的回答…",
         "rowInstructions": {
@@ -2677,7 +2857,7 @@
           "claim": "写出这个例子要支持的观点或论点。",
           "reasoning": "解释这个例子和论点之间的联系。"
         },
-        "tip": "请写完整的句子。最后一行用“因为”把例子和论点联系起来。用相同的标准分析两栏中的例子，找出它们的相同点和不同点。",
+        "tip": "请写完整的句子，不要只写几个词。最后一行用“因为”把例子和论点联系起来。两栏使用相似的措辞，例如“My example shows...”和“The author’s example shows...”，方便看出异同。",
         "frames": {
           "myExample": "“我的例子是 ___。它支持 ___ 这一观点。”",
           "authorExample": "“作者的例子是 ___。它支持 ___ 这一观点。”",
@@ -2686,6 +2866,7 @@
         }
       },
       "lessonSentenceFrames": "参考句型：",
+      "lessonOriginalWritingPrompt": "原写作题目",
       "lessonYourEssayColumn": "你的文章",
       "lessonAuthorsPassageColumn": "作者的文章",
       "lessonComparisonExampleRow": "用了什么例子？",
@@ -2693,13 +2874,19 @@
       "lessonComparisonReasoningRow": "这个例子如何支持论点？",
       "lessonWritingResponseLabel": "你的回答",
       "lessonWritingResponsePlaceholder": "在这里写下你的回答。",
+      "lessonFollowUpChooseActivityExample": "从活动中选择一个例子。",
       "lessonWritingResponseLength": {
-        "labeled": "<strong>作答长度：</strong>{range} 句话",
-        "perCell": "<strong>作答长度：</strong>每格 {range} 句话"
+        "thinking": "请用 {range} 句话解释你的想法。",
+        "write": "请写 {range} 句话。",
+        "writeLine": "请写 {range} 句话",
+        "explain": "请用 {range} 句话解释。",
+        "followUp": "追问：请用 2–3 句话解释你的答案。至少使用文中的一个观点或例子。",
+        "pointToSentence": "你为什么选择这个答案？请指出上面句子中的相关词语。",
+        "pointToSentences": "你为什么选择这个答案？请指出上面几句话中的相关词语。"
       },
       "lessonWritingTip": "提示",
       "lessonExampleResponse": "参考范文：",
-      "lessonFollowUpChooseExample": "从第 {number} 题中选择一个例子。",
+      "lessonFollowUpChooseExample": "从活动 5.2 的匹配练习中选择一个例子。",
       "lessonOptionalSentenceStarter": "可选句式：",
       "lessonWordRange": "建议回答长度：{range} 个单词。",
       "lessonOriginalEssay": "你的初始文章",
@@ -2709,7 +2896,7 @@
       "lessonReflectionResponseLabel": "你的反思",
       "lessonReturnToOriginalPosition": {
         "intro": "本课开始时，你围绕以下观点写了一篇作文：“<quote>{statement}</quote>”",
-        "question": "第 {number} 题：读完这篇文章后，你的立场有变化吗？",
+        "question": "读完这篇文章后，你的立场有变化吗？",
         "options": {
           "changedALot": "我的立场有很大的变化。",
           "changedALittle": "我的立场有一些变化。",
@@ -2718,6 +2905,7 @@
         }
       },
       "lessonReflectionActivity": {
+        "shortQuestion": "你会修改或补充自己的答案吗？",
         "recall": "还记得阅读文章前你的想法吗？",
         "intro": "在本课开始时，你回答了这个问题：",
         "original": "你的原始回答：",
@@ -2821,12 +3009,19 @@
       },
       "accessBadgeDaysLeft": "剩余 {days} 天",
       "accessBadgeFullAccess": "畅享",
+      "accessBadgePro": "PRO",
       "accessBadgePremium": "PREMIUM",
       "lessonComingSoon": "课程内容敬请期待。",
       "unlockBannerTitle": "解锁全部课程",
       "unlockBannerDescription": "畅享全部课程，开启完整学习之旅！",
       "unlockBannerButton": "立即解锁",
       "unlockDialog": {
+        "proTitle": "Pro 会员免费选课",
+        "proDescription": "免费解锁《{course}》，不扣钻石。选定后不可更换，续费保留，Pro 会员结束后免费权限失效。",
+        "proConfirm": "确认免费解锁",
+        "proSelected": "已使用 Pro 名额解锁《{course}》。",
+        "proUnavailable": "Pro 权益已变化，请重新打开弹窗查看。",
+        "proStatusFailed": "暂时无法查询 Pro 免费名额，请重新打开弹窗确认后再使用钻石。",
         "title": "选择解锁方式",
         "close": "关闭",
         "diamondPrice": "{count}",

@@ -3,27 +3,33 @@ Stripe price IDs and public site URL for Checkout / Billing Portal.
 Set env vars in production; unset = billing endpoints return stripe_not_configured.
 """
 import os
-from typing import Literal, Optional
+from typing import Literal, Optional, get_args
 
-MembershipPaidPlan = Literal["plus", "premium"]
+MembershipPaidPlan = Literal["plus", "pro", "premium", "elite"]
+PAID_PLANS = get_args(MembershipPaidPlan)
 BillingInterval = Literal["monthly", "annual"]
-DiamondBundleId = Literal["diamonds10", "diamonds25", "diamonds70", "diamonds200", "diamonds300"]
-CoinBundleId = Literal["coins100", "coins250", "coins800", "coins1500", "coins2500"]
+DiamondBundleId = Literal["diamonds100", "diamonds210", "diamonds550", "diamonds1150", "diamonds2400"]
+CoinBundleId = Literal["coins7000", "coins15000", "coins40000", "coins85000", "coins180000"]
 
-DIAMOND_BUNDLES: dict[DiamondBundleId, int] = {
-    "diamonds10": 10,
-    "diamonds25": 25,
-    "diamonds70": 70,
-    "diamonds200": 200,
-    "diamonds300": 300,
+# Key each price and bonus explicitly so reordering the catalog cannot change a grant.
+DIAMOND_BUNDLES = {key: int(key.removeprefix("diamonds")) for key in get_args(DiamondBundleId)}
+COIN_BUNDLES = {key: int(key.removeprefix("coins")) for key in get_args(CoinBundleId)}
+BUNDLE_CENTS = {
+    "diamonds100": 99, "coins7000": 99,
+    "diamonds210": 199, "coins15000": 199,
+    "diamonds550": 499, "coins40000": 499,
+    "diamonds1150": 999, "coins85000": 999,
+    "diamonds2400": 1999, "coins180000": 1999,
+}
+DIAMOND_BONUSES = {
+    "diamonds100": 20, "diamonds210": 40, "diamonds550": 110,
+    "diamonds1150": 230, "diamonds2400": 480,
 }
 
-COIN_BUNDLES: dict[CoinBundleId, int] = {
-    "coins100": 100,
-    "coins250": 250,
-    "coins800": 800,
-    "coins1500": 1500,
-    "coins2500": 2500,
+# Only outstanding sessions may use the retired catalog.
+LEGACY_BUNDLES = {
+    "diamonds": {f"diamonds{n}": n for n in (10, 25, 70, 200, 300)},
+    "coins": {f"coins{n}": n for n in (100, 250, 800, 1500, 2500)},
 }
 
 
@@ -50,47 +56,23 @@ def get_membership_trial_days() -> int:
 
 
 def get_price_id(plan: MembershipPaidPlan, interval: BillingInterval) -> Optional[str]:
-    env_map = {
-        ("plus", "monthly"): "STRIPE_PRICE_PLUS_MONTHLY",
-        ("plus", "annual"): "STRIPE_PRICE_PLUS_ANNUAL",
-        ("premium", "monthly"): "STRIPE_PRICE_PREMIUM_MONTHLY",
-        ("premium", "annual"): "STRIPE_PRICE_PREMIUM_ANNUAL",
-    }
-    key = env_map.get((plan, interval))
-    if not key:
+    if plan not in PAID_PLANS or interval not in get_args(BillingInterval):
         return None
-    val = (os.getenv(key) or "").strip()
-    return val or None
+    return os.getenv(f"STRIPE_PRICE_{plan.upper()}_{interval.upper()}", "").strip() or None
 
 
 def get_diamond_bundle_price_id(bundle_id: DiamondBundleId) -> Optional[str]:
-    env_map = {
-        "diamonds10": "STRIPE_PRICE_DIAMONDS_10",
-        "diamonds25": "STRIPE_PRICE_DIAMONDS_25",
-        "diamonds70": "STRIPE_PRICE_DIAMONDS_70",
-        "diamonds200": "STRIPE_PRICE_DIAMONDS_200",
-        "diamonds300": "STRIPE_PRICE_DIAMONDS_300",
-    }
-    val = (os.getenv(env_map[bundle_id]) or "").strip()
-    return val or None
+    return os.getenv(f"STRIPE_PRICE_DIAMONDS_{DIAMOND_BUNDLES[bundle_id]}", "").strip() or None
 
 
 def get_coin_bundle_price_id(bundle_id: CoinBundleId) -> Optional[str]:
-    env_map = {
-        "coins100": "STRIPE_PRICE_COINS_100",
-        "coins250": "STRIPE_PRICE_COINS_250",
-        "coins800": "STRIPE_PRICE_COINS_800",
-        "coins1500": "STRIPE_PRICE_COINS_1500",
-        "coins2500": "STRIPE_PRICE_COINS_2500",
-    }
-    val = (os.getenv(env_map[bundle_id]) or "").strip()
-    return val or None
+    return os.getenv(f"STRIPE_PRICE_COINS_{COIN_BUNDLES[bundle_id]}", "").strip() or None
 
 
 def price_id_index() -> dict[str, tuple[MembershipPaidPlan, BillingInterval]]:
     """Reverse lookup for webhook: price_id -> (plan, interval)."""
     out: dict[str, tuple[MembershipPaidPlan, BillingInterval]] = {}
-    for plan in ("plus", "premium"):
+    for plan in PAID_PLANS:
         for interval in ("monthly", "annual"):
             pid = get_price_id(plan, interval)
             if pid:
@@ -101,7 +83,7 @@ def price_id_index() -> dict[str, tuple[MembershipPaidPlan, BillingInterval]]:
 def is_stripe_billing_configured() -> bool:
     if not get_stripe_secret_key():
         return False
-    for plan in ("plus", "premium"):
+    for plan in PAID_PLANS:
         for interval in ("monthly", "annual"):
             if get_price_id(plan, interval):
                 return True

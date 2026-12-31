@@ -1,6 +1,7 @@
 """stripe events business logic."""
 
 import logging
+from datetime import datetime
 
 import stripe
 from fastapi import HTTPException, Request
@@ -9,7 +10,7 @@ from sqlalchemy.orm import Session
 from config.stripe_billing import get_stripe_webhook_secret
 from models import User
 from schemas import APIResponse
-from services.membership_rewards import grant_membership_payment_coins
+from services.membership_rewards import cancel_future_grants, grant_membership_payment_rewards
 from services.stripe_checkout import fulfill_asset_checkout
 from services.stripe_common import (
     _plan_label,
@@ -41,6 +42,13 @@ def _is_previous_subscription(user: User, subscription_id: str | None) -> bool:
     return bool(user.stripe_subscription_id and user.stripe_subscription_id != subscription_id)
 
 
+def _end_previous_grants(db: Session, user: User, sub_id: str, subscription) -> None:
+    # A late termination must only affect the old subscription's schedule.
+    ended = _stripe_obj_get(subscription, "ended_at")
+    cancel_future_grants(db, user.id, sub_id, datetime.utcfromtimestamp(ended) if ended else None)
+    db.commit()
+
+
 async def stripe_webhook(request: Request, db: Session):
     wh_secret = get_stripe_webhook_secret()
     if not wh_secret:
@@ -70,7 +78,7 @@ async def stripe_webhook(request: Request, db: Session):
         }:
             sess = obj
             if sess.get("mode") == "payment":
-                fulfill_asset_checkout(db, sess, event_id)
+                fulfill_asset_checkout(db, sess, event_id, event.get("created"))
                 return APIResponse(success=True, message="ok", data={"received": True})
             if sess.get("mode") != "subscription":
                 return APIResponse(success=True, message="ok", data={"received": True})
@@ -135,9 +143,11 @@ async def stripe_webhook(request: Request, db: Session):
                 uid = meta.get("user_id")
                 if uid:
                     user = db.query(User).filter(User.id == int(uid)).first()
-            if user and not _is_previous_subscription(user, sub_id):
+            if user and sub_id and _is_previous_subscription(user, sub_id):
+                _end_previous_grants(db, user, sub_id, obj)
+            elif user and sub_id:
                 _mark_membership_trial_consumed(user)
-                _clear_paid_membership(user)
+                _clear_paid_membership(db, user, _stripe_obj_get(obj, "ended_at"), sub_id)
                 db.add(user)
                 db.commit()
                 create_user_notification(
@@ -167,10 +177,11 @@ async def stripe_webhook(request: Request, db: Session):
             if full_sub.status in ("canceled", "unpaid", "incomplete_expired") and _is_previous_subscription(
                 user, sub_id
             ):
+                _end_previous_grants(db, user, sub_id, full_sub)
                 return APIResponse(success=True, message="ok", data={"received": True})
             if full_sub.status == "canceled":
                 _mark_membership_trial_consumed(user)
-                _clear_paid_membership(user)
+                _clear_paid_membership(db, user, _stripe_obj_get(full_sub, "ended_at"), sub_id)
                 db.add(user)
                 db.commit()
             else:
@@ -214,7 +225,7 @@ async def stripe_webhook(request: Request, db: Session):
                     raise ValueError("paid_membership_invoice_user_not_resolved")
                 logger.warning("invoice.paid: user not resolved")
                 return APIResponse(success=True, message="ok", data={"received": True})
-            grant_membership_payment_coins(db, user, obj)
+            grant_membership_payment_rewards(db, user, obj)
             db.commit()
             billing_reason = _stripe_obj_get(obj, "billing_reason")
             if billing_reason == "subscription_create":

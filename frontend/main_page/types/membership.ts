@@ -1,6 +1,12 @@
 import type { ReactNode } from "react";
 
-export type MembershipPlan = "free" | "plus" | "premium";
+export const paidPlans = ["plus", "pro", "premium", "elite"] as const;
+export type PaidPlan = (typeof paidPlans)[number];
+export type MembershipPlan = "free" | PaidPlan;
+
+export function isPaidPlan(value: unknown): value is PaidPlan {
+  return paidPlans.some(plan => plan === value);
+}
 export type MembershipBillingInterval = "monthly" | "annual";
 export type MembershipPlansVariant = "account" | "landing";
 
@@ -11,7 +17,7 @@ export interface MembershipPlansProps {
   currentBillingInterval: MembershipBillingInterval | null;
   billingInterval: MembershipBillingInterval;
   onBillingIntervalChange: (interval: MembershipBillingInterval) => void;
-  onSubscribe: (plan: "plus" | "premium") => void | Promise<void>;
+  onSubscribe: (plan: PaidPlan) => void | Promise<void>;
   onManageBilling: () => void | Promise<void>;
   onPlanAction: (plan: MembershipPlan) => void | Promise<void>;
   onCancelScheduledPlanChange: () => void | Promise<void>;
@@ -21,7 +27,7 @@ export interface MembershipPlansProps {
   redirecting?: boolean;
   membershipPeriodEndIso?: string | null;
   subscriptionCancelAtPeriodEnd?: boolean | null;
-  pendingPlan?: "plus" | "premium" | null;
+  pendingPlan?: PaidPlan | null;
   pendingBillingInterval?: MembershipBillingInterval | null;
   pendingEffectiveAtIso?: string | null;
   trialEligible?: boolean;

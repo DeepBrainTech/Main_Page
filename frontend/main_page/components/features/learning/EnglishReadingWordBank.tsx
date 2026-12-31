@@ -15,10 +15,8 @@ export default function EnglishReadingWordBank({ entries, headingRef }: Props) {
   return (
     <section className="mx-auto w-full max-w-[55rem] text-[#333]">
       <h2 ref={headingRef} tabIndex={-1} className="mb-5 text-xl font-bold text-[#045E96] outline-offset-4 sm:text-2xl [@media(max-height:900px)]:mb-3">
-        {t("lessonWordBankStepTitle")}
+        {t("lessonWordBank")}
       </h2>
-      <h3 className="mb-3 font-semibold text-[#045E96]">{t("lessonWordBank")}</h3>
-      <p className="mb-4 leading-6">{t("lessonThinkAboutIt")}</p>
       <p className="mb-8 leading-6 [@media(max-height:900px)]:mb-4">{t("lessonWordBankHint")}</p>
 
       <div className="overflow-hidden rounded-2xl border border-[#BFD7EB]">

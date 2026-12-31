@@ -16,7 +16,8 @@ export default function EnglishReadingSelfAssessment({ headingRef, goals, getCho
   const t = useTranslations("learning.home.lessonSelfAssessmentMatrix");
   const id = useId();
   const instructionId = `${id}-instructions`;
-  const title = t("title");
+  const home = useTranslations("learning.home");
+  const title = home("lessonActivityTitle", { number: "8.2", title: home("lessonSelfAssessment") });
 
   return (
     <section className="@container mx-auto w-full max-w-[55rem] space-y-7 text-[#333] sm:space-y-10">

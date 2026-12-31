@@ -21,7 +21,9 @@ class CheckInMembershipRewardTests(unittest.TestCase):
             for plan, expired, bonus in (
                 ("free", False, 0),
                 ("plus", False, 10),
+                ("pro", False, 15),
                 ("premium", False, 20),
+                ("elite", False, 30),
                 ("plus", True, 0),
                 ("premium", True, 0),
             ):
@@ -50,10 +52,11 @@ class CheckInMembershipRewardTests(unittest.TestCase):
                                 self.assertEqual(result["coins"], coins)
                                 self.assertEqual(result["diamonds"], diamonds)
                                 self.assertEqual(result["membership_bonus_plan"], plan if bonus else None)
-                                self.assertEqual(result["membership_bonus_coins"], 0)
+                                percent = {10: 10, 15: 10, 20: 15, 30: 25, 0: 0}[bonus]
+                                self.assertEqual(result["membership_bonus_coins"], coins * percent // 100)
                                 self.assertEqual(result["membership_bonus_diamonds"], bonus)
                                 balance = db.query(UserRewards).one()
-                                self.assertEqual(balance.coins, coins)
+                                self.assertEqual(balance.coins, coins + coins * percent // 100)
                                 self.assertEqual(balance.diamonds, diamonds + bonus)
                                 repeated = asyncio.run(do_check_in(user, db, "UTC")).data
                                 self.assertEqual(repeated["coins"], 0)

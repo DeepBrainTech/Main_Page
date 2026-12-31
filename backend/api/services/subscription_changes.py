@@ -1,5 +1,5 @@
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 import stripe
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
@@ -133,7 +133,7 @@ async def preview_subscription_change(
                 "currency": "usd",
                 "amount_due_display": _format_amount(0, "usd"),
                 "payment_method_display": _subscription_payment_method_display(sub),
-                "proration_date": int(datetime.utcnow().timestamp()),
+                "proration_date": int(datetime.now(timezone.utc).timestamp()),
                 "lines": [],
             },
         )
@@ -142,7 +142,7 @@ async def preview_subscription_change(
     if not item:
         raise HTTPException(status_code=400, detail="subscription_item_missing")
 
-    proration_date = int(body.proration_date or datetime.utcnow().timestamp())
+    proration_date = int(body.proration_date or datetime.now(timezone.utc).timestamp())
     invoice = _create_subscription_change_preview(
         sub, item, target_price_id, proration_date
     )

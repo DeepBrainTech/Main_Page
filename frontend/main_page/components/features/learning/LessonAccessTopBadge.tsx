@@ -25,13 +25,13 @@ export default function LessonAccessTopBadge({ access, isAlwaysFreeLesson }: Les
   }
 
   if (access.bundleUnlocked) {
-    if (access.badge === "premium") {
+    if (access.badge === "premium" || access.badge === "pro") {
       return (
         <div className="absolute right-2 top-2 z-[1] flex items-center gap-[5px] rounded-[5px] bg-lime-950 px-2 py-1">
           <span className="relative h-3.5 w-3.5 shrink-0 overflow-hidden">
             <Image src="/membership/crown.svg" alt="" width={14} height={14} className="object-contain" aria-hidden />
           </span>
-          <span className="text-center text-sm font-bold leading-none text-amber-400">{t("accessBadgePremium")}</span>
+          <span className="text-center text-sm font-bold leading-none text-amber-400">{t(access.badge === "pro" ? "accessBadgePro" : "accessBadgePremium")}</span>
         </div>
       );
     }

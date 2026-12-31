@@ -13,6 +13,7 @@ from models import User, UserNotification
 from utils.notification_events import schedule_notification_event
 from services.assets import credit_assets, get_asset_balances, lock_account
 from services.idempotency import replay_operation, save_operation
+from services.rewards import earned_coins
 
 
 def claim_level_reward(db: Session, token: str, api_slug: str) -> dict:
@@ -71,6 +72,8 @@ def credit_first_clear(db: Session, user_id: int, game_key: str, level: int, mod
     previous = replay_operation(db, user_id, request_id, operation, payload)
     rewards = previous if previous is not None else dict(rule.rewards)
     if previous is None:
+        if rewards.get("coins"):
+            rewards["coins"] = earned_coins(db.get(User, user_id), rewards["coins"])
         credit_assets(db, user_id, rewards, source=operation, request_id=str(request_id))
         save_operation(db, user_id, request_id, operation, payload, rewards)
         if game_key in ("chessmater", "chess-tourmaster", "number-blast") and rewards.get("coins"):

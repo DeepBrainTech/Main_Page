@@ -192,6 +192,11 @@ def _inventory_delivery_rule(game_key: str) -> GameInventoryDelivery:
 
 
 def inventory_delivery_receipt(purchase: GamePurchase, rule: GameInventoryDelivery) -> dict:
+    # A direct shop replay must not bypass the pending-delivery release date.
+    if purchase.canceled_at is not None:
+        raise HTTPException(status_code=409, detail="inventory_delivery_canceled")
+    if purchase.available_at is not None and purchase.available_at > datetime.utcnow():
+        raise HTTPException(status_code=409, detail="inventory_delivery_not_ready")
     if purchase.game_key != rule.game_key or purchase.purpose != rule.purpose:
         raise HTTPException(status_code=409, detail="inventory_delivery_scope_mismatch")
     grants = json.loads(purchase.target)
@@ -248,6 +253,8 @@ def pending_inventory_deliveries(db: Session, user_id: int, game_key: str) -> di
                                   CommerceOperation.operation == rule.ack_operation)
     purchases = db.query(GamePurchase).filter(GamePurchase.user_id == user_id,
         GamePurchase.game_key == rule.game_key, GamePurchase.purpose == rule.purpose,
+        GamePurchase.canceled_at.is_(None),
+        (GamePurchase.available_at.is_(None) | (GamePurchase.available_at <= datetime.utcnow())),
         ~acknowledged).order_by(GamePurchase.id.asc()).limit(100).all()
     return {"deliveries": [inventory_delivery_receipt(purchase, rule) for purchase in purchases]}
 
@@ -257,7 +264,7 @@ def acknowledge_inventory_delivery(db: Session, user_id: int, purchase_id: UUID,
     lock_account(db, user_id)
     purchase = db.query(GamePurchase).filter_by(user_id=user_id, request_id=str(purchase_id),
                                                game_key=rule.game_key, purpose=rule.purpose).first()
-    if purchase is None:
+    if purchase is None or purchase.canceled_at is not None or (purchase.available_at is not None and purchase.available_at > datetime.utcnow()):
         raise HTTPException(status_code=404, detail="unknown_inventory_delivery")
     payload = {"purchase_id": str(purchase_id)}
     replay = replay_operation(db, user_id, purchase_id, rule.ack_operation, payload)

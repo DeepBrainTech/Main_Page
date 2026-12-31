@@ -165,6 +165,8 @@
     "timeYesterday": "Yesterday",
     "timeDaysAgo": "{count, plural, one {# day ago} other {# days ago}}",
     "plans": {
+      "pro": "Pro",
+      "elite": "Elite",
       "plus": "Plus",
       "premium": "Premium",
       "membership": "Membership"
@@ -193,8 +195,37 @@
         "message": "You unlocked {achievement} in {game}!"
       },
       "purchase": {
+        "coins": "{coins} {coinIcon} have been added to your bag.",
+        "first": "Received {diamonds} {diamondIcon}, including a first purchase bonus of {bonus}.",
+        "annual": "Received {diamonds} {diamondIcon}, including an annual bonus of {bonus}.",
         "title": "Purchase Successful",
         "message": "{diamonds} {diamondIcon} have been added to your bag."
+      },
+      "course": {
+        "unlocked": {
+          "title": "Course unlocked",
+          "message": "You spent {cost} {diamond} to unlock {course} for {days} days. Access ends on {date}."
+        },
+        "lifetime": {
+          "title": "Lifetime access unlocked",
+          "message": "You spent {cost} {diamond} for lifetime access to {course}."
+        },
+        "renewed": {
+          "title": "Course renewed",
+          "message": "You spent {cost} {diamond} to extend {course} by {days} days. Your new expiration date is {date}."
+        },
+        "week": {
+          "title": "Course expiring soon",
+          "message": "Your access to {course} ends on {date}. Your learning progress will be saved."
+        },
+        "lastDay": {
+          "title": "Last day of course access",
+          "message": "Your access to {course} ends on {date}. Your learning progress will be saved."
+        },
+        "expired": {
+          "title": "Course access expired",
+          "message": "Your access to paid lessons in {course} ended on {date}. Unlock the course to continue where you left off."
+        }
       },
       "assetSpent": {
         "title": "Assets Spent",
@@ -238,46 +269,51 @@
     "badges": {
       "bestValue": "Best Value"
     },
+    "annualBonus": "Annual bonus",
+    "firstBonus": "First purchase",
+    "bonusDescription": "Get <highlight>20% Bonus Diamonds</highlight> on your first purchase of each pack this year.",
+    "bonusAmount": "+{bonus}",
+    "totalAmount": "{total, number} Diamonds",
     "products": {
-      "diamonds10": {
-        "title": "10 Diamonds",
+      "diamonds100": {
+        "title": "100 Diamonds",
         "price": "$ 0.99"
       },
-      "diamonds25": {
-        "title": "25 Diamonds",
+      "diamonds210": {
+        "title": "210 Diamonds",
         "price": "$ 1.99"
       },
-      "diamonds70": {
-        "title": "70 Diamonds",
-        "price": "$ 5.99"
+      "diamonds550": {
+        "title": "550 Diamonds",
+        "price": "$ 4.99"
       },
-      "diamonds200": {
-        "title": "200 Diamonds",
-        "price": "$ 15.99"
+      "diamonds1150": {
+        "title": "1,150 Diamonds",
+        "price": "$ 9.99"
       },
-      "diamonds300": {
-        "title": "300 Diamonds",
-        "price": "$ 20.99"
+      "diamonds2400": {
+        "title": "2,400 Diamonds",
+        "price": "$ 19.99"
       },
-      "coins100": {
-        "title": "100 Coins",
+      "coins7000": {
+        "title": "7,000 Coins",
         "price": "$ 0.99"
       },
-      "coins250": {
-        "title": "250 Coins",
+      "coins15000": {
+        "title": "15,000 Coins",
         "price": "$ 1.99"
       },
-      "coins800": {
-        "title": "800 Coins",
-        "price": "$ 5.99"
+      "coins40000": {
+        "title": "40,000 Coins",
+        "price": "$ 4.99"
       },
-      "coins1500": {
-        "title": "1500 Coins",
-        "price": "$ 10.99"
+      "coins85000": {
+        "title": "85,000 Coins",
+        "price": "$ 9.99"
       },
-      "coins2500": {
-        "title": "2500 Coins",
-        "price": "$ 15.99"
+      "coins180000": {
+        "title": "180,000 Coins",
+        "price": "$ 19.99"
       }
     }
   },
@@ -409,10 +445,10 @@
     "planChangePaymentSecurityNote": "We do not store your card details. Payment information is securely managed by Stripe.",
     "planChangePayNow": "Pay now",
     "planChangeConfirmNoPayment": "Confirm change",
-    "planChangeDeferredPreviewSummary": "You keep Premium until {date}. After that your membership becomes {plan} ({interval}). There is no charge today for this scheduled change.",
+    "planChangeDeferredPreviewSummary": "You keep your current plan until {date}. After that your membership becomes {plan} ({interval}). There is no charge today for this scheduled change.",
     "planChangeDeferredNoChargeToday": "No charge today.",
     "planChangeConfirmDeferred": "Confirm — switch at renewal",
-    "planChangeDeferredSuccess": "Scheduled: you will switch to {plan} after {date}. Premium stays active until then.",
+    "planChangeDeferredSuccess": "Scheduled: you will switch to {plan} after {date}. Your current plan stays active until then.",
     "planChangeAmountDueNow": "Estimated amount due now: {amount}",
     "planChangeNoAmountDue": "Estimated amount due now: {amount} (credit or no charge for this step).",
     "planChangeInvoiceTotal": "Invoice total (preview): {amount}",
@@ -435,7 +471,39 @@
     "plans": {
       "free": "Free",
       "plus": "Plus",
-      "premium": "Premium"
+      "pro": "Pro",
+      "premium": "Premium",
+      "elite": "Elite"
+    },
+    "card": {
+      "tagline": {
+        "free": "For beginners",
+        "plus": "Best for chess players",
+        "pro": "Best for learners",
+        "premium": "Most Popular",
+        "elite": "For advanced learners & players"
+      },
+      "diamonds": "Daily Diamonds",
+      "coins": "Monthly Coins",
+      "bonus": "Coins Bonus",
+      "flowers": "Monthly Flowers",
+      "daily": "< ${price} per day",
+      "save": "Save ~17%",
+      "courses": {
+        "limited": "Limited learning content, with individual course unlocks",
+        "one": "Unlock one course for free during your subscription",
+        "unlimited": "Unlimited course access"
+      },
+      "badge": "Subscriber badge",
+      "outfit": "Seasonal Wukoo’s outfits",
+      "eliteOutfit": "Seasonal Wukoo’s outfits, plus Elite variants",
+      "reviews": "{count} online chess AI reviews per month",
+      "limitedAI": "Limited DeepBrain Tech AI usage",
+      "higherAI": "Higher DeepBrain Tech AI usage limit",
+      "ai": "{count}× the Plus plan’s DeepBrain Tech AI usage",
+      "comingSoon": "Coming soon",
+      "start": "Start Free",
+      "choose": "Choose {plan}"
     },
     "features": {
       "noDailyDiamonds": {
@@ -506,6 +574,8 @@
     "rewardFlowers": "+{count} Flowers",
     "premiumBonusAlt": "Premium Bonus",
     "plusBonusAlt": "PLUS Bonus",
+    "proBonusAlt": "Pro Bonus",
+    "eliteBonusAlt": "Elite Bonus",
     "totalPoints": "Total Points",
     "dayStreak": "Day Streak",
     "daysUnit": "Days",
@@ -1889,6 +1959,23 @@
       "coursesHeading": "Courses",
       "mentalMathCourseTitle": "Mental Math Secrets",
       "englishReadingWritingCourseTitle": "88 Essential English Readings & Writing",
+      "readingHub": "Learning Hub",
+      "readingProgress": "Learning Progress",
+      "readingHours": "{hours, plural, one {# Hour} other {# Hours}}",
+      "readingTimeSpent": "Time spent on this course",
+      "readingTimeEstimate": "Estimated time for the full course (Path A)",
+      "readingTotalLessons": "{count, plural, one {# Lesson} other {# Lessons}}",
+      "readingUnit": "Unit {number}",
+      "readingVocabulary": "Vocabulary Practice",
+      "readingFlip": "Tap to flip",
+      "readingPrevious": "Previous word",
+      "readingNext": "Next word",
+      "readingEmpty": "No words in this lesson yet.",
+      "readingFree": "Free",
+      "readingPrerequisite": "Complete Lesson {lesson} to unlock",
+      "readingUnlockAll": "Unlock All Lessons",
+      "readingLocked": "Unlock the full course with diamonds or a Premium subscription.",
+      "readingReview": "Review lesson",
       "englishCoursePreview": "Preview mode · Progress is not saved.",
       "lessonPreviewSteps": "Complete each question to unlock the next one.",
       "lessonWriteInitialEssay": "Write Your Initial Essay",
@@ -1921,9 +2008,18 @@
         "buildYourInterpretation": "Build Your Interpretation",
         "reflectOnYourLearning": "Reflect on Your Learning"
       },
-      "chooseLearningPathHeading": "Step 0: Choose Your Learning Path",
+      "lessonLearningTarget": "Today’s Learning Target",
+      "chooseLearningPathHeading": "Choose Your Learning Path",
+      "lessonCoverMinutes": "About {minutes} min",
+      "lessonCoverStart": "Click Anywhere To Start",
+      "lessonSaveExit": "Save & Exit",
+      "readingSaving": "Saving…",
+      "readingPathRule": "Once you start a path, finish it before choosing another path for this lesson. A check mark means you can review a completed path.",
+      "readingSaveFailed": "Unable to save. Please try again.",
+      "readingConflict": "This lesson changed elsewhere. Copy any unsaved work and reload.",
+      "readingIncomplete": "Some activities are incomplete. Check your answers and writing feedback.",
       "chooseLearningPathIntro": "Before you begin, choose how you would like to explore today's reading.",
-      "chooseLearningPathOverview": "Both learning paths will help you explore this lesson’s ideas and use evidence from its reading.",
+      "chooseLearningPathOverview": "Both learning paths will help you understand how scientific theories develop and why scientists test their explanations.",
       "learningPathATitle": "Learning Path A: Read & Understand",
       "learningPathADescription": "Read the passage, investigate its central ideas, and use evidence from the text to develop your own interpretation.",
       "learningPathBTitle": "Learning Path B: Write & Compare",
@@ -1947,9 +2043,45 @@
       "lessonDuration": "Estimated time: {duration}",
       "lessonBeforeReading": "Before You Read",
       "lessonThinkAboutIt": "Think About It",
-      "lessonBeforeReadingStepTitle": "Step 1: Before You Read",
+      "lessonBeforeReadingStepTitle": "Before You Read",
       "lessonImagineScenario": "Imagine this situation:",
       "lessonCheckMyAnswer": "Check my answer",
+      "lessonEvidenceTryAgain": "Try again",
+      "shortAnswer": {
+        "checking": "Checking your answer…",
+        "again": "Check Again",
+        "passed": "Great work!",
+        "revise": "Revise the points marked below and try again.",
+        "empty": "Write an explanation in your own words.",
+        "length": "Write {range} complete sentences. Check your punctuation.",
+        "copy": "Use your own words to explain the idea. You can quote a detail or use the sentence starter.",
+        "unavailable": "We couldn’t check your answer. Your text is still here. Please try again.",
+        "met": "Met",
+        "missing": "Needs work",
+        "example": "Identify an example from the matching activity.",
+        "idea": "Explain the idea the example illustrates.",
+        "connection": "Connect the example to the central idea.",
+        "detail": "Use a relevant detail from the passage.",
+        "prediction": "Explain why a correction must make testable predictions.",
+        "risk": "Explain how an experiment might show the correction is wrong.",
+        "failures": "Explain how omitting failures distorts the results.",
+        "records": "Explain why a complete record matters.",
+        "limits": "Explain why the evidence is limited.",
+        "trial": "Relate a trial year to the strength of the evidence.",
+        "views": "Distinguish the two views of energy.",
+        "solution": "Explain how identifying what is missing helps solve the problem.",
+        "shape": "Explain why matching shapes are a clue, not proof.",
+        "ocean": "Identify one kind of evidence from the ocean floor.",
+        "test": "Explain why predictions that could fail make this evidence stronger.",
+        "unknown": "Identify what is hidden or unknown.",
+        "cost": "Describe what could happen if the decision is wrong.",
+        "trip": "Explain what one successful trip demonstrates.",
+        "reliability": "Explain what a city must know before relying on the plan.",
+        "strong": "Explain why calling a material strong is insufficient.",
+        "forces": "Describe what the author suggests specifying about forces instead.",
+        "research": "Explain what geography and research can show.",
+        "values": "Explain what research cannot decide about values, rights or fairness."
+      },
       "lessonAnswerFeedbackCorrect": "Correct!",
       "lessonAnswerFeedbackIncorrect": "Not Quite...",
       "lessonEssayShouldInclude": "Your Essay Should Include",
@@ -1966,6 +2098,7 @@
       "lessonWordCount": "{count} words",
       "lessonEssayWordTarget": "Target: 300–350 words · Current: {count}",
       "initialEssay": {
+        "wordCountRequirement": "Word Count: 300–350 words",
         "checklist": {
           "title": "Before you submit",
           "itemsHeading": "I have...",
@@ -2036,9 +2169,63 @@
       "passageNotebookCount": "{count, plural, =0 {Notes, no excerpts} one {Notes, # excerpt} other {Notes, # excerpts}}",
       "passageNoNotes": "No notes yet.",
       "passageRemoveNote": "Remove note",
+      "lessonActivityTitle": "Activity {number}: {title}",
+      "lessonActivities": {
+        "context": "Vocabulary in Context",
+        "identify": "Identify the Central Idea",
+        "explain": "Explain the Central Idea",
+        "find": "Find the Supporting Evidence",
+        "connect": "Connect Evidence to Ideas",
+        "argument": "Identify the Author's Argument",
+        "reasoning": "Compare the Reasoning",
+        "comparison": "Build Your Comparison",
+        "position": "Return to Your Original Position",
+        "firstIdea": "Return to Your First Idea",
+        "predict": "Make a Prediction",
+        "connectIdeas": {
+          "1_1": {
+            "1": "Investigate an Unexpected Result",
+            "2": "Evaluate Scientific Reasoning"
+          },
+          "1_2": {
+            "1": "Investigate an Unexpected Result",
+            "2": "Evaluate Scientific Reasoning"
+          },
+          "1_3": {
+            "1": "Evaluate a Survey",
+            "2": "Evaluate Reasoning"
+          },
+          "2_1": {
+            "1": "Find the Missing Resource",
+            "2": "Evaluate Reasoning"
+          },
+          "2_2": {
+            "1": "Test the Idea of Sea-Floor Spreading",
+            "2": "Evaluate Scientific Reasoning"
+          },
+          "2_3": {
+            "1": "Plan a Safe Route",
+            "2": "Evaluate Reasoning"
+          },
+          "2_4": {
+            "1": "Make a Fair Decision",
+            "2": "Evaluate Reasoning"
+          },
+          "2_5": {
+            "1": "Choose a Stone for a Ring",
+            "2": "Evaluate Reasoning"
+          },
+          "2_6": {
+            "1": "Plan a Fair Route",
+            "2": "Evaluate Planning Decisions"
+          }
+        }
+      },
       "lessonQuestionNumber": "Question {number}",
+      "lessonQuestionPrefix": "Question:",
       "lessonQuestionTitle": "Question {number}: <english>{title}.</english>",
       "lessonQuestionTitleWithoutPeriod": "Question {number}: <english>{title}</english>",
+      "lessonNumberedQuestion": "Question {number}: {title}",
       "lessonQuestionPosition": "Question {number} of {total}",
       "lessonJumpToQuestion": "Jump to a question",
       "lessonPreviousQuestionGroup": "Previous question numbers",
@@ -2049,6 +2236,7 @@
       "lessonReadingPurpose": "Each reading has a different purpose.",
       "lessonFirstReadingHeading": "First Reading: Understand the Big Picture.",
       "lessonFirstReadingInstruction": "Read the passage from beginning to end.",
+      "lessonScrollToEnd": "Scroll to the bottom of the passage to unlock Next.",
       "lessonFirstReadingThink": "As you read, think about:",
       "lessonSecondReadingHeading": "Second Reading: Look for Important Details.",
       "lessonSecondReadingInstruction": "Read the passage again.",
@@ -2060,12 +2248,12 @@
       "lessonAnnotationsRequiredMessage": "Make sure you’ve <highlight>highlighted</highlight> at least one sentence and <underline>underlined</underline> at least one part of the article before continuing.",
       "lessonBackToArticle": "Back to article",
       "lessonWordBank": "Word Bank",
-      "lessonWordBankStepTitle": "Step 2: Read the Passage",
+      "lessonWordBankStepTitle": "Read the Passage",
       "lessonWordBankHint": "These words appear in the passage. Read them before you start. Chinese translations are provided as support.",
       "lessonWordBankWord": "Word",
       "lessonWordBankDefinition": "Definition",
       "lessonWordBankTranslation": "Chinese Translation",
-      "lessonVocabularyStepTitle": "Step 3: New Vocabulary & Phrases",
+      "lessonVocabularyStepTitle": "New Vocabulary & Phrases",
       "lessonVocabularyHeading": "Discover the Meaning",
       "lessonVocabularyIntro": "Some words and expressions in this passage may be unfamiliar, and some words even have more than one meaning.",
       "lessonVocabularyContext": "You can often figure out what a word means by examining how the author uses it.",
@@ -2079,20 +2267,22 @@
       "lessonCorrectAnswer": "Correct. The passage gives clues to this meaning.",
       "lessonTryAgain": "Try again. Reread the sentence around this word and use its context.",
       "lessonVocabularyMatchHeading": "Match the Vocabulary",
+      "lessonVocabularyMatchInstruction": "Match each word or phrase with its meaning.",
+      "lessonVocabularyMatchHint": "Use what you learned from the previous questions.",
       "lessonVocabularyPairedWith": "Paired with {match}",
       "lessonVocabularyPairCreated": "Paired {term} with {definition}.",
       "lessonVocabularyPairRemoved": "Removed the match for {term}.",
       "lessonVocabularyIncorrectPair": "Incorrectly paired with {match}",
       "lessonMatchCorrect": "All the terms are matched correctly.",
       "lessonMatchTryAgain": "Review the highlighted pairs and try again.",
-      "lessonCentralIdeaStepTitle": "Step 4: Discover the Central Idea",
+      "lessonCentralIdeaStepTitle": "Discover the Central Idea",
       "lessonFindTheBigIdea": "Find the Big Idea",
       "lessonCentralIdeaHint": "An informational passage contains a central idea that connects its most important details.",
       "lessonCentralIdeaDevelopment": "The author may develop this idea through examples, explanations, comparisons, and evidence.",
       "lessonCentralIdeaTask": {
         "1_1": "Your task is to decide what the author wants readers to understand about scientific theories."
       },
-      "lessonEvidenceStepTitle": "Step 5: Find the Evidence",
+      "lessonEvidenceStepTitle": "Find the Evidence",
       "lessonExploreTheEvidence": "Explore the Evidence",
       "lessonEvidencePurpose": "Authors use evidence and examples to support their ideas.",
       "lessonEvidenceContext": {
@@ -2102,7 +2292,7 @@
       "lessonEvidenceConnection": "Choose one example above. Explain how it supports the central idea.",
       "lessonConnectIdeasHeading": "Connect the Ideas",
       "lessonReadPassageExcerpt": "Read the following excerpt from the passage:",
-      "lessonConnectIdeasStepTitle": "Step 6: Connect the Ideas",
+      "lessonConnectIdeasStepTitle": "Connect the Ideas",
       "lessonUnexpectedResultHeading": "Investigate an Unexpected Result",
       "lessonUnexpectedResultPrediction": "A scientist uses the kinetic theory of gases to predict that heating a fixed amount of gas in a sealed metal tank will make its pressure rise.",
       "lessonUnexpectedResultObservation": "During the experiment, the scientist heats the tank, but the pressure gauge does not move.",
@@ -2117,7 +2307,9 @@
       },
       "lessonComparisonWriting": {
         "compareWithPassage": "Compare your original essay with <em>{title}</em>.",
-        "reviewQuestions": "Look back at your answers in Questions 33–42.",
+        "discoveryHeading": "What Did You Discover?",
+        "discoverySummary": "You have identified your original argument, examined the author's position, and compared the examples and reasoning in both texts.",
+        "discoveryInstructions": "Now use these observations to explain the relationship between your writing and the passage.",
         "missingEssay": "Return to the first question to write your original essay before submitting your comparison."
       },
       "lessonInterpretationWriting": {
@@ -2191,7 +2383,7 @@
           "interpretation1": "You have explored the central idea, found evidence, and examined the limits of surveys and numbers.",
           "interpretation2": "Now bring your ideas together.",
           "essay1": "News reports, schools, and companies often use surveys to learn what people think. Some people say that a survey with more answers is always more trustworthy.",
-          "essay2": "Before reading today's passage, think about what makes survey results trustworthy. You will write an essay about your own opinion. Later, you will compare your ideas with the author's.",
+          "essay2": "Before reading today's passage, think about what makes survey results trustworthy.",
           "compare1": "Before reading, you wrote an essay about whether a survey with many answers is always more trustworthy.",
           "compare2": "You have now studied how the author builds an argument with examples and reasoning.",
           "compare3": "In this step, you will compare the two.",
@@ -2280,10 +2472,8 @@
           "interpretationHeading": "Show What You Have Learned",
           "interpretation1": "You have explored the central idea, found evidence, and examined how scientists test big ideas.",
           "interpretation2": "Now bring your ideas together.",
-          "essay1": "Some ideas seem true because they look right.",
-          "essay2": "But when should people accept a new idea?",
-          "essay3": "Before reading today's passage, think about what makes a scientific idea convincing.",
-          "essay4": "You will write an essay about your own opinion. Later, you will compare your ideas with the author's.",
+          "essay1": "Some ideas seem true because they look right. But when should people accept a new idea?",
+          "essay2": "Before reading today's passage, think about what makes a scientific idea convincing.",
           "compare1": "Before reading the passage, you wrote an essay explaining your opinion about when a scientific idea should be accepted.",
           "compare2": "You have now examined how the author builds an argument with examples and reasoning.",
           "compare3": "In this section, you will compare the two.",
@@ -2328,10 +2518,8 @@
           "interpretationHeading": "Show What You Have Learned",
           "interpretation1": "You have explored the central idea, found evidence, and examined how people should decide when information is incomplete.",
           "interpretation2": "Now bring your ideas together.",
-          "essay1": "People often make decisions with the information they have.",
-          "essay2": "But is true information always enough to make a good decision?",
-          "essay3": "Before reading today's passage, think about what people need to know before they decide.",
-          "essay4": "You will write an essay about your own opinion. Later, you will compare your ideas with the author's.",
+          "essay1": "People often make decisions with the information they have. But is true information always enough to make a good decision?",
+          "essay2": "Before reading today's passage, think about what people need to know before they decide.",
           "compare1": "Before reading the passage, you wrote an essay explaining your opinion about whether accurate information is enough to make a good decision.",
           "compare2": "You have now examined how the author builds an argument with examples and reasoning.",
           "compare3": "In this section, you will compare the two.",
@@ -2376,10 +2564,8 @@
           "interpretationHeading": "Show What You Have Learned",
           "interpretation1": "You have explored the central idea, found evidence, and examined how people should judge a bold plan.",
           "interpretation2": "Now bring your ideas together.",
-          "essay1": "The world has a lot of some resources.",
-          "essay2": "But does having a lot of a resource mean that people can use it freely?",
-          "essay3": "Before reading today's passage, think about what a plan needs before it can supply people with a resource.",
-          "essay4": "You will write an essay about your own opinion. Later, you will compare your ideas with the author's.",
+          "essay1": "The world has a lot of some resources. But does having a lot of a resource mean that people can use it freely?",
+          "essay2": "Before reading today's passage, think about what a plan needs before it can supply people with a resource.",
           "compare1": "Before reading, you wrote an essay explaining your opinion about whether a plentiful resource means the problem of supplying it is solved.",
           "compare2": "You have now examined how the author builds an argument with examples and reasoning.",
           "compare3": "In this section, you will compare the two.",
@@ -2423,17 +2609,8 @@
           "interpretationHeading": "Show What You Have Learned",
           "interpretation1": "You have explored the central idea, found evidence, and examined how the use of a material decides what matters.",
           "interpretation2": "Now bring your ideas together.",
-          "essay1": "People often choose the strongest option.",
-          "essay2": "But is the strongest material always the best choice?",
-          "essay3": "Before you read, think about what makes a material good for a job. A material is what things are made from, such as steel, glass, wood, or cotton.",
-          "essay4": "Think about these jobs:",
-          "essay5": "A window: It must let light through and stay strong against wind and weather.",
-          "essay6": "A kitchen knife: It must stay sharp and not break if it falls.",
-          "essay7": "A bridge: It must carry heavy trucks and last many years in rain, sun, and wind.",
-          "essay8": "“Strong” can mean different things. A material can be hard to scratch, hard to break, or hard to bend. It can be strong in one way and weak in another way.",
-          "essay9": "What does each job above need from its material?",
-          "essay10": "Could the strongest material still be a poor choice? Why or why not?",
-          "essay11": "You will write an essay about your own opinion. Later, you will compare your ideas with the author's.",
+          "essay1": "People often choose the strongest option. But is the strongest material always the best choice?",
+          "essay2": "Before reading today’s passage, think about what a window, a kitchen knife, and a bridge each need from their materials.",
           "compare1": "Before reading the passage, you wrote an essay explaining your opinion about whether the strongest material is always the best choice.",
           "compare2": "You have now studied how the author builds an argument with examples and reasoning.",
           "compare3": "In this section, you will compare the two.",
@@ -2505,7 +2682,8 @@
             "goal2": "Explain why research can narrow a choice but cannot make it.",
             "goal3": "Explain why some losses cannot be solved with money.",
             "goal4": "Explain why public discussion helps show who benefits and who pays.",
-            "goal5": "Explain how the author’s examples support the central idea."
+            "goal5": "Explain how the author’s examples support the central idea.",
+            "goal6": "Use evidence from the passage to explain how I would choose a road route."
           },
           "pathBGoals": {
             "goal1": "Develop a clear argument about who should decide where a road is built.",
@@ -2521,7 +2699,7 @@
         "centralIdeaTask": "Your task is to decide what the author wants readers to understand about scientific research.",
         "investigate": {
           "heading": "Investigate an Unexpected Result",
-          "setup": "A researcher is testing a new fertilizer on bean plants in her school laboratory. She expects the plants treated with fertilizer to grow taller.",
+          "setup": "A researcher is testing a new fertilizer on bean plants in her school laboratory.\nShe expects the plants treated with fertilizer to grow taller.",
           "observation": "Instead, after four weeks, they are shorter than the other plants.",
           "explanation": "She is not sure why, but she thinks damaged roots may be the cause."
         },
@@ -2606,7 +2784,7 @@
         "explainOwnReasoning": {
           "title": "Explain Your Choice",
           "instructions": "Why did you choose this answer? Point to a sentence in your essay.",
-          "tip": "Reread the example you chose in Question {exampleQuestion}. Ask yourself: Did I say what my example shows and why it supports my claim? If a step is missing, say so in your answer.",
+          "tip": "Reread the example you chose in Activity 7.4. Ask yourself: Did I say what my example shows and why it supports my claim? If a step is missing, say so in your answer.",
           "frames": {
             "choice": "“I chose ___ because in my essay I wrote ___.”",
             "example": "“My example shows ___, but I did not explain ___.”",
@@ -2636,7 +2814,7 @@
             "vanDerWaals": "Johannes van der Waals and his new equation.",
             "newton": "Newton's laws and their limits."
           },
-          "tip": "Choose the example that you can explain most easily. You will use an example from the passage again later."
+          "tip": "Choose the example that you can explain most easily. You will use an example from the passage again in Activity 7.4."
         }
       },
       "lessonEssayExcerpt": {
@@ -2650,7 +2828,7 @@
           "beforeHeading": "Before You Begin",
           "keepInView": "Keep your original essay and the reading passage in view.",
           "defineExample": "Remember that an example is a specific fact, story, or situation that supports an argument.",
-          "workInOrder": "Work in order: Question 35, then Question 36, then Question 37.",
+          "workInOrder": "Find your example first, then the author's example, and finally compare the two.",
           "prompt": "What example did you use?",
           "returnToEssay": "Return to your original essay.",
           "instructions": "Copy and paste one example that you used to support your position.",
@@ -2665,12 +2843,14 @@
           "title": "What evidence did you use?",
           "instructions": "Copy and paste one example from your essay that you used to support your argument.",
           "tip": "An example is a specific fact, story, or situation, not a general statement. Look for words such as “for example,” “such as,” or “when.” Choose the example that best supports your main argument.",
+          "highlightTip": "An example is a specific fact, story, or situation, not a general statement. Look for words such as “for example,” “such as,” or “when.” Choose the example that best supports the author’s main argument.",
+          "highlightFallback": "If the sentence you chose does not include a specific example, look at the sentences around it. Highlight the full sentence that gives the example.",
           "fallback": "If you did not include a specific example, copy and paste the sentence that comes closest. You will think about how to improve it later in this lesson."
         }
       },
       "lessonCompareExamples": {
         "title": "Compare the Examples",
-        "instructions": "Complete the table below. Use your answers to Questions 35 and 36 to help you.",
+        "instructions": "Complete the table below. Use your answers to Questions 1 and 2 to help you. Write one or two sentences in each box.",
         "comparisonColumn": "Comparison",
         "placeholder": "Type your response here…",
         "rowInstructions": {
@@ -2678,7 +2858,7 @@
           "claim": "Name the point or claim that the example is meant to support.",
           "reasoning": "Explain the connection between the example and the claim."
         },
-        "tip": "Write complete sentences, not just a few words. In the last row, use the word “because” to connect your example to your claim. Use the same criteria in both columns so you can see where the examples are similar or different.",
+        "tip": "Write complete sentences, not just a few words. In the last row, use the word “because” to connect your example to your claim. Use similar wording in both columns, such as “My example shows...” and “The author's example shows...,” so that it is easy to see what is the same and what is different.",
         "frames": {
           "myExample": "“My example is ___. It supports the idea that ___.”",
           "authorExample": "“The author's example is ___. It supports the idea that ___.”",
@@ -2687,6 +2867,7 @@
         }
       },
       "lessonSentenceFrames": "Sentence Frames:",
+      "lessonOriginalWritingPrompt": "Original Writing Prompt",
       "lessonYourEssayColumn": "Your Essay",
       "lessonAuthorsPassageColumn": "Author’s Passage",
       "lessonComparisonExampleRow": "What example is used?",
@@ -2694,13 +2875,19 @@
       "lessonComparisonReasoningRow": "How does the example support the argument?",
       "lessonWritingResponseLabel": "Your response",
       "lessonWritingResponsePlaceholder": "Write your answer here.",
+      "lessonFollowUpChooseActivityExample": "Choose one example from the activity.",
       "lessonWritingResponseLength": {
-        "labeled": "<strong>Response Length:</strong> {range} sentences",
-        "perCell": "<strong>Response Length:</strong> {range} sentences per box"
+        "thinking": "Write {range} sentences explaining your thinking.",
+        "write": "Write {range} sentences.",
+        "writeLine": "Write {range} sentences",
+        "explain": "Explain in {range} sentences.",
+        "followUp": "Follow-Up Question: Explain your answer in 2–3 sentences. Use at least one idea or example from the passage.",
+        "pointToSentence": "Why did you choose this answer? Point to words in the sentence above.",
+        "pointToSentences": "Why did you choose this answer? Point to words in the sentences above."
       },
       "lessonWritingTip": "Tip",
       "lessonExampleResponse": "Example Response:",
-      "lessonFollowUpChooseExample": "Choose one example from question {number}.",
+      "lessonFollowUpChooseExample": "Choose one example from the matching exercise in Activity 5.2.",
       "lessonOptionalSentenceStarter": "Optional Sentence Starter:",
       "lessonWordRange": "Suggested response length: {range} words.",
       "lessonOriginalEssay": "Your Original Essay",
@@ -2710,7 +2897,7 @@
       "lessonReflectionResponseLabel": "Your reflection",
       "lessonReturnToOriginalPosition": {
         "intro": "At the beginning of this lesson, you wrote an essay about this statement: “<quote>{statement}</quote>”",
-        "question": "Question {number}:\u00a0Has your position changed after reading the passage?",
+        "question": "Has your position changed after reading the passage?",
         "options": {
           "changedALot": "My position has changed a lot.",
           "changedALittle": "My position has changed a little.",
@@ -2719,6 +2906,7 @@
         }
       },
       "lessonReflectionActivity": {
+        "shortQuestion": "Would you change or add to your answer?",
         "recall": "Remember what you thought before reading the passage?",
         "intro": "At the beginning of the lesson, you answered:",
         "original": "Your Original Response:",
@@ -2822,12 +3010,19 @@
       },
       "accessBadgeDaysLeft": "{days} Days Left",
       "accessBadgeFullAccess": "Full Access",
+      "accessBadgePro": "PRO",
       "accessBadgePremium": "PREMIUM",
       "lessonComingSoon": "Lesson content is coming soon.",
       "unlockBannerTitle": "Unlock All Lessons",
       "unlockBannerDescription": "Get unlimited access to all lessons and your amazing learning adventure!",
       "unlockBannerButton": "Unlock Now",
       "unlockDialog": {
+        "proTitle": "Use your free Pro course",
+        "proDescription": "Unlock {course} for 0 diamonds. Your choice stays fixed across renewals and access ends when Pro ends.",
+        "proConfirm": "Confirm free unlock",
+        "proSelected": "Your Pro course is {course}.",
+        "proUnavailable": "Your Pro benefit has changed. Reopen this dialog to check availability.",
+        "proStatusFailed": "Could not check your free Pro course. Reopen this dialog before spending diamonds.",
         "title": "Choose Unlock Option",
         "close": "Close",
         "diamondPrice": "{count}",

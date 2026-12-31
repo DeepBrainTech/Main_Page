@@ -1,5 +1,6 @@
 "use client";
 
+import { isPaidPlan } from "@/types/membership";
 import { useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { type MembershipPlan } from "@/components/features/membership/MembershipPlans";
@@ -72,7 +73,7 @@ export default function AppShell({
       fetchAuthMeMembership()
         .then((m) => {
           const p = m.membership_plan;
-          if (p === "free" || p === "plus" || p === "premium") {
+          if (p === "free" || isPaidPlan(p)) {
             setMembershipPlan(p);
           }
         })
@@ -89,7 +90,7 @@ export default function AppShell({
   }, [avatarUrl]);
 
   return (
-    <div className="min-h-screen bg-[var(--background)] text-slate-800 lg:[--app-header-row-height:6rem]">
+    <div className="app-shell min-h-screen bg-[var(--background)] text-slate-800 lg:[--app-header-row-height:6rem]">
       <AppHeader
         activeTab={activeTab}
         tabHrefMap={tabHrefMap}

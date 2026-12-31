@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useRouter } from "@/lib/i18n-navigation";
 import type { NotificationItem } from "@/lib/notifications";
 import NotificationMessage from "@/components/layout/NotificationMessage";
 import { useScrollActivity } from "@/hooks/useScrollActivity";
@@ -19,6 +20,7 @@ interface NotificationPanelProps {
   listRef: React.Ref<HTMLDivElement>;
   onMarkAllRead: () => void;
   onMarkRead: (id: number) => void;
+  onClose: () => void;
   onScroll: () => void;
 }
 
@@ -35,9 +37,18 @@ export default function NotificationPanel({
   listRef,
   onMarkAllRead,
   onMarkRead,
+  onClose,
   onScroll,
 }: NotificationPanelProps) {
   const t = useTranslations("notifications");
+  const router = useRouter();
+  const activate = (item: NotificationItem) => {
+    if (item.unread) onMarkRead(item.id);
+    if (item.href) {
+      onClose();
+      router.push(item.href);
+    }
+  };
   const { isScrolling, handleScroll } = useScrollActivity(open);
 
   if (!open || !panelPosition) {
@@ -115,18 +126,18 @@ export default function NotificationPanel({
                   <div
                     key={notification.id}
                     data-notification-item
-                    role={notification.unread ? "button" : undefined}
-                    tabIndex={notification.unread ? 0 : undefined}
-                    onClick={() => onMarkRead(notification.id)}
+                    role={notification.href ? "link" : notification.unread ? "button" : undefined}
+                    tabIndex={notification.unread || notification.href ? 0 : undefined}
+                    onClick={() => activate(notification)}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" || event.key === " ") {
                         event.preventDefault();
-                        onMarkRead(notification.id);
+                        activate(notification);
                       }
                     }}
                     className={`flex w-full items-start gap-3 rounded-[10px] px-4 py-4 ${
                       notification.unread ? "bg-blue-50" : ""
-                    } ${notification.unread ? "cursor-pointer" : ""}`}
+                    } ${notification.unread || notification.href ? "cursor-pointer hover:bg-blue-100" : ""}`}
                   >
                     <div
                       className={`flex size-10 shrink-0 items-center justify-center rounded-full ${notification.type === "game_achievement" ? "p-1" : "px-2.5"} ${notification.iconBgClass}`}

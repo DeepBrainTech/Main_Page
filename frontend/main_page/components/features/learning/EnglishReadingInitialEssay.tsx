@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useEffect, useId, useRef, useState, type ReactNode, type Ref, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type Ref, type RefObject } from "react";
 import { useTranslations } from "next-intl";
 import { countEnglishReadingWords } from "@/lib/englishReadingQuestions";
 import { getAnnotationSegments, type PassageAnnotation } from "@/lib/englishReadingAnnotations";
@@ -64,12 +64,25 @@ type Props = {
   intro?: { heading: string; paragraphs: readonly string[] };
   statement: string;
   examples: string;
-  reviewFlag: ReactNode;
   draft: InitialEssayDraft;
   onDraftChange: (draft: InitialEssayDraft) => void;
 };
 
-export default function EnglishReadingInitialEssay({ headingRef, intro, statement, examples, reviewFlag, draft, onDraftChange }: Props) {
+export function EnglishReadingInitialPrompt({ statement, examples }: Pick<Props, "statement" | "examples">) {
+  const t = useTranslations("learning.home");
+  return (
+    <>
+      <div className="space-y-2">
+        <p>{t("initialEssay.prompt")}</p>
+        <blockquote lang="en">“{statement}”</blockquote>
+      </div>
+      <p className="font-medium">{t("initialEssay.question")}</p>
+      <p>{t("lessonSpecificExamples", { examples })}</p>
+    </>
+  );
+}
+
+export default function EnglishReadingInitialEssay({ headingRef, intro, statement, examples, draft, onDraftChange }: Props) {
   const t = useTranslations("learning.home");
   const id = useId();
   const [guideWidth, setGuideWidth] = useState(51);
@@ -84,9 +97,8 @@ export default function EnglishReadingInitialEssay({ headingRef, intro, statemen
       passage={(
         <section aria-labelledby={`${id}-guide`} tabIndex={0} className={`${panelClass} space-y-6 text-base leading-6 text-[#333] lg:flex-1 lg:rounded-bl-2xl lg:text-lg`}>
           <h2 id={`${id}-guide`} ref={headingRef} tabIndex={-1} className="text-xl font-bold text-[#045E96] outline-offset-4 sm:text-2xl">
-            {t("lessonStepTitle", { step: 1, title: t("lessonWriteInitialEssay") })}
+            {intro?.heading ?? t("initialEssay.beforeReading")}
           </h2>
-          <h3 className="font-medium">{intro?.heading ?? t("initialEssay.beforeReading")}</h3>
           <div className="space-y-2">
             {(intro?.paragraphs ?? [t("initialEssay.intro"), t("initialEssay.think"), t("initialEssay.compare")]).map((paragraph) =>
               <p key={paragraph}>{paragraph}</p>,
@@ -106,16 +118,10 @@ export default function EnglishReadingInitialEssay({ headingRef, intro, statemen
       <section aria-labelledby={`${id}-response`} tabIndex={0} className={`${panelClass} flex flex-col gap-8 rounded-b-2xl border-t border-[#D7E4EE] text-base leading-6 text-[#333] lg:rounded-bl-none lg:border-t-0 lg:text-lg 2xl:gap-10 2xl:ps-[4.5rem]`}>
         <div className="shrink-0 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-x-2">
-            <h3 id={`${id}-response`} className="font-medium text-[#045E96]">{t("lessonDevelopYourArgument")}</h3>
-            <div className="lg:-my-2.5">{reviewFlag}</div>
+            <h2 id={`${id}-response`} className="font-medium text-[#045E96]">{t("lessonActivityTitle", { number: "1.1", title: t("lessonDevelopYourArgument") })}</h2>
           </div>
           <div id={id} className="space-y-6">
-            <div className="space-y-2">
-              <p>{t("initialEssay.prompt")}</p>
-              <blockquote lang="en">“{statement}”</blockquote>
-            </div>
-            <p className="font-medium">{t("initialEssay.question")}</p>
-            <p>{t("lessonSpecificExamples", { examples })}</p>
+            <EnglishReadingInitialPrompt statement={statement} examples={examples} />
             <details>
               <summary className="cursor-pointer rounded-sm py-1 font-bold text-[#045E96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#045E96]">{t("initialEssay.support")}</summary>
               <ul className="mt-2 list-disc space-y-1 ps-5">

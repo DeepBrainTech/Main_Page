@@ -5,12 +5,12 @@ import {
   type WritingFeedbackHistory,
 } from "@/services/englishReadingWritingApi";
 
-export function useEnglishReadingWritingFeedback(endpoint: string | undefined, locale: string) {
-  const [history, setHistory] = useState<WritingFeedbackHistory | null>(null);
+export function useEnglishReadingWritingFeedback(endpoint: string | undefined, locale: string, path: "A" | "B", saved?: { session: string; result: WritingFeedbackHistory }, revising = false) {
+  const [history, setHistory] = useState<WritingFeedbackHistory | null>(saved?.result ?? null);
   const [submitting, setSubmitting] = useState(false);
-  const [isRevising, setIsRevising] = useState(false);
+  const [isRevising, setIsRevising] = useState(revising);
   const [error, setError] = useState<number | null>(null);
-  const sessionId = useRef<string | null>(null);
+  const sessionId = useRef<string | null>(saved?.session ?? null);
   const submissionRequest = useRef<AbortController | null>(null);
 
   useEffect(() => () => submissionRequest.current?.abort(), []);
@@ -23,7 +23,7 @@ export function useEnglishReadingWritingFeedback(endpoint: string | undefined, l
     setError(null);
     setSubmitting(true);
     try {
-      const result = await submitWritingForFeedback(endpoint, currentSessionId, answer, locale, controller.signal, originalEssay);
+      const result = await submitWritingForFeedback(endpoint, currentSessionId, answer, locale, controller.signal, path, originalEssay);
       if (!controller.signal.aborted) {
         setHistory(result);
         setIsRevising(false);

@@ -233,6 +233,27 @@ export function getEnglishReadingActivities(lesson: EnglishReadingLesson, path: 
   );
 }
 
+// Keep separate navigation and answer indices for each part of a reasoning question.
+export function getReadingQuestionNumbers(questions: readonly EnglishReadingActivity[]) {
+  const pairs = new Map([
+    ["compareReasoning", "explainReasoning"],
+    ["examineOwnReasoning", "explainOwnReasoning"],
+  ]);
+  let number = 0;
+  const labels: string[] = [];
+  for (let index = 0; index < questions.length; index++) {
+    number++;
+    const explanation = pairs.get(questions[index].id);
+    if (explanation && questions[index + 1]?.id === explanation) {
+      labels.push(`${number}A`, `${number}B`);
+      index++;
+    } else {
+      labels.push(String(number));
+    }
+  }
+  return labels;
+}
+
 export function isEnglishReadingActivityComplete(
   activity: EnglishReadingActivity,
   answer: (key: string) => string,
@@ -254,7 +275,7 @@ export function isEnglishReadingActivityComplete(
       return activity.requireCheck ? checkedCorrect(id, expected) : matches(id, expected);
     }
     case "response":
-      if (activity.check) return checkedCorrect(id, activity.check.expectedAnswer);
+      if (activity.check) return answer(id).trim() === activity.check.expectedAnswer;
       return activity.wordRange ? inRange(activity.wordRange) : answered(id);
     case "exampleResponse":
       return activity.wordRange ? inRange(activity.wordRange) : answered(id);

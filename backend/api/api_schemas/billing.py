@@ -1,22 +1,21 @@
 from typing import Literal, Optional
+from config.stripe_billing import CoinBundleId, DiamondBundleId, MembershipPaidPlan
 from pydantic import BaseModel, Field
 
 
 class BillingCheckoutBody(BaseModel):
-    plan: Literal["plus", "premium"]
+    plan: MembershipPaidPlan
     billing_interval: Literal["monthly", "annual"] = "monthly"
     locale: str = Field(default="en", min_length=2, max_length=5)
 
 
 class BillingDiamondCheckoutBody(BaseModel):
-    bundle_id: Literal[
-        "diamonds10", "diamonds25", "diamonds70", "diamonds200", "diamonds300"
-    ]
+    bundle_id: DiamondBundleId
     locale: str = Field(default="en", min_length=2, max_length=5)
 
 
 class BillingCoinCheckoutBody(BaseModel):
-    bundle_id: Literal["coins100", "coins250", "coins800", "coins1500", "coins2500"]
+    bundle_id: CoinBundleId
     locale: str = Field(default="en", min_length=2, max_length=5)
 
 
@@ -27,7 +26,7 @@ class BillingPortalBody(BaseModel):
 class BillingChangeSubscriptionBody(BaseModel):
     """Switch paid tier or billing period on the existing Stripe subscription."""
 
-    plan: Literal["plus", "premium"]
+    plan: MembershipPaidPlan
     billing_interval: Literal["monthly", "annual"] = "monthly"
     locale: str = Field(default="en", min_length=2, max_length=5)
     proration_date: Optional[int] = None

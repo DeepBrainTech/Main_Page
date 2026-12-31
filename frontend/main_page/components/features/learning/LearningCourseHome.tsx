@@ -3,6 +3,8 @@
 import FilterButton from "@/components/ui/FilterButton";
 
 import { useSavedCourses } from "@/hooks/useSavedCourses";
+import { useReadingProgress } from "@/hooks/useReadingProgress";
+import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import CourseCard from "./CourseCard";
 import StudyTools from "./StudyTools";
@@ -21,6 +23,15 @@ export default function LearningCourseHome({ onOpenCourse, ...progress }: Learni
   const t = useTranslations("learning.home");
   const [category, setCategory] = useUrlFilter("category", LEARNING_CATEGORIES, "all");
   const { savedCourses, toggleSaved } = useSavedCourses();
+  const reading = useReadingProgress();
+  const loadReading = reading.load;
+  useEffect(() => {
+    const controller = new AbortController();
+    void loadReading(controller.signal).catch(() => {
+      // Keep the catalog usable if the progress summary is unavailable.
+    });
+    return () => controller.abort();
+  }, [loadReading]);
 
   const courses = LEARNING_COURSES.filter((course) => category === "all" || course.category === category);
 
@@ -50,7 +61,9 @@ export default function LearningCourseHome({ onOpenCourse, ...progress }: Learni
               onToggleSaved: () => toggleSaved(course.id),
             };
             return "href" in course ? (
-              <CourseCard key={course.id} {...cardProps} progress={0} completedLessons={0} totalLessons={course.totalLessons} hasStarted={false} newTabHref={course.href} />
+              <CourseCard key={course.id} {...cardProps} progress={Math.round(100 * reading.completed.length / course.totalLessons)}
+                completedLessons={reading.completed.length} totalLessons={course.totalLessons}
+                hasStarted={Boolean(reading.last)} href={course.href} />
             ) : (
               <CourseCard key={course.id} {...cardProps} {...progress} onStart={onOpenCourse} />
             );

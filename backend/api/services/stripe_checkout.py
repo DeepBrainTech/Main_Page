@@ -1,12 +1,14 @@
 """Shared one-time Checkout creation and idempotent asset fulfillment."""
 
 import logging
+from datetime import datetime, timezone
 
 import stripe
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from config.stripe_billing import (
+    BUNDLE_CENTS, DIAMOND_BONUSES, LEGACY_BUNDLES,
     COIN_BUNDLES,
     DIAMOND_BUNDLES,
     get_coin_bundle_price_id,
@@ -14,7 +16,7 @@ from config.stripe_billing import (
     get_public_app_url,
     is_stripe_shop_configured,
 )
-from models import StripeCheckoutFulfillment, User
+from models import DiamondPurchaseBonus, StripeCheckoutFulfillment, User
 from schemas import APIResponse, BillingCoinCheckoutBody, BillingDiamondCheckoutBody
 from services.assets import credit_assets, lock_account
 from services.stripe_common import (
@@ -40,7 +42,33 @@ BUNDLE_TYPES = {
 }
 
 
-def fulfill_asset_checkout(db: Session, sess, event_id: str | None = None) -> None:
+def _bonus_type(history: set[tuple[int, int]], cents: int, year: int):
+    if (cents, year) in history:
+        return None
+    return "annual" if any(tier == cents and y < year for tier, y in history) else "first_purchase"
+
+
+def _history(db: Session, user_id: int):
+    return set(db.query(DiamondPurchaseBonus.tier_cents, DiamondPurchaseBonus.bonus_year)
+               .filter_by(user_id=user_id).all())
+
+
+def shop_products(db: Session, user_id: int):
+    year = datetime.now(timezone.utc).year
+    history = _history(db, user_id)
+    data = {"currency": "USD", "bonus_year": year, "diamonds": [], "coins": []}
+    for asset, bundles, _, _ in BUNDLE_TYPES.values():
+        for key, base in bundles.items():
+            cents = BUNDLE_CENTS[key]
+            offer = _bonus_type(history, cents, year) if key in DIAMOND_BONUSES else None
+            bonus = DIAMOND_BONUSES[key] if offer else 0
+            data[asset].append(dict(bundle_id=key, price_cents=cents, base_amount=base,
+                                    bonus_type=offer, bonus_available=bool(offer),
+                                    bonus_amount=bonus, total_amount=base + bonus))
+    return APIResponse(success=True, message="ok", data=data)
+
+
+def fulfill_asset_checkout(db: Session, sess, event_id: str | None = None, paid_at=None) -> None:
     session_id = sess.get("id")
     meta = sess.get("metadata") or {}
     entry = BUNDLE_TYPES.get(meta.get("kind"))
@@ -49,7 +77,7 @@ def fulfill_asset_checkout(db: Session, sess, event_id: str | None = None) -> No
     asset, bundles, _, label = entry
     uid = meta.get("user_id") or sess.get("client_reference_id")
     bundle_id = meta.get("bundle_id")
-    amount = bundles.get(bundle_id)
+    amount = bundles.get(bundle_id) or LEGACY_BUNDLES[asset].get(bundle_id)
     if not uid or not amount:
         logger.warning("checkout %s missing user or bundle metadata", session_id)
         return
@@ -65,6 +93,24 @@ def fulfill_asset_checkout(db: Session, sess, event_id: str | None = None) -> No
     )
     if existing:
         return
+    if bundle_id in bundles and (
+        sess.get("currency") != "usd" or sess.get("amount_subtotal") != BUNDLE_CENTS[bundle_id]
+    ):
+        raise ValueError("Unexpected Stripe checkout currency or subtotal")
+    bonus = 0
+    offer = None
+    if bundle_id in DIAMOND_BONUSES:
+        # Use the signed success event time, even on delayed delivery or retries.
+        year = datetime.fromtimestamp(paid_at, timezone.utc).year
+        cents = BUNDLE_CENTS[bundle_id]
+        offer = _bonus_type(_history(db, user.id), cents, year)
+        if offer:
+            bonus = DIAMOND_BONUSES[bundle_id]
+            db.add(DiamondPurchaseBonus(
+                user_id=user.id, tier_cents=cents, bonus_year=year, base_amount=amount,
+                bonus_amount=bonus, stripe_session_id=session_id,
+            ))
+            amount += bonus
     if sess.get("customer") and not user.stripe_customer_id:
         user.stripe_customer_id = str(sess["customer"])
     credit_assets(
@@ -94,6 +140,8 @@ def fulfill_asset_checkout(db: Session, sess, event_id: str | None = None) -> No
         metadata={
             "bundle_id": bundle_id,
             asset: amount,
+            "bonus_amount": bonus,
+            "bonus_type": offer,
             "stripe_session_id": session_id,
         },
         commit=False,

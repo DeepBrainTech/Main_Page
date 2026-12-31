@@ -3,7 +3,9 @@ import type { MembershipBillingInterval, MembershipPlan } from "@/types/membersh
 const planRanks: Record<MembershipPlan, number> = {
   free: 0,
   plus: 1,
-  premium: 2,
+  pro: 2,
+  premium: 3,
+  elite: 4,
 };
 
 export function getPaidPlanChangeTiming(

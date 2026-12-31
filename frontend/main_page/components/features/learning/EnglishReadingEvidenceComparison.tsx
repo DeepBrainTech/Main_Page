@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { useTranslations } from "next-intl";
 import { EVIDENCE_COMPARISON_COLUMNS, EVIDENCE_COMPARISON_ROWS } from "@/lib/englishReadingQuestions";
-import { EnglishReadingResponseLength, EnglishReadingSentenceFrames, EnglishReadingWritingInput, EnglishReadingWritingTip } from "./EnglishReadingWritingControls";
+import { EnglishReadingSentenceFrames, EnglishReadingWritingInput, EnglishReadingWritingTip } from "./EnglishReadingWritingControls";
 
 type Props = {
   name: string;
@@ -20,7 +20,6 @@ export default function EnglishReadingEvidenceComparison({ name, valueFor, onCha
       <div className="space-y-4">
         <div id={instructionsId} className="space-y-4">
           <p>{t("lessonCompareExamples.instructions")}</p>
-          <EnglishReadingResponseLength range="1–2" perCell />
           <ul className="list-disc space-y-1 ps-6">
             {EVIDENCE_COMPARISON_ROWS.map(({ id: row, labelKey }) => (
               <li key={row}>

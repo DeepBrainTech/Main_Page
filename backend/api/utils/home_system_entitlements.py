@@ -7,7 +7,7 @@ from config.home_system import HOME_SYSTEM_ITEMS, is_free_home_system_item
 
 
 def membership_cosmetic_item_ids(user: Any, now: datetime | None = None) -> set[str]:
-    if getattr(user, "membership_plan", None) not in {"plus", "premium"}:
+    if getattr(user, "membership_plan", None) not in {"plus", "pro", "premium", "elite"}:
         return set()
     expires_at = getattr(user, "membership_expires_at", None)
     if expires_at is not None:

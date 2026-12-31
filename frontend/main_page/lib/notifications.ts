@@ -9,6 +9,7 @@ export type NotificationMessageParts = {
 };
 
 export type NotificationItem = {
+  href?: string;
   id: number;
   type: string;
   title: string;
@@ -95,6 +96,7 @@ function planLabelFromMetadata(
   t: NotificationTranslateFn,
 ): string {
   const plan = metadata.plan;
+  if (plan === "pro" || plan === "elite") return t(`plans.${plan}`);
   if (plan === "plus") return t("plans.plus");
   if (plan === "premium") return t("plans.premium");
   return t("plans.membership");
@@ -179,6 +181,23 @@ function localizeNotificationContent(
         ? Number(metadata.diamonds)
         : undefined;
   const plan = planLabelFromMetadata(metadata, t);
+
+  if (notification.type === "purchase" && typeof metadata.coins === "number") {
+    return {
+      title: t("events.purchase.title"),
+      message: t("events.purchase.coins", { coins: metadata.coins, coinIcon: "[[asset:coins]]" }),
+      messageParts: null,
+    };
+  }
+  if (notification.type === "purchase" && diamonds && typeof metadata.bonus_amount === "number" && metadata.bonus_amount > 0) {
+    return {
+      title: t("events.purchase.title"),
+      message: t(metadata.bonus_type === "annual" ? "events.purchase.annual" : "events.purchase.first", {
+        diamonds, bonus: metadata.bonus_amount, diamondIcon: "[[asset:diamonds]]",
+      }),
+      messageParts: null,
+    };
+  }
 
   switch (notification.title) {
     case PURCHASE_TITLE:
@@ -312,19 +331,54 @@ function getAchievement(notification: UserNotificationData) {
     ? { group, tier, sourceLabel, nameKey } : null;
 }
 
+function courseNotice(row: UserNotificationData, t: NotificationTranslateFn, locale: string, course: NotificationTranslateFn) {
+  const data = row.metadata ?? {};
+  const english = data.course_key === "english_reading_writing";
+  if (!english && data.course_key !== "mental_math") return;
+  const purchase = row.type === "course_unlocked" || row.type === "course_renewed";
+  const expired = row.type === "course_expired";
+  if (!purchase && !expired && row.type !== "course_expiring") return;
+  const lifetime = purchase && data.tier === "lifetime";
+  const date = new Date(String(data.expires_at));
+  if (!lifetime && !Number.isFinite(date.getTime())) return;
+  const event = lifetime ? "lifetime" : row.type === "course_renewed" ? "renewed"
+    : purchase ? "unlocked" : expired ? "expired" : data.stage === "1d" ? "lastDay" : "week";
+  const base = english ? "/learning/english-reading-writing" : "/learning";
+  return {
+    href: base + (english ? (expired ? "?courseNotice=expired" : "") :
+      "?course=mental_math" + (expired ? "&courseNotice=expired" : "")),
+    title: t(`events.course.${event}.title`),
+    message: t(`events.course.${event}.message`, {
+      course: course(english ? "englishReadingWritingCourseTitle" : "mentalMathCourseTitle"),
+      cost: Number(data.diamonds ?? 0), days: Number(data.duration_days ?? 0), diamond: "[[asset:diamonds]]",
+      date: lifetime ? "" : new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(date),
+    }),
+    messageParts: null,
+    icon: {
+      src: purchase ? "/learning/english-reading-writing/unlock.svg"
+        : expired ? "/learning/english-reading-writing/lock.svg" : "/notification/course_expire.svg",
+      bgClass: expired ? "bg-rose-100" : row.type === "course_renewed" ? "bg-blue-100" :
+        purchase ? "bg-emerald-100" : data.stage === "1d" ? "bg-orange-100" : "bg-amber-100",
+      alt: "", imgClass: "h-5 w-5",
+    },
+  };
+}
+
 export function mapNotification(
   notification: UserNotificationData,
   t: NotificationTranslateFn,
   tAchievements?: NotificationTranslateFn,
+  learning?: { locale: string; t: NotificationTranslateFn },
 ): NotificationItem {
-  const icon = notificationIcon(notification.icon, t);
+  const course = learning && courseNotice(notification, t, learning.locale, learning.t);
+  const icon = course?.icon ?? notificationIcon(notification.icon, t);
   const achievement = getAchievement(notification);
   if (achievement) {
     icon.src = `/game-details/${achievement.group.icons[achievement.tier]}.png`;
     icon.imgClass = "h-8 w-8 shrink-0 object-contain";
     icon.alt = t("iconAchievement");
   }
-  const { title, message, messageParts } = localizeNotificationContent(notification, t, tAchievements);
+  const { title, message, messageParts } = course ?? localizeNotificationContent(notification, t, tAchievements);
   // Localize current and legacy game names only when rendering;
   // preserve the original notification, ledger and source IDs for compatibility.
   const displayText = (value: string) =>
@@ -333,6 +387,7 @@ export function mapNotification(
       .replace(/\b(?:Chess[ _-]?Tourmaster|Tourmaster|Knightours\s+Chess)\b|棋境之旅|棋旅大师/gi, () => t("sources.chessTourmaster"));
   return {
     id: notification.id,
+    href: course?.href,
     type: notification.type,
     title: displayText(title),
     message: displayText(message),

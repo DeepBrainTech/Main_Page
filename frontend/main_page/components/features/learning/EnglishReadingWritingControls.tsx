@@ -34,19 +34,6 @@ export function EnglishReadingSentenceFrames({ frames, label }: { frames: readon
   );
 }
 
-export function EnglishReadingResponseLength({ id, range, perCell }: { id?: string; range: string; perCell?: boolean }) {
-  const t = useTranslations("learning.home");
-
-  return (
-    <p id={id}>
-      {t.rich(perCell ? "lessonWritingResponseLength.perCell" : "lessonWritingResponseLength.labeled", {
-        range,
-        strong: (text) => <strong>{text}</strong>,
-      })}
-    </p>
-  );
-}
-
 type WritingInputProps = Omit<ComponentPropsWithRef<"textarea">, "className"> & {
   reflection?: boolean;
   tableCell?: boolean;
@@ -60,7 +47,7 @@ export function EnglishReadingWritingInput({ reflection, tableCell, ...props }: 
     <textarea
       rows={4}
       {...props}
-      className={`block w-full resize-y border-2 border-[#BFD7EB] bg-white text-base leading-6 outline-none placeholder:text-[#333]/60 focus-visible:ring-2 focus-visible:ring-[#045E96] ${sizeClass}`}
+      className={`block w-full resize-y overscroll-y-contain border-2 border-[#BFD7EB] bg-white text-base leading-6 outline-none placeholder:text-[#333]/60 focus-visible:ring-2 focus-visible:ring-[#045E96] ${sizeClass}`}
     />
   );
 }

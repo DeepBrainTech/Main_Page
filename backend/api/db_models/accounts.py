@@ -22,6 +22,8 @@ class User(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     # Membership for portal (learning premium gate, etc.); persisted server-side.
+    pro_course_key = Column(String(100), nullable=True)
+    pro_course_subscription_id = Column(String(255), nullable=True)
     membership_plan = Column(String(20), default="free", nullable=False)
     membership_expires_at = Column(DateTime, nullable=True)
     # Last chosen billing cadence for paid tiers: "monthly" | "annual" (UI / renewals).

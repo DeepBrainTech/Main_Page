@@ -1,11 +1,11 @@
 export type DiamondBundleId =
-  | "diamonds10"
-  | "diamonds25"
-  | "diamonds70"
-  | "diamonds200"
-  | "diamonds300";
+  | "diamonds100"
+  | "diamonds210"
+  | "diamonds550"
+  | "diamonds1150"
+  | "diamonds2400";
 
-export type CoinBundleId = "coins100" | "coins250" | "coins800" | "coins1500" | "coins2500";
+export type CoinBundleId = "coins7000" | "coins15000" | "coins40000" | "coins85000" | "coins180000";
 
 export type ShopBundleId = DiamondBundleId | CoinBundleId;
 
@@ -20,73 +20,73 @@ export interface ShopProduct {
 
 export const shopProducts: ShopProduct[] = [
   {
-    id: "diamonds10",
-    titleKey: "products.diamonds10.title",
-    priceKey: "products.diamonds10.price",
+    id: "diamonds100",
+    titleKey: "products.diamonds100.title",
+    priceKey: "products.diamonds100.price",
     iconSrc: "/shop/10diamonds.svg",
     kind: "diamond",
   },
   {
-    id: "diamonds25",
-    titleKey: "products.diamonds25.title",
-    priceKey: "products.diamonds25.price",
+    id: "diamonds210",
+    titleKey: "products.diamonds210.title",
+    priceKey: "products.diamonds210.price",
     iconSrc: "/shop/25diamonds.svg",
     kind: "diamond",
   },
   {
-    id: "diamonds70",
-    titleKey: "products.diamonds70.title",
-    priceKey: "products.diamonds70.price",
+    id: "diamonds550",
+    titleKey: "products.diamonds550.title",
+    priceKey: "products.diamonds550.price",
     iconSrc: "/shop/70diamonds.svg",
     kind: "diamond",
   },
   {
-    id: "diamonds200",
-    titleKey: "products.diamonds200.title",
-    priceKey: "products.diamonds200.price",
+    id: "diamonds1150",
+    titleKey: "products.diamonds1150.title",
+    priceKey: "products.diamonds1150.price",
     iconSrc: "/shop/200diamonds.svg",
     kind: "diamond",
   },
   {
-    id: "diamonds300",
-    titleKey: "products.diamonds300.title",
-    priceKey: "products.diamonds300.price",
+    id: "diamonds2400",
+    titleKey: "products.diamonds2400.title",
+    priceKey: "products.diamonds2400.price",
     iconSrc: "/shop/300diamonds.svg",
     badgeKey: "badges.bestValue",
     kind: "diamond",
   },
   {
-    id: "coins100",
-    titleKey: "products.coins100.title",
-    priceKey: "products.coins100.price",
+    id: "coins7000",
+    titleKey: "products.coins7000.title",
+    priceKey: "products.coins7000.price",
     iconSrc: "/shop/100coins.svg",
     kind: "coin",
   },
   {
-    id: "coins250",
-    titleKey: "products.coins250.title",
-    priceKey: "products.coins250.price",
+    id: "coins15000",
+    titleKey: "products.coins15000.title",
+    priceKey: "products.coins15000.price",
     iconSrc: "/shop/250coins.svg",
     kind: "coin",
   },
   {
-    id: "coins800",
-    titleKey: "products.coins800.title",
-    priceKey: "products.coins800.price",
+    id: "coins40000",
+    titleKey: "products.coins40000.title",
+    priceKey: "products.coins40000.price",
     iconSrc: "/shop/800coins.svg",
     kind: "coin",
   },
   {
-    id: "coins1500",
-    titleKey: "products.coins1500.title",
-    priceKey: "products.coins1500.price",
+    id: "coins85000",
+    titleKey: "products.coins85000.title",
+    priceKey: "products.coins85000.price",
     iconSrc: "/shop/1500coins.svg",
     kind: "coin",
   },
   {
-    id: "coins2500",
-    titleKey: "products.coins2500.title",
-    priceKey: "products.coins2500.price",
+    id: "coins180000",
+    titleKey: "products.coins180000.title",
+    priceKey: "products.coins180000.price",
     iconSrc: "/shop/2500coins.svg",
     badgeKey: "badges.bestValue",
     kind: "coin",

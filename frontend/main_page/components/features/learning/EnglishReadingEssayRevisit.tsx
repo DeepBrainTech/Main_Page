@@ -11,14 +11,14 @@ export default function EnglishReadingEssayRevisit({ headingRef, draft }: Props)
   const t = useTranslations("learning.home");
 
   return (
-    <div className="space-y-6 text-base leading-6 text-[#333] lg:text-lg 2xl:space-y-10">
-      <div className="space-y-4">
-        <h2 ref={headingRef} tabIndex={-1} className="font-medium text-[#045E96] outline-offset-4">{t("lessonEssayRevisit.title")}</h2>
+    <div className="flex h-full flex-col gap-6 text-base leading-6 text-[#333] lg:text-lg 2xl:gap-10">
+      <div className="shrink-0 space-y-4">
+        <h2 ref={headingRef} tabIndex={-1} className="font-medium text-[#045E96] outline-offset-4">{t("lessonActivityTitle", { number: "7.1", title: t("lessonEssayRevisit.title") })}</h2>
         <h3 className="font-medium">{t("lessonEssayRevisit.heading")}</h3>
         <p>{t("lessonEssayRevisit.instructions")}</p>
       </div>
-      <div className="space-y-6">
-        <div role="region" aria-label={t("lessonOriginalEssay")} className="min-h-[15rem] rounded-3xl border-2 border-[#BFD7EB] bg-[#EDF4FC]/50 p-5">
+      <div className="grid shrink-0 gap-6 lg:min-h-0 lg:flex-1 lg:grid-rows-[minmax(12rem,1fr)_auto]">
+        <div role="region" aria-label={t("lessonOriginalEssay")} tabIndex={0} className="h-60 min-h-0 overflow-y-auto rounded-3xl border-2 border-[#BFD7EB] bg-[#EDF4FC]/50 p-5 focus-visible:outline-2 focus-visible:outline-[#045E96] lg:h-full lg:[contain:size]">
           <EnglishReadingEssayPreview draft={draft} />
         </div>
         <p className="text-base">

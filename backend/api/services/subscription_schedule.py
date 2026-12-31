@@ -1,9 +1,9 @@
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 import stripe
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
-from config.stripe_billing import is_stripe_billing_configured, price_id_index
+from config.stripe_billing import PAID_PLANS, is_stripe_billing_configured, price_id_index
 from models import User
 from schemas import APIResponse
 from services.stripe_common import _stripe_configure, _stripe_obj_get
@@ -32,7 +32,7 @@ def _change_timing(
     if (current_plan, current_interval) == (target_plan, target_interval):
         return "no_change"
 
-    plan_rank = {"plus": 1, "premium": 2}
+    plan_rank = {plan: rank for rank, plan in enumerate(PAID_PLANS, 1)}
     is_plan_downgrade = plan_rank.get(target_plan, 0) < plan_rank.get(current_plan, 0)
     is_interval_downgrade = (
         current_interval == "annual" and target_interval == "monthly"
@@ -183,7 +183,7 @@ def _schedule_change_at_period_end(
         current_start = int(
             getattr(current_phase, "start_date", None)
             or getattr(sub, "current_period_start", 0)
-            or datetime.utcnow().timestamp()
+            or datetime.now(timezone.utc).timestamp()
         )
         current_end = int(
             getattr(current_phase, "end_date", None) or sub.current_period_end

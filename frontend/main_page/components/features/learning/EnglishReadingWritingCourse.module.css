@@ -128,16 +128,30 @@
 @media (min-width: 64rem) {
   .scrollableLessonPanel {
     max-height: none;
-    overscroll-behavior-y: contain;
   }
 }
 
 .questionFooter {
   --nav-button-width: 12.6875rem;
 
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
+}
+
+@media (min-width: 64rem) {
+  .withPicker {
+    --nav-button-width: min(12.6875rem, 16vw);
+    --controls-width: calc(2 * var(--nav-button-width) + 0.75rem);
+
+    display: grid;
+    grid-template-columns: var(--controls-width) minmax(0, 1fr) var(--controls-width);
+  }
+
+  .withPicker > button {
+    justify-self: start;
+  }
 }
 
 .lessonCompletion {
@@ -204,21 +218,5 @@
 @media (max-height: 900px) {
   .questionFooter {
     --nav-button-width: 9rem;
-  }
-}
-
-@media (min-width: 64rem) {
-  .questionFooter {
-    --nav-width: calc(2 * var(--nav-button-width) + 0.75rem);
-
-    grid-template-columns: var(--nav-width) minmax(0, 1fr) var(--nav-width);
-  }
-
-  .questionPicker {
-    grid-column: 2;
-  }
-
-  .footerControls {
-    grid-column: 3;
   }
 }

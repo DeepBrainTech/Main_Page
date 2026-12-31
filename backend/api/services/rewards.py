@@ -14,9 +14,7 @@ from config.rewards import (
     GAME_MODE_MONTHLY,
     MONTHLY_TARGET,
     MONTHLY_TASK_DIAMONDS,
-    PLUS_CHECK_IN_BONUS_DIAMONDS,
-    PREMIUM_CHECK_IN_BONUS_COINS,
-    PREMIUM_CHECK_IN_BONUS_DIAMONDS,
+    MEMBERSHIP_REWARDS,
     STREAK_DAYS,
     STREAK_DIAMONDS,
     STREAK_TOTAL_COINS,
@@ -69,12 +67,22 @@ def _current_streak(
 
 def _active_membership_bonus_plan(user: User) -> str | None:
     plan = getattr(user, "membership_plan", None) or "free"
-    if plan not in {"plus", "premium"}:
+    if plan not in MEMBERSHIP_REWARDS:
         return None
     expires_at = getattr(user, "membership_expires_at", None)
     if expires_at is not None and expires_at <= datetime.utcnow():
         return None
     return plan
+
+
+def earned_coin_bonus(plan: str | None, coins: int) -> int:
+    rule = MEMBERSHIP_REWARDS.get(plan)
+    return coins * rule.bonus_percent // 100 if rule else 0
+
+
+def earned_coins(user: User, coins: int) -> int:
+    """Only activity rewards qualify. Shop and subscription credits bypass this helper."""
+    return coins + earned_coin_bonus(_active_membership_bonus_plan(user), coins)
 
 
 def _daily_progress_from_games(db: Session, user_id: int, today_iso: str) -> dict:
@@ -215,13 +223,8 @@ async def do_check_in(current_user: User, db: Session, x_user_timezone: str | No
     coins_awarded = CHECK_IN_COINS
     diamonds_awarded = 0
     membership_bonus_plan = _active_membership_bonus_plan(current_user)
-    membership_bonus_coins = 0
-    membership_bonus_diamonds = 0
-    if membership_bonus_plan == "plus":
-        membership_bonus_diamonds = PLUS_CHECK_IN_BONUS_DIAMONDS
-    elif membership_bonus_plan == "premium":
-        membership_bonus_coins = PREMIUM_CHECK_IN_BONUS_COINS
-        membership_bonus_diamonds = PREMIUM_CHECK_IN_BONUS_DIAMONDS
+    rule = MEMBERSHIP_REWARDS.get(membership_bonus_plan)
+    membership_bonus_diamonds = rule.diamonds if rule else 0
     # Session is configured with autoflush=False, so persist pending check-in
     # before querying streak dates; otherwise "today" is missing from all_dates.
     db.flush()
@@ -242,6 +245,7 @@ async def do_check_in(current_user: User, db: Session, x_user_timezone: str | No
             coins_awarded = STREAK_TOTAL_COINS
             rewards.last_streak_award_start = streak_start_str
             diamonds_awarded = STREAK_DIAMONDS
+    membership_bonus_coins = earned_coin_bonus(membership_bonus_plan, coins_awarded)
     rewards = credit_assets(
         db,
         current_user.id,
@@ -294,7 +298,7 @@ async def claim_task(
         rewards = credit_assets(
             db,
             current_user.id,
-            {"coins": DAILY_TASK_COINS},
+            {"coins": earned_coins(current_user, DAILY_TASK_COINS)},
             source="task:" + task_id,
             request_id=today,
         )
@@ -316,7 +320,7 @@ async def claim_task(
         rewards = credit_assets(
             db,
             current_user.id,
-            {"coins": DAILY_TASK_COINS},
+            {"coins": earned_coins(current_user, DAILY_TASK_COINS)},
             source="task:" + task_id,
             request_id=today,
         )

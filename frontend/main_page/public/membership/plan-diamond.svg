@@ -1,0 +1,36 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="17.5981" height="16.3693" viewBox="0 0 17.5981 16.3693" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 850">
+<g id="Vector 1528">
+<path d="M16.7981 5.72311L8.79907 15.5693L0.800005 5.72311L5.10719 0.800004H12.4909L16.7981 5.72311Z" fill="#38ACFF"/>
+<mask id="stroke0_0_1629" maskUnits="userSpaceOnUse" x="-0.199995" y="-0.199996" width="18" height="17" fill="black">
+<rect fill="white" x="-0.199995" y="-0.199996" width="18" height="17"/>
+<path d="M16.7981 5.72311L8.79907 15.5693L0.800005 5.72311L5.10719 0.800004H12.4909L16.7981 5.72311Z"/>
+</mask>
+<path d="M8.79907 15.5693L16.7981 5.72311L12.4909 0.800004H5.10719L0.800005 5.72311L8.79907 15.5693Z" stroke-width="1.60001" stroke-linecap="round" stroke-linejoin="round" stroke="#042360" mask="url(#stroke0_0_1629)"/>
+</g>
+<path id="Vector 1537" d="M12.4909 0.800004L16.7981 5.72311H0.800005L5.10719 0.800004H12.4909Z" fill="#63BDFF"/>
+<path id="Vector 1534" d="M16.7983 5.72303L8.79921 15.5692V0.799929H12.4911L16.7983 5.72303Z" fill="#2D88F3"/>
+<path id="Vector 1531" d="M16.7983 5.72303H8.79921V0.799929H12.4911L16.7983 5.72303Z" fill="#53A1FE"/>
+<path id="Vector 1532" d="M0.80015 5.72303L8.79921 15.5692L4.69713 5.72303L8.79921 0.799929H5.10734L0.80015 5.72303Z" fill="#46CAF3"/>
+<path id="Vector 1538" d="M5.31244 0.799929L0.80015 5.72303H4.69713L8.79921 0.799929H5.31244Z" fill="#68DBFF"/>
+<path id="Vector 1529" d="M0.80015 5.72303L8.79921 15.5692L2.23588 5.72303L6.54307 0.799929H5.10734L0.80015 5.72303Z" fill="#C1E9FF"/>
+<path id="Vector 1539" d="M5.10957 0.799929L0.802379 5.72303H2.23811L6.5453 0.799929H5.10957Z" fill="#D8F1FF"/>
+<path id="Vector 1530" d="M16.7983 5.72303L8.79921 15.5692L12.9013 5.72303L8.79921 0.799929H12.4911L16.7983 5.72303Z" fill="#4E5CDE"/>
+<path id="Vector 1535" d="M12.4911 0.799929L16.7983 5.72303H12.9013L8.79921 0.799929H12.4911Z" fill="#6A78F5"/>
+<path id="Vector 1533" d="M16.7983 5.72303L8.79921 15.5692L15.3625 5.72303L11.0554 0.799929H12.4911L16.7983 5.72303Z" fill="#2D88F3"/>
+<path id="Vector 1536" d="M12.4928 0.799929L16.8 5.72303H15.3642L11.057 0.799929H12.4928Z" fill="#52A1FE"/>
+<path id="Vector 1527" d="M1.62027 5.31281L4.28663 2.23587" stroke-width="0.800004" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+<path id="Vector 1540" d="M5.51795 5.31281L8.1843 2.23587" stroke-width="0.800004" stroke-linecap="round" stroke-linejoin="round" stroke="#8FD0FF"/>
+<g id="Group 1524">
+<ellipse id="Ellipse 735" cx="10.442" cy="8.38992" rx="0.205104" ry="0.205129" fill="#2478DC"/>
+<ellipse id="Ellipse 740" cx="11.0549" cy="9.21023" rx="0.205104" ry="0.205129" fill="#2478DC"/>
+<ellipse id="Ellipse 741" cx="10.2346" cy="10.236" rx="0.205104" ry="0.205129" fill="#2478DC"/>
+<ellipse id="Ellipse 742" cx="9.6217" cy="10.6462" rx="0.205104" ry="0.205129" fill="#2478DC"/>
+<ellipse id="Ellipse 743" cx="9.6217" cy="11.877" rx="0.205104" ry="0.205129" fill="#2478DC"/>
+<ellipse id="Ellipse 738" cx="9.82482" cy="7.77468" rx="0.205104" ry="0.205129" fill="#2478DC"/>
+<ellipse id="Ellipse 736" cx="11.4655" cy="7.36413" rx="0.205104" ry="0.205129" fill="#2478DC"/>
+<ellipse id="Ellipse 737" cx="10.5446" cy="7.26161" rx="0.307656" ry="0.307694" fill="#2478DC"/>
+<ellipse id="Ellipse 739" cx="10.1344" cy="9.3128" rx="0.307656" ry="0.307694" fill="#2478DC"/>
+</g>
+</g>
+</svg>

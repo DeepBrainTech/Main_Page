@@ -8,12 +8,11 @@ type Props = {
   statement: string;
   examples: string;
   value: string;
-  reviewFlag: ReactNode;
   responseField: ReactNode;
 };
 
 export default function EnglishReadingPlainEssay({
-  headingRef, intro, statement, examples, value, reviewFlag, responseField,
+  headingRef, intro, statement, examples, value, responseField,
 }: Props) {
   const t = useTranslations("learning.home");
   const essayWords = countEnglishReadingWords(value);
@@ -33,8 +32,7 @@ export default function EnglishReadingPlainEssay({
       </section>
       <section className="space-y-4 rounded-2xl border border-[#D7E4EE] p-5 sm:p-6">
         <div className="flex items-start justify-between gap-2">
-          <h2 ref={headingRef} tabIndex={-1} className="text-xl font-semibold text-[#045E96] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#045E96]">{t("lessonDevelopYourArgument")}</h2>
-          {reviewFlag}
+          <h2 ref={headingRef} tabIndex={-1} className="text-xl font-semibold text-[#045E96] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#045E96]">{t("lessonActivityTitle", { number: "1.1", title: t("lessonDevelopYourArgument") })}</h2>
         </div>
         <p className="leading-7 text-[#333]">{t("lessonEssayPrompt", { statement: statement })}</p>
         <p className="text-sm leading-6 text-[#555]">{t("lessonSpecificExamples", { examples: examples })}</p>

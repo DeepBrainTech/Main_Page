@@ -1,24 +1,25 @@
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import patch
 
 import stripe
 
 from portal_case import PortalCase
-from models import AssetTransaction, StripeCheckoutFulfillment, UserNotification, UserRewards
+from models import AssetTransaction, GamePurchase, StripeCheckoutFulfillment, UserNotification, UserRewards
 from services import subscriptions
+from models import DiamondPurchaseBonus, MembershipRewardGrant, MembershipTermination
 
 
 class BillingTests(PortalCase):
-    tables = (UserRewards, AssetTransaction, StripeCheckoutFulfillment, UserNotification)
+    tables = (UserRewards, AssetTransaction, StripeCheckoutFulfillment, UserNotification, GamePurchase, MembershipRewardGrant, DiamondPurchaseBonus, MembershipTermination)
 
     def setUp(self):
         super().setUp()
         self.user = self.sign_in()
         self.enterContext(patch.dict(os.environ, {
             "STRIPE_SECRET_KEY": "sk_test_local", "STRIPE_WEBHOOK_SECRET": "whsec_local",
-            "STRIPE_PRICE_COINS_100": "price_coin", "STRIPE_PRICE_DIAMONDS_10": "price_gem",
+            "STRIPE_PRICE_COINS_7000": "price_coin", "STRIPE_PRICE_DIAMONDS_100": "price_gem",
             "STRIPE_PRICE_PLUS_MONTHLY": "price_plus", "STRIPE_PRICE_PREMIUM_ANNUAL": "price_premium",
         }))
         self.enterContext(patch.object(stripe, "api_key", None))
@@ -27,7 +28,7 @@ class BillingTests(PortalCase):
     def test_checkout_metadata_and_return_urls(self):
         with patch("services.stripe_checkout.get_or_create_stripe_customer", return_value="cus_test"), \
                 patch.object(stripe.checkout.Session, "create", return_value=SimpleNamespace(url="https://example.com")) as create:
-            for kind, bundle, price in (("coin", "coins100", "price_coin"), ("diamond", "diamonds10", "price_gem")):
+            for kind, bundle, price in (("coin", "coins7000", "price_coin"), ("diamond", "diamonds100", "price_gem")):
                 path = f"billing/{kind}-checkout-session"
                 self.request("POST", path, 422, json={"bundle_id": "unknown"})
                 self.request("POST", path, json={"bundle_id": bundle, "locale": "zh"})
@@ -42,19 +43,90 @@ class BillingTests(PortalCase):
 
     def test_missing_configuration_and_invalid_signature(self):
         with patch.dict(os.environ, {"STRIPE_SECRET_KEY": "", "STRIPE_WEBHOOK_SECRET": ""}):
-            self.request("POST", "billing/coin-checkout-session", 503, json={"bundle_id": "coins100"})
+            self.request("POST", "billing/coin-checkout-session", 503, json={"bundle_id": "coins7000"})
             self.request("POST", "billing/webhook", 503, json={})
         self.request("POST", "billing/webhook", 400, json={})
         self.assertEqual(self.db.query(AssetTransaction).count(), 0)
 
-    def event(self, kind="coin", bundle="coins100", payment="paid", event="completed", status=200):
-        session = {"id": "cs_" + kind, "mode": "payment", "payment_status": payment,
+    def event(self, kind="coin", bundle="coins100", payment="paid", event="completed", status=200, suffix="", cents=99, year=2026):
+        session = {"id": "cs_" + kind + suffix, "currency": "usd", "amount_subtotal": cents, "mode": "payment", "payment_status": payment,
                    "metadata": {"user_id": "1", "kind": kind + "_bundle", "bundle_id": bundle}}
-        payload = {"id": f"evt_{kind}_{event}", "type": "checkout.session." + event, "data": {"object": session}}
+        payload = {"created": int(datetime(year, 1, 1, tzinfo=timezone.utc).timestamp()),
+                   "id": f"evt_{kind}_{event}{suffix}", "type": "checkout.session." + event, "data": {"object": session}}
         with patch.object(stripe.Webhook, "construct_event", return_value=payload):
             self.request("POST", "billing/webhook", status, json={})
 
+    def test_annual_bonus_and_catalog(self):
+        year = datetime.now(timezone.utc).year
+        def catalog():
+            return self.request("GET", "billing/shop-products")["data"]
+        products = catalog()
+        for asset in ("diamonds", "coins"):
+            self.assertEqual([p["price_cents"] for p in products[asset]], [99, 199, 499, 999, 1999])
+        self.assertEqual([p["total_amount"] for p in products["diamonds"]], [120, 250, 660, 1380, 2880])
+        self.assertEqual([p["total_amount"] for p in products["coins"]], [7000, 15000, 40000, 85000, 180000])
+        self.event("diamond", "diamonds100", year=year-1)
+        self.assertEqual(catalog()["diamonds"][0]["bonus_type"], "annual")
+        self.event("diamond", "diamonds100", year=year, suffix="new", event="async_payment_succeeded")
+        self.event("diamond", "diamonds100", year=year, suffix="new")
+        self.event("diamond", "diamonds100", year=year, suffix="again")
+        self.event("diamond", "diamonds210", year=year, suffix="other", cents=199)
+        self.event("coin", "coins7000", year=year)
+        self.assertEqual(self.db.query(DiamondPurchaseBonus).count(), 3)
+        self.assertEqual(self.db.query(UserRewards).one().diamonds, 590)
+        self.assertEqual(self.db.query(UserRewards).one().coins, 7000)
+        self.assertEqual([p["bonus_type"] for p in catalog()["diamonds"]][:3], [None, None, "first_purchase"])
+
+    def test_bonus_is_per_account_and_unpaid_sessions_do_not_consume_it(self):
+        self.event("diamond", "diamonds550", payment="unpaid", cents=499)
+        self.assertEqual(self.db.query(DiamondPurchaseBonus).count(), 0)
+        self.event("diamond", "diamonds550", cents=499, year=datetime.now(timezone.utc).year)
+        self.assertEqual(self.db.query(UserRewards).one().diamonds, 660)
+        self.sign_in(2)
+        pack = self.request("GET", "billing/shop-products")["data"]["diamonds"][2]
+        self.assertEqual((pack["bonus_type"], pack["total_amount"]), ("first_purchase", 660))
+
+    def test_bonus_rollback_and_wrong_amount(self):
+        with self.assertLogs("services.stripe_events", level="ERROR"):
+            self.event("diamond", "diamonds100", cents=199, status=500)
+            with patch("services.stripe_checkout.create_user_notification", side_effect=RuntimeError("offline")):
+                self.event("diamond", "diamonds100", status=500)
+        self.assertEqual(self.db.query(DiamondPurchaseBonus).count(), 0)
+        self.event("diamond", "diamonds100")
+        self.assertEqual(self.db.query(UserRewards).one().diamonds, 120)
+
+    @patch.object(stripe.checkout.Session, "create", return_value=SimpleNamespace(url="https://example.com"))
+    @patch.object(stripe.Subscription, "list", return_value=SimpleNamespace(data=[]))
+    def test_pro_and_elite_checkout_sync_and_cancellation(self, history, create):
+        self.user.stripe_customer_id = "cus_local"
+        self.db.commit()
+        for plan in ("pro", "elite"):
+            for interval in ("monthly", "annual"):
+                price = f"price_{plan}_{interval}"
+                with patch.dict(os.environ, {f"STRIPE_PRICE_{plan.upper()}_{interval.upper()}": price}):
+                    self.request("POST", "billing/checkout-session", json={"plan": plan, "billing_interval": interval})
+                    self.assertEqual(create.call_args.kwargs["line_items"], [{"price": price, "quantity": 1}])
+                    self.sync("active", price)
+                    self.assertEqual((self.user.membership_plan, self.user.membership_billing_interval), (plan, interval))
+                    self.sync("canceled", price)
+                    self.assertEqual(self.user.membership_plan, "free")
+                    self.assertIsNone(self.user.membership_billing_interval)
+
+    def test_four_plan_prices_and_timing(self):
+        from config.stripe_billing import price_id_index
+        from services.subscription_schedule import _change_timing
+        plans = ["plus", "pro", "premium", "elite"]
+        prices = {(p, i): f"price_{p}_{i}" for p in plans for i in ("monthly", "annual")}
+        with patch.dict(os.environ, {f"STRIPE_PRICE_{p.upper()}_{i.upper()}": v for (p, i), v in prices.items()}):
+            self.assertEqual(price_id_index(), {v: k for k, v in prices.items()})
+        for low, high in zip(plans, plans[1:]):
+            self.assertEqual(_change_timing(low, "monthly", high, "monthly"), "immediate")
+            self.assertEqual(_change_timing(high, "monthly", low, "annual"), "scheduled")
+            self.assertEqual(_change_timing(low, "annual", high, "monthly"), "scheduled")
+
     def test_unpaid_invalid_and_repeated_webhooks(self):
+        self.user.membership_plan = "premium"
+        self.db.commit()
         self.event(payment="unpaid")
         self.event(bundle="missing")
         self.assertEqual(self.db.query(UserRewards).count(), 0)
@@ -87,6 +159,14 @@ class BillingTests(PortalCase):
         sub = self.subscription(status, price)
         subscriptions.sync_user_from_stripe_subscription(self.db, self.user, sub)
         self.db.refresh(self.user)
+
+    def test_trial_sync_grants_full_month_once_without_check_in_diamonds(self):
+        self.sync("trialing")
+        self.sync("trialing")
+        self.sync("active")
+        self.assertEqual(self.db.query(GamePurchase).filter_by(user_id=self.user.id).count(), 2)
+        self.assertEqual(self.db.query(AssetTransaction).one().changes,
+                         {"coins": 5000, "flowers": 10, "diamonds": 0})
 
     @patch.object(stripe.Subscription, "retrieve")
     @patch.object(stripe.Subscription, "modify")
@@ -223,7 +303,8 @@ class BillingTests(PortalCase):
         self.assertTrue(self.user.membership_trial_used)
         self.assertEqual(self.user.stripe_subscription_id, "sub_local")
         self.assertEqual(self.db.query(UserNotification).one().title, "Free Trial Started")
-        self.assertEqual(self.db.query(AssetTransaction).count(), 0)
+        self.assertEqual(self.db.query(AssetTransaction).one().changes,
+                         {"coins": 5000, "flowers": 10, "diamonds": 0})
 
     def test_unknown_price_or_incomplete_payment_does_not_activate(self):
         self.sync("incomplete")

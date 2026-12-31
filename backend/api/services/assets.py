@@ -104,6 +104,7 @@ def _mutate(
     source: str,
     request_id: str | None = None,
     insufficient_detail: str = "insufficient_assets",
+    receipt: UserNotification | None = None,
 ) -> UserRewards:
     amounts = _validate_amounts(amounts)
     lock_account(db, user_id)
@@ -139,18 +140,14 @@ def _mutate(
         db.add(transaction)
         db.flush()
         if debit:
-            db.add(
-                UserNotification(
-                    user_id=user_id,
-                    type="asset_spent",
-                    title="Assets Spent",
-                    message="",
-                    icon="purchase",
-                    source="asset_transaction",
-                    source_event_id=f"asset-transaction:{transaction.id}",
-                    notification_metadata={"changes": deltas, "source": source},
-                )
+            notice = receipt or UserNotification(
+                type="asset_spent", title="Assets Spent", message="", icon="purchase",
+                source="asset_transaction",
+                notification_metadata={"changes": deltas, "source": source},
             )
+            notice.user_id = user_id
+            notice.source_event_id = f"asset-transaction:{transaction.id}"
+            db.add(notice)
             schedule_notification_event(db, user_id)
     return rewards
 
@@ -163,6 +160,7 @@ def debit_assets(
     source: str,
     request_id: str | None = None,
     insufficient_detail: str = "insufficient_assets",
+    receipt: UserNotification | None = None,
 ) -> UserRewards:
     return _mutate(
         db,
@@ -172,6 +170,7 @@ def debit_assets(
         source=source,
         request_id=request_id,
         insufficient_detail=insufficient_detail,
+        receipt=receipt,
     )
 
 

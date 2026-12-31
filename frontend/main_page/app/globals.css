@@ -44,6 +44,25 @@ body {
   background-attachment: fixed;
 }
 
+/* Keep navigation mounted while a lesson takes the full viewport. */
+.app-shell:has([data-fullscreen-lesson]) > header,
+.app-shell:has([data-fullscreen-lesson]) > div > aside {
+  display: none;
+}
+
+.app-shell main:has([data-fullscreen-lesson]) {
+  padding: 0;
+}
+
+@supports not selector(:has(*)) {
+  [data-fullscreen-lesson] {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    overflow: auto;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html:has(#plans:target) {
     scroll-behavior: smooth;

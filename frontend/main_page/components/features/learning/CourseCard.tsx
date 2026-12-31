@@ -14,20 +14,20 @@ type CourseCardProps = {
   saved: boolean;
   onToggleSaved: () => void;
 } & (
-  | { onStart: () => void; newTabHref?: never }
-  | { newTabHref: string; onStart?: never }
+  | { onStart: () => void; href?: never }
+  | { href: string; onStart?: never }
 );
 
 export default function CourseCard({
   title, category, progress, completedLessons, totalLessons, hasStarted,
-  saved, onToggleSaved, onStart, newTabHref,
+  saved, onToggleSaved, onStart, href,
 }: CourseCardProps) {
   const t = useTranslations("learning.home");
   const startLabel = t(hasStarted ? "continueLearning" : "startLearning");
   const startClass = "min-h-10 rounded-full bg-[#045E96] px-6 py-2 text-base font-semibold text-[#EDF4FC] transition hover:bg-[#106FAA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#045E96]";
 
   return (
-    <article className="flex min-w-0 flex-col justify-between gap-12 rounded-2xl bg-white p-6 shadow-[0_2px_6px_rgba(0,0,0,0.06)]">
+    <article className="relative flex min-w-0 flex-col justify-between gap-12 rounded-2xl bg-white p-6 shadow-[0_2px_6px_rgba(0,0,0,0.06)]">
       <div className="space-y-5">
         <div className="flex items-center justify-between gap-3">
           <span className="rounded-full bg-[#045E96] px-3 py-1 text-base font-medium leading-tight text-white">
@@ -38,7 +38,7 @@ export default function CourseCard({
             aria-label={t(saved ? "removeSavedCourse" : "saveCourse", { title })}
             aria-pressed={saved}
             onClick={onToggleSaved}
-            className={`flex size-10 shrink-0 items-center justify-center rounded-lg transition hover:bg-[#FFF1ED] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#045E96] ${saved ? "bg-[#FFF1ED]" : "opacity-50 hover:opacity-100"}`}
+            className={`relative z-10 flex size-10 shrink-0 items-center justify-center rounded-lg transition hover:bg-[#FFF1ED] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#045E96] ${saved ? "bg-[#FFF1ED]" : "opacity-50 hover:opacity-100"}`}
           >
             <Image src="/learning/course-bookmark.svg" alt="" width={32} height={32} />
           </button>
@@ -64,9 +64,9 @@ export default function CourseCard({
           </div>
         </div>
         <div className="flex justify-end">
-          {newTabHref ? (
-            <Link href={newTabHref} target="_blank" rel="noopener" prefetch={false} className={startClass}>
-              {startLabel}<span className="sr-only"> ({t("courseOpensInNewTab")})</span>
+          {href ? (
+            <Link href={href} prefetch={false} className={`${startClass} after:absolute after:inset-0`}>
+              {startLabel}<span className="sr-only"> {title}</span>
             </Link>
           ) : (
             <button type="button" onClick={onStart} className={startClass}>

@@ -41,7 +41,7 @@ export default function CancelMembershipDialog({ plan, onClose, redirecting, onM
   const cancelDialogTitleId = useId();
   const cancelDialogDescriptionId = useId();
 
-  const cancelLoseKeys = plan === "premium"
+  const cancelLoseKeys = plan === "premium" || plan === "elite"
     ? (["losePremium1", "losePremium2", "losePremium3"] as const)
     : (["losePlus1", "losePlus2"] as const);
 

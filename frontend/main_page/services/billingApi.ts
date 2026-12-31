@@ -1,3 +1,5 @@
+import { isPaidPlan, type PaidPlan } from "@/types/membership";
+import type { DiamondBundleId, CoinBundleId } from "@/constants/shopProducts";
 import {
   credentialedFetch,
   getApiUrl,
@@ -47,7 +49,7 @@ export function membershipErrorKeyFromDetail(detail: string): string {
 }
 
 export async function createStripeCheckoutSession(params: {
-  plan: "plus" | "premium";
+  plan: PaidPlan;
   billing_interval: "monthly" | "annual";
   locale: string;
 }): Promise<string> {
@@ -66,7 +68,7 @@ export async function createStripeCheckoutSession(params: {
 }
 
 export async function createDiamondCheckoutSession(params: {
-  bundle_id: "diamonds10" | "diamonds25" | "diamonds70" | "diamonds200" | "diamonds300";
+  bundle_id: DiamondBundleId;
   locale: string;
 }): Promise<string> {
   const res = await credentialedFetch(getApiUrl("/api/billing/diamond-checkout-session"), {
@@ -84,7 +86,7 @@ export async function createDiamondCheckoutSession(params: {
 }
 
 export async function createCoinCheckoutSession(params: {
-  bundle_id: "coins100" | "coins250" | "coins800" | "coins1500" | "coins2500";
+  bundle_id: CoinBundleId;
   locale: string;
 }): Promise<string> {
   const res = await credentialedFetch(getApiUrl("/api/billing/coin-checkout-session"), {
@@ -117,13 +119,13 @@ export async function createStripeBillingPortalSession(locale: string): Promise<
 }
 
 export async function changeStripeSubscription(params: {
-  plan: "plus" | "premium";
+  plan: PaidPlan;
   billing_interval: "monthly" | "annual";
   locale: string;
   proration_date?: number;
 }): Promise<{
   action: "updated" | "scheduled" | "payment_pending";
-  plan?: "plus" | "premium";
+  plan?: PaidPlan;
   billing_interval?: "monthly" | "annual";
   effective_at?: string;
   hosted_invoice_url?: string | null;
@@ -139,7 +141,7 @@ export async function changeStripeSubscription(params: {
   const json = (await res.json()) as {
     data?: {
       action?: "updated" | "scheduled" | "payment_pending";
-      plan?: "plus" | "premium";
+      plan?: PaidPlan;
       billing_interval?: "monthly" | "annual";
       effective_at?: string;
       hosted_invoice_url?: string | null;
@@ -149,7 +151,7 @@ export async function changeStripeSubscription(params: {
   if (!data?.action) throw new Error("stripe_change_failed");
   return data as {
     action: "updated" | "scheduled" | "payment_pending";
-    plan?: "plus" | "premium";
+    plan?: PaidPlan;
     billing_interval?: "monthly" | "annual";
     effective_at?: string;
     hosted_invoice_url?: string | null;
@@ -168,7 +170,7 @@ export async function cancelScheduledStripeSubscriptionChange(): Promise<void> {
 
 export interface StripeSubscriptionChangePreview {
   action: "immediate" | "scheduled";
-  plan: "plus" | "premium";
+  plan: PaidPlan;
   billing_interval: "monthly" | "annual";
   amount_due: number;
   currency: string;
@@ -185,7 +187,7 @@ export interface StripeSubscriptionChangePreview {
 }
 
 export async function previewStripeSubscriptionChange(params: {
-  plan: "plus" | "premium";
+  plan: PaidPlan;
   billing_interval: "monthly" | "annual";
   locale: string;
 }): Promise<StripeSubscriptionChangePreview> {
@@ -253,7 +255,7 @@ export async function fetchBillingStatus(): Promise<{
   subscription_status: "trialing" | "active" | "past_due" | null;
   trial_eligible: boolean;
   trial_end_at: string | null;
-  pending_plan: "plus" | "premium" | null;
+  pending_plan: PaidPlan | null;
   pending_billing_interval: "monthly" | "annual" | null;
   pending_effective_at: string | null;
 }> {
@@ -299,11 +301,28 @@ export async function fetchBillingStatus(): Promise<{
     subscription_status,
     trial_eligible: Boolean(d.trial_eligible),
     trial_end_at: typeof d.trial_end_at === "string" ? d.trial_end_at : null,
-    pending_plan: d.pending_plan === "plus" || d.pending_plan === "premium" ? d.pending_plan : null,
+    pending_plan: isPaidPlan(d.pending_plan) ? d.pending_plan : null,
     pending_billing_interval:
       d.pending_billing_interval === "monthly" || d.pending_billing_interval === "annual"
         ? d.pending_billing_interval
         : null,
     pending_effective_at: typeof d.pending_effective_at === "string" ? d.pending_effective_at : null,
   };
+}
+
+export type ShopOffer = {
+  bundle_id: DiamondBundleId | CoinBundleId;
+  price_cents: number;
+  bonus_amount: number;
+  bonus_type: "first_purchase" | "annual" | null;
+  total_amount: number;
+};
+
+export async function getShopProducts(signal: AbortSignal): Promise<ShopOffer[]> {
+  const res = await credentialedFetch(getApiUrl("/api/billing/shop-products"), {
+    headers: getAuthHeaders(), cache: "no-store", signal,
+  });
+  if (!res.ok) throw new Error("shop_products_failed");
+  const { data } = await res.json() as { data: { diamonds: ShopOffer[]; coins: ShopOffer[] } };
+  return [...data.diamonds, ...data.coins];
 }

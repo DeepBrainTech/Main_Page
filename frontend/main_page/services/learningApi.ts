@@ -1,4 +1,5 @@
 import { credentialedFetch, getApiUrl, getAuthHeaders } from "@/services/apiClient";
+import { LEARNING_BUNDLE_COMMERCE, MENTAL_MATH_COURSE_KEY, type LearningCourseKey } from "@/config/learningCommerce";
 
 export interface MakingWholeQuestionVideoResponse {
   lesson_key: string;
@@ -9,7 +10,7 @@ export interface MakingWholeQuestionVideoResponse {
 
 export interface MentalMathBundleAccessData {
   bundle_unlocked: boolean;
-  access_badge: "premium" | "timed" | "full" | "none";
+  access_badge: "pro" | "premium" | "timed" | "full" | "none";
   days_left: number | null;
   expires_at: string | null;
   diamonds: number;
@@ -122,7 +123,27 @@ export async function fetchMentalMathBundleAccess(): Promise<MentalMathBundleAcc
 export async function unlockMentalMathWithDiamonds(
   tier: "three_month" | "lifetime",
 ): Promise<MentalMathBundleAccessData> {
-  const res = await credentialedFetch(getApiUrl("/api/user/learning/mental-math/unlock-with-diamonds"), {
+  return unlockCourseWithDiamonds(MENTAL_MATH_COURSE_KEY, tier, crypto.randomUUID());
+}
+
+export type ProCourseStatus = { available: boolean; selected: LearningCourseKey | null };
+
+export async function proCourseRequest(course: LearningCourseKey, method: "GET" | "POST"): Promise<ProCourseStatus> {
+  const res = await credentialedFetch(getApiUrl(`/api/user/learning/pro-course/${course}`), {
+    method, headers: getAuthHeaders(), cache: "no-store",
+  });
+  const json = await res.json();
+  if (!res.ok || !json.data) throw new Error(json.detail ?? "course_unlock_failed");
+  return json.data;
+}
+
+export async function unlockCourseWithDiamonds(
+  course: LearningCourseKey,
+  tier: "three_month" | "lifetime",
+  requestId: string,
+): Promise<MentalMathBundleAccessData> {
+  const { slug } = LEARNING_BUNDLE_COMMERCE[course];
+  const res = await credentialedFetch(getApiUrl(`/api/user/learning/${slug}/unlock-with-diamonds?request_id=${requestId}`), {
     method: "POST",
     headers: getAuthHeaders(),
     body: JSON.stringify({ tier }),
@@ -130,11 +151,11 @@ export async function unlockMentalMathWithDiamonds(
   const json = await res.json().catch(() => ({}));
   if (!res.ok) {
     const d = json?.detail;
-    const msg = typeof d === "string" ? d : Array.isArray(d) ? "validation_error" : "unlock_mental_math_failed";
+    const msg = typeof d === "string" ? d : Array.isArray(d) ? "validation_error" : "course_unlock_failed";
     throw new Error(msg);
   }
-  if (!json?.data) {
-    throw new Error("unlock_mental_math_failed");
+  if (!json?.data?.bundle_unlocked) {
+    throw new Error("course_unlock_failed");
   }
   return json.data as MentalMathBundleAccessData;
 }
@@ -370,9 +391,11 @@ export async function fetchLearningStudyTime(subjectKey: string): Promise<Learni
 export async function recordLearningStudyTime(
   subjectKey: string,
   durationSeconds: number,
+  keepalive = false,
 ): Promise<LearningStudyTimeData> {
   const res = await credentialedFetch(getApiUrl("/api/user/learning/study-time/session"), {
     method: "POST",
+    keepalive,
     headers: getAuthHeaders(),
     body: JSON.stringify({
       subject_key: subjectKey,

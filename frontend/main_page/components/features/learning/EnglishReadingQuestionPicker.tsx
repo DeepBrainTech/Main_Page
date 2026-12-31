@@ -11,12 +11,12 @@ const arrowClass = "grid size-11 shrink-0 place-items-center rounded-full border
 type Props = {
   current: number;
   furthest: number;
-  total: number;
+  numbers: readonly string[];
   markedQuestions: ReadonlySet<number>;
   onChoose: (index: number) => void;
 };
 
-export default function EnglishReadingQuestionPicker({ current, furthest, total, markedQuestions, onChoose }: Props) {
+export default function EnglishReadingQuestionPicker({ current, furthest, numbers, markedQuestions, onChoose }: Props) {
   const t = useTranslations("learning.home");
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -25,8 +25,8 @@ export default function EnglishReadingQuestionPicker({ current, furthest, total,
   const activeNumberRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [scrollEdges, setScrollEdges] = useState({ start: true, end: true });
-  const visibleEnd = Math.min(total, (Math.floor(furthest / pageSize) + 1) * pageSize);
-  const position = t("lessonQuestionPosition", { number: current + 1, total });
+  const visibleEnd = Math.min(numbers.length, (Math.floor(furthest / pageSize) + 1) * pageSize);
+  const position = t("lessonQuestionPosition", { number: numbers[current], total: numbers[numbers.length - 1] });
 
   useEffect(() => {
     const root = rootRef.current;
@@ -116,7 +116,7 @@ export default function EnglishReadingQuestionPicker({ current, furthest, total,
             const marked = markedQuestions.has(index);
             const active = index === current;
             const locked = index > furthest;
-            const number = index + 1;
+            const number = numbers[index];
             const label = t("lessonQuestionNumber", { number });
             return (
               <button

@@ -76,7 +76,10 @@ async def billing_status(current_user: User, db: Session):
     if checkout and has_sub:
         try:
             sub = stripe.Subscription.retrieve(current_user.stripe_subscription_id)
-            if sub.status in ("active", "trialing", "past_due"):
+            if sub.status in ("canceled", "unpaid", "incomplete_expired"):
+                sync_user_from_stripe_subscription(db, current_user, sub)
+                has_sub = False
+            elif sub.status in ("active", "trialing", "past_due"):
                 subscription_status = sub.status
                 cancel_at_period_end = bool(getattr(sub, "cancel_at_period_end", False))
                 if sub.status == "trialing" and getattr(sub, "trial_end", None):

@@ -16,11 +16,20 @@ for (const [locale, messages] of [["en", en], ["zh", zh]] as const) {
     await page.goto(`/${locale}/shop`, { waitUntil: "domcontentloaded" });
     const products = page.locator("main article");
     await expect(products).toHaveCount(Object.keys(messages.shop.products).length);
+    await expect(products.first().getByText(messages.shop.firstBonus)).toBeVisible();
+    await expect(products.nth(1).getByText(messages.shop.annualBonus)).toBeVisible();
+    await expect(products.first().getByText("+20", { exact: true })).toBeVisible();
+    const firstTitle = locale === "en" ? "120 Diamonds" : "120 钻石";
+    await expect(products.first().getByRole("heading")).toHaveText(firstTitle);
+    await expect(products.first().locator("p")).toContainText("100 +20");
+    await expect(page.locator("main strong").filter({ hasText: "20%" })).toBeVisible();
+    await expect(products.nth(2)).not.toContainText(messages.shop.firstBonus);
+    await expect(products.last()).not.toContainText(messages.shop.annualBonus);
     const purchase = (title: string) => products.filter({
       has: page.getByRole("heading", { name: title, exact: true }),
     }).getByRole("button");
-    const diamond = purchase(messages.shop.products.diamonds10.title);
-    const coin = purchase(messages.shop.products.coins100.title);
+    const diamond = purchase(firstTitle);
+    const coin = purchase(messages.shop.products.coins7000.title);
     await diamond.click();
     try {
       await expect(diamond).toBeDisabled();
@@ -33,9 +42,28 @@ for (const [locale, messages] of [["en", en], ["zh", zh]] as const) {
     await coin.click();
     await expect(coin).toBeEnabled();
     expect(requests).toEqual([
-      ["/api/billing/diamond-checkout-session", { bundle_id: "diamonds10", locale }],
-      ["/api/billing/coin-checkout-session", { bundle_id: "coins100", locale }],
+      ["/api/billing/diamond-checkout-session", { bundle_id: "diamonds100", locale }],
+      ["/api/billing/coin-checkout-session", { bundle_id: "coins7000", locale }],
     ]);
+  });
+
+  test(`${locale}: successful return refreshes a delayed diamond bonus without changing other tiers`, async ({ page }) => {
+    let fulfilled = false;
+    await page.route("**/api/billing/shop-products", route => route.fulfill({ json: { data: {
+      diamonds: [
+        { bundle_id: "diamonds100", price_cents: 99, bonus_type: fulfilled ? null : "first_purchase",
+          bonus_amount: fulfilled ? 0 : 20, total_amount: fulfilled ? 100 : 120 },
+        { bundle_id: "diamonds210", price_cents: 199, bonus_type: "annual", bonus_amount: 40, total_amount: 250 },
+      ], coins: [],
+    } } }));
+    await page.goto(`/${locale}/shop?checkout=success`, { waitUntil: "domcontentloaded" });
+    const cards = page.locator("main article");
+    await expect(cards.first()).toContainText(messages.shop.firstBonus);
+    fulfilled = true;
+    await expect(cards.first()).not.toContainText(messages.shop.firstBonus);
+    await expect(cards.first().getByRole("heading")).toHaveText(messages.shop.products.diamonds100.title);
+    await expect(cards.first().getByRole("button")).toBeEnabled();
+    await expect(cards.nth(1)).toContainText(messages.shop.annualBonus);
   });
 
   test(`${locale}: checkout return messages and responsive product controls`, async ({ page }) => {

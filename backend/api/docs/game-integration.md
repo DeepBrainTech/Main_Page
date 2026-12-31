@@ -256,11 +256,15 @@ current_game_user 由游戏已有登录凭证解析，其 ID 与主站 user_id �
 游戏不需要各自实现 Stripe：
 
 ```typescript
-const checkout = await portal.checkout("diamonds", "diamonds10", locale);
+const checkout = await portal.checkout("diamonds", "diamonds100", locale);
 window.location.assign(checkout.url);
 ```
 
-金币包：coins100、coins250、coins800、coins1500、coins2500。钻石包：diamonds10、diamonds25、diamonds70、diamonds200、diamonds300。价格 ID 沿用 config/stripe_billing.py 对应环境变量。
+金币包：coins7000、coins15000、coins40000、coins85000、coins180000。钻石包：diamonds100、diamonds210、diamonds550、diamonds1150、diamonds2400。价格 ID 沿用 config/stripe_billing.py 对应环境变量。
+
+登录后请求 `GET /api/billing/shop-products` 获取当前账号的 `diamonds` 和 `coins` 商品列表。每项包含 `bundle_id`、美元分价 `price_cents`、`base_amount`、`bonus_type`、`bonus_available`、`bonus_amount` 和 `total_amount`。钻石每个价格档位每个 UTC 自然年可领取一次赠送。首次购买显示 `first_purchase`，往年领取过的新年优惠显示 `annual`，无优惠返回 `null`。以 Stripe 支付成功事件时间确定年份。金币不参与活动。
+
+部署前在后端执行 `python db_migrations.py upgrade`，确认已应用 `20270102_diamond_purchase_bonuses.sql`。新订单只能使用上述商品 ID，升级前已创建的订单仍按原数量到账，不消耗新档位优惠。同步更新调用方及 Stripe 价格配置后再开放新订单。
 
 充值返回地址仍是主站商店。入账以主站验证的 Stripe 回调为准，页面跳转成功不是充值成功凭证。异步支付在 checkout.session.async_payment_succeeded 后入账，重复回调不重复充值。
 

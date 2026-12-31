@@ -15,7 +15,7 @@ export interface CheckInState {
 
 export interface CheckInResult {
   coins: number;
-  membershipBonusPlan: "plus" | "premium" | null;
+  membershipBonusPlan: "plus" | "pro" | "premium" | "elite" | null;
   membershipBonusCoins: number;
   membershipBonusDiamonds: number;
   diamonds: number;

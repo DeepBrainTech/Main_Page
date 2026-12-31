@@ -3,7 +3,7 @@ from unittest.mock import patch
 from portal_case import PortalCase
 from config.cognitive import LEVEL_DIMENSIONS, quest_scores
 from models import (
-    AssetTransaction, CommerceOperation, UserAssessmentAnswer, UserAssessmentSession,
+    AssetTransaction, CommerceOperation, User, UserAssessmentAnswer, UserAssessmentSession,
     UserAssessmentTopicStat, UserCheckIn, UserGamePlayByDay, UserNotification,
     UserQuestProgress, UserRewards, UserTaskClaim,
 )
@@ -33,6 +33,14 @@ class QuestTests(PortalCase):
             self.complete(1, stars, 422)
         self.assertEqual(self.progress(), [])
         self.assertEqual(self.db.query(AssetTransaction).count(), 0)
+
+    def test_first_clear_uses_member_rate_once(self):
+        base = self.complete(1, 1)["data"]["coins"]
+        member = self.sign_in(2)
+        member.membership_plan = "elite"
+        self.db.commit()
+        self.assertEqual(self.complete(1, 2)["data"]["coins"], base + base // 4)
+        self.assertEqual(self.complete(1, 3)["data"]["coins"], 0)
 
     def test_replay_keeps_best_stars_and_credits_once(self):
         coins = self.complete(1, 1)["data"]["coins"]
@@ -110,6 +118,14 @@ class RewardTests(PortalCase):
             self.request("POST", "user/check-in")
         self.assertEqual(self.db.query(UserCheckIn).count(), 2)
         self.assertEqual(self.db.query(UserRewards).one().coins, 400)
+
+    def test_task_bonus_uses_eligible_coins_only(self):
+        self.db.get(User, 1).membership_plan = "premium"
+        self.db.add(UserGamePlayByDay(user_id=1, game_mode=rewards.GAME_MODE_DAILY_1,
+                                      play_date="2026-12-31", count=1))
+        self.db.commit()
+        self.request("POST", "user/tasks/claim?task_id=daily-1")
+        self.assertEqual(self.db.query(UserRewards).one().coins, 230)
 
     def test_daily_and_monthly_claims_require_progress_and_pay_once(self):
         for task in ("daily-1", "daily-2", "monthly-1"):

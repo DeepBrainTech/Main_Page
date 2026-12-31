@@ -3,7 +3,7 @@
  * Authoritative state lives on the server; no localStorage.
  */
 
-export type LearningBundleBadge = "free" | "timed" | "full" | "premium";
+export type LearningBundleBadge = "free" | "pro" | "timed" | "full" | "premium";
 
 export type LearningAccess = {
   bundleUnlocked: boolean;
@@ -21,7 +21,7 @@ export const defaultLearningAccess: LearningAccess = {
 
 export type MentalMathBundleAccessApi = {
   bundle_unlocked: boolean;
-  access_badge: "premium" | "timed" | "full" | "none";
+  access_badge: "pro" | "premium" | "timed" | "full" | "none";
   days_left: number | null;
   expires_at: string | null;
   diamonds?: number;
@@ -30,6 +30,7 @@ export type MentalMathBundleAccessApi = {
 export function mapBundleAccessToLearningAccess(data: MentalMathBundleAccessApi): LearningAccess {
   const badgeMap: Record<string, LearningBundleBadge> = {
     premium: "premium",
+    pro: "pro",
     timed: "timed",
     full: "full",
     none: "free",

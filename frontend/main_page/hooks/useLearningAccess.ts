@@ -8,14 +8,17 @@ import {
 } from "@/lib/learningUnlock";
 import { fetchMentalMathBundleAccess } from "@/services/userApi";
 
-export function useLearningAccess(): LearningAccess {
+export function useLearningAccess(): LearningAccess & { loaded: boolean } {
   const [access, setAccess] = useState<LearningAccess>(defaultLearningAccess);
+  const [loaded, setLoaded] = useState(false);
 
   const load = useCallback(async () => {
     try {
       const data = await fetchMentalMathBundleAccess();
       setAccess(mapBundleAccessToLearningAccess(data));
+      setLoaded(true);
     } catch {
+      setLoaded(false);
       setAccess(defaultLearningAccess);
     }
   }, []);
@@ -36,5 +39,5 @@ export function useLearningAccess(): LearningAccess {
     };
   }, [load]);
 
-  return access;
+  return { ...access, loaded };
 }

@@ -1,7 +1,8 @@
 import { useId, type Ref } from "react";
+import { readingSentenceInstruction } from "@/lib/readingSentenceInstruction";
 import { useTranslations } from "next-intl";
 import type { EnglishReadingLesson } from "@/types/englishReadingWriting";
-import { EnglishReadingResponseLength, EnglishReadingWritingInput, EnglishReadingWritingTip } from "./EnglishReadingWritingControls";
+import { EnglishReadingWritingInput, EnglishReadingWritingTip } from "./EnglishReadingWritingControls";
 
 type Props = {
   activity: NonNullable<EnglishReadingLesson["reflectionActivity"]>;
@@ -16,13 +17,14 @@ export default function EnglishReadingReflection({
 }: Props) {
   const t = useTranslations("learning.home");
   const id = useId();
+  const direction = readingSentenceInstruction("reflection");
   const helpId = `${id}-length`;
   const starterId = `${id}-starter`;
 
   return (
     <section className="mx-auto w-full max-w-[55rem] space-y-6 text-base leading-6 text-[#333] sm:text-lg">
       <h2 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-[#045E96] outline-offset-4 sm:text-2xl">
-        {t("lessonStepTitle", { step: 8, title: t("lessonReflectHeading") })}
+        {t("lessonActivityTitle", { number: "8.1", title: t("lessonActivities.firstIdea") })}
       </h2>
       <div className="space-y-2">
         <h3 className="font-medium">{t("lessonReflectionActivity.recall")}</h3>
@@ -36,8 +38,14 @@ export default function EnglishReadingReflection({
         </p>
       </div>
       <div className="space-y-2">
-        <label htmlFor={id} className="block">{t("lessonReflectionActivity.question")}</label>
-        <EnglishReadingResponseLength id={helpId} range="2–3" />
+        <div className="space-y-2">
+          <label htmlFor={id}>{t(direction?.inline ? "lessonReflectionActivity.shortQuestion" : "lessonReflectionActivity.question")}</label>{" "}
+          {direction && (
+            <span id={helpId} className={direction.inline ? undefined : "block"}>
+              {t(`lessonWritingResponseLength.${direction.key}`, { range: direction.range })}
+            </span>
+          )}
+        </div>
         <p id={`${id}-keep`}>{t("lessonReflectionActivity.keepGuidance")}</p>
       </div>
       <EnglishReadingWritingTip tip={activity.tip} />

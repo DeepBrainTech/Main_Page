@@ -165,6 +165,7 @@ export default function AppHeader({
               listRef={notifications.listRef}
               onMarkAllRead={notifications.markAllRead}
               onMarkRead={notifications.markAsRead}
+              onClose={() => notifications.setOpen(false)}
               onScroll={notifications.handleListScroll}
             />
           </div>
@@ -186,13 +187,19 @@ export default function AppHeader({
             className="shrink-0 transition hover:scale-105"
             aria-label={tMembership("statusLabel", { plan: tMembership(`plans.${membershipPlan}`) })}
           >
-            <Image
-              src={`/membership/${membershipPlan}.png`}
-              alt=""
-              width={150}
-              height={50}
-              className="h-4 w-auto object-contain sm:h-2 md:h-4"
-            />
+            {membershipPlan === "pro" || membershipPlan === "elite" ? (
+              <span className="rounded-full bg-sky-100 px-2 py-1 text-sm font-bold text-sky-800">
+                {tMembership(`plans.${membershipPlan}`)}
+              </span>
+            ) : (
+              <Image
+                src={`/membership/${membershipPlan}.png`}
+                alt=""
+                width={150}
+                height={50}
+                className="h-4 w-auto object-contain sm:h-2 md:h-4"
+              />
+            )}
           </Link>
 
           <button

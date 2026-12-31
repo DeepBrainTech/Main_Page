@@ -467,7 +467,7 @@
           {
             "title": "Compare Two Scientists",
             "scenario": {
-              "intro": "Two scientists at different laboratories heat a fixed amount of gas in a sealed metal tank. The kinetic theory predicts that the pressure will rise, but in both laboratories the pressure gauge does not move.",
+              "intro": "Two scientists at different laboratories heat a fixed amount of gas in a sealed metal tank.\nThe kinetic theory predicts that the pressure will rise, but in both laboratories the pressure gauge does not move.",
               "statements": [
                 {
                   "speaker": "Scientist 1 says:",
@@ -754,7 +754,7 @@
             "title": "Explain the Relationship",
             "instruction": "Describe one similarity or difference between your argument and the author's.",
             "sentenceRange": "2–3",
-            "tip": "Look back at the main argument you copied earlier in Step 7. Decide what is the same and what is different. Use “both” to show a similarity and “but” or “however” to show a difference.",
+            "tip": "Look at the main argument you copied in Activity 7.1 and the author's position in Activity 7.2. Decide what is the same and what is different. Use “both” to show a similarity and “but” or “however” to show a difference.",
             "sentenceStarter": "“My argument [agrees / disagrees / partly agrees] with the author's position because __________. One similarity or difference is __________.”",
             "example": "“My argument partly agrees with the author's position because I also believe that scientific theories must be tested. However, I focused on how repeated successful experiments make a theory reliable, while the author also explains that a theory must make predictions that could prove it wrong.”"
           },
@@ -771,7 +771,7 @@
               150,
               200
             ],
-            "tip": "Plan one or two sentences for each part: claims, evidence, reasoning, and reflection. Use “both” to show a similarity and “while” or “however” to show a difference. Check that your response is between 150 and 200 words before you submit.",
+            "tip": "Look back at your answers in Activities 7.3, 7.4, and 7.5. Plan one or two sentences for each part: claims, evidence, reasoning, and reflection. Use “both” to show a similarity and “while” or “however” to show a difference. Check that your response is between 150 and 200 words before you submit.",
             "criteria": [
               {
                 "title": "Comparison of Claims",
@@ -1124,7 +1124,7 @@
           },
           {
             "title": "Identify Patient Testing",
-            "prompt": "Copy and Paste the sentence that shows that a surprising discovery needs more work.",
+            "prompt": "Copy and paste the sentence that shows that a surprising discovery needs more work.",
             "check": {
               "expectedAnswer": "Other scientists needed more than ten years of work to turn penicillin into a medicine that doctors could use.",
               "feedback": "Fleming's discovery was a beginning. Many years of testing were needed before it could help patients."
@@ -1162,7 +1162,6 @@
         "evidenceFollowUp": {
           "title": "Follow-Up",
           "instructions": [
-            "Choose one example from the activity.",
             "Explain how it supports the central idea. Include one detail from the passage."
           ],
           "sentenceRange": "2–3",
@@ -1208,7 +1207,7 @@
           {
             "title": "Compare Two Scientists",
             "scenario": {
-              "intro": "",
+              "intro": "Two scientists test a treatment in ten trials.\nThey disagree about which results to report.",
               "statements": [
                 {
                   "speaker": "Scientist 1 says:",
@@ -1479,7 +1478,7 @@
             "title": "Explain the Relationship",
             "instruction": "Describe one similarity or difference between your argument and the author's.",
             "sentenceRange": "2–3",
-            "tip": "Look at the main argument you highlighted in Activity 7.1 and the author's position in Activity 7.2. Decide what is the same and what is different. Use “both” to show a similarity and “but” or “however” to show a difference.",
+            "tip": "Look at the main argument you copied in Activity 7.1 and the author's position in Activity 7.2. Decide what is the same and what is different. Use “both” to show a similarity and “but” or “however” to show a difference.",
             "sentenceStarter": "“My argument [agrees / disagrees / partly agrees] with the author's position because __________. One similarity or difference is __________.”",
             "example": "“My argument partly agrees with the author's position because I also believe scientists must accept mistakes. However, I focused on how scientists learn from their own errors, while the author also explains that scientists must keep complete records and welcome correction from other people.”"
           },
@@ -1855,44 +1854,48 @@
           "correctIndex": 1,
           "requireCheck": true,
           "feedbackCorrect": "Each paragraph shows one limit of evidence: who is asked, what numbers hide, what causes a result, and how large a decision should be.",
-          "feedbackIncorrect": "Think about the whole passage, not one example. Ask yourself: What can a bigger sample not fix? What can a valid survey not tell us? Return to the first and last paragraphs."
+          "feedbackIncorrect": "Think about the whole passage, not just one example.",
+          "feedbackIncorrectPrompts": {
+            "heading": "Ask yourself:",
+            "items": [
+              "What can a bigger sample not fix?",
+              "What can a valid survey not tell us?",
+              "Return to the first and last paragraphs."
+            ]
+          }
         },
         "evidencePrompts": [
           {
             "title": "Identify What an Average Can Hide",
-            "prompt": "Highlight the sentence that shows the result of two classes having the same average but different scores.",
+            "prompt": "Copy and paste the sentence that shows the result of two classes having the same average but different scores.",
             "check": {
               "expectedAnswer": "The same average shows very different teaching needs.",
               "feedback": "The average is the same, but the students' needs are different. An average cannot show how scores are spread out."
-            },
-            "interaction": "highlight"
+            }
           },
           {
             "title": "Identify a Biased Sample",
-            "prompt": "Highlight the sentence that shows why a bigger sample cannot fix bias.",
+            "prompt": "Copy and paste the sentence that shows why a bigger sample cannot fix bias.",
             "check": {
               "expectedAnswer": "If a survey reaches only students who arrive before the first bus, bus riders will be missing, even if many early students answer.",
               "feedback": "More answers from the same early group still leave out bus riders. The method, not the number of answers, is the problem."
-            },
-            "interaction": "highlight"
+            }
           },
           {
-            "title": "Identify the Limit of a valid Survey",
-            "prompt": "Highlight the sentence that gives two possible explanations for the chess club's higher grades.",
+            "title": "Identify the Limit of a Valid Survey",
+            "prompt": "Copy and paste the sentence that gives two possible explanations for the chess club's higher grades.",
             "check": {
               "expectedAnswer": "The club might improve their thinking, or it might simply attract students who were already hardworking.",
               "feedback": "The survey shows a pattern, but two different causes could explain it. A valid survey alone cannot tell us which one is true."
-            },
-            "interaction": "highlight"
+            }
           },
           {
             "title": "Identify a Better Comparison",
-            "prompt": "Highlight the sentence that shows how a school could make a more valid comparison.",
+            "prompt": "Copy and paste the sentence that shows how a school could make a more valid comparison.",
             "check": {
               "expectedAnswer": "If possible, the school could choose new members by lottery, so that motivation could not explain the difference.",
               "feedback": "Choosing by chance makes the groups more similar, so a difference in grades is easier to connect to the club."
-            },
-            "interaction": "highlight"
+            }
           }
         ],
         "evidenceMatching": {
@@ -1965,9 +1968,9 @@
             "feedbackIncorrect": "Review paragraph 3. What can more answers fix, and what can they not fix?"
           },
           {
-            "title": "Evaluate Reasoning",
+            "title": "Compare Two Teachers",
             "scenario": {
-              "intro": "Two teachers at the same school are discussing the school's chess club. Students who belong to the club have higher grades, on average, than students who do not. The school is deciding whether to spend money to expand the club so that more students can join. The two teachers disagree about what the higher grades show and about what the school should do next. Read what each teacher says. Then answer the question.",
+              "intro": "Two teachers are discussing their school's chess club. Members have higher grades on average than students who do not belong to the club.\nThe teachers disagree about what the grades show and whether the school should pay to expand the club.",
               "statements": [
                 {
                   "speaker": "Teacher 1 says:",
@@ -2133,7 +2136,8 @@
           "quote": "“The size of a decision should match the strength of the evidence.”",
           "question": "What does this statement show about how people should reason from samples?",
           "instructions": [
-            "Explain why a sample must be valid, why evidence about a pattern does not always show a cause, and how a decision should match the evidence. Use at least two examples from the passage."
+            "Explain why a sample must be valid, why evidence about a pattern does not always show a cause, and how a decision should match the evidence.",
+            "Use at least two examples from the passage."
           ],
           "tip": "Plan before you write. Write one sentence for your main idea. Then add two examples from the passage and explain what each one shows. Use the word “because” to connect your examples to the author's argument. Check that your response is between 120 and 180 words before you submit."
         },
@@ -2249,6 +2253,9 @@
               },
               {
                 "translationKey": "lessonByNumber.1_3.essay2"
+              },
+              {
+                "translationKey": "initialEssay.compare"
               }
             ]
           },
@@ -2271,16 +2278,6 @@
               "quote": "“A bigger sample cannot fix a biased one.”"
             }
           },
-          "authorEvidenceInteraction": "highlight",
-          "authorEvidenceSentences": [
-            "The same average shows very different teaching needs.",
-            "If a survey reaches only students who arrive before the first bus, bus riders will be missing, even if many early students answer.",
-            "The club might improve their thinking, or it might simply attract students who were already hardworking.",
-            "If possible, the school could choose new members by lottery, so that motivation could not explain the difference.",
-            "A bigger sample cannot fix a biased one.",
-            "Even a valid survey cannot tell us what causes a result.",
-            "The size of a decision should match the strength of the evidence."
-          ],
           "authorEvidenceExamples": [
             {
               "translationKey": "lessonByNumber.1_3.authorEvidence1"
@@ -2402,12 +2399,12 @@
             "passageTitle": "Reasoning from Samples: The Discipline of Drawing a Limited Conclusion",
             "question": "How do your argument, evidence, and reasoning compare with the author's?",
             "instructions": [
-              "Explain at least one similarity and one difference. Describe what you would keep, change, or strengthen in your original essay."
+              "Explain at least one similarity and one difference.",
+              "Describe what you would keep, change, or strengthen in your original essay."
             ],
             "tip": "Use your earlier answers to plan your comparison of claims, evidence, and reasoning. Explain what you would keep, reconsider, or strengthen."
           },
-          "comparison": "How do your argument, evidence, and reasoning compare with the author's? Explain at least one similarity and one difference. Describe what you would keep, change, or strengthen in your original essay. Write 150–200 words.",
-          "includeComparisonExplanations": false
+          "comparison": "How do your argument, evidence, and reasoning compare with the author's? Explain at least one similarity and one difference. Describe what you would keep, change, or strengthen in your original essay. Write 150–200 words."
         },
         "passage": [
           "A school wants to know how students travel to class. It does not need to ask every student, but it does need to ask the right mix of students. What matters is not how impressive the final number looks. What matters is whether the survey validly represents the whole school.",
@@ -2704,7 +2701,15 @@
           "correctIndex": 1,
           "requireCheck": true,
           "feedbackCorrect": "The passage shows two views: the big picture of the Sun's energy and the specific question of what a crop is missing.",
-          "feedbackIncorrect": "Think about the whole passage. What does the author say about the two fields? Return to the first and last paragraphs."
+          "feedbackIncorrect": "Think about the whole passage, not just one example.",
+          "feedbackIncorrectPrompts": {
+            "heading": "Ask yourself:",
+            "items": [
+              "What does the author say about the two fields?",
+              "How can a farmer find out what a crop is missing?",
+              "Return to the first and last paragraphs."
+            ]
+          }
         },
         "evidencePrompts": [
           {
@@ -2808,9 +2813,9 @@
             "feedbackIncorrect": "Review paragraphs 3 and 4. Which actions look for a difference between the fields and test it, and which actions do not?"
           },
           {
-            "title": "Evaluate Reasoning",
+            "title": "Compare Two Farmers",
             "scenario": {
-              "intro": "Two farmers each have a dry field with small wheat plants. Next to each dry field is a neighboring field with wet soil and healthy wheat. All of the fields receive the same sunlight. The two farmers disagree about how to solve the problem. Read what each farmer says. Then answer the question.",
+              "intro": "Two farmers have dry fields with small wheat plants. Each has a neighboring field with wet soil and healthy wheat.\nAll the fields receive the same sunlight, but the farmers disagree about how to solve the problem.",
               "statements": [
                 {
                   "speaker": "Farmer 1 says:",
@@ -3138,12 +3143,8 @@
             "title": "Explain the Relationship",
             "instruction": "Describe one similarity or difference between your argument and the author's.",
             "sentenceRange": "2–3",
-            "tip": "Look at the main argument you highlighted in your original essay and the author's position in the previous questions. Decide what is the same and what is different. Use “both” to show a similarity and “but” or “however” to show a difference.",
-            "sentenceFrames": [
-              "“I chose ___ because in my essay I argued that ___, and the author argues that ___.”",
-              "“One similarity is that we both ___.”",
-              "“One difference is that I ___, but the author ___.”"
-            ],
+            "tip": "Look at the main argument you copied in Activity 7.1 and the author's position in Activity 7.2. Decide what is the same and what is different. Use “both” to show a similarity and “but” or “however” to show a difference.",
+            "sentenceStarter": "“My argument [agrees / disagrees / partly agrees] with the author's position because __________. One similarity or difference is __________.”",
             "example": "“I chose B because in my essay I argued that the biggest cause is the best place to start, and the author argues that we must find what is missing. One similarity is that we both think causes matter. One difference is that I focused on the biggest cause, but the author focuses on the specific cause.”"
           },
           "compareReasoning": {
@@ -3671,7 +3672,7 @@
           {
             "title": "Compare Two Students",
             "scenario": {
-              "intro": "Two students are discussing how scientists should test the idea that continents move. They have read about Wegener's coastlines and the evidence from the ocean floor.",
+              "intro": "Two students are discussing how scientists should test the idea that continents move.\nThey have read about Wegener's coastlines and the evidence from the ocean floor.",
               "statements": [
                 {
                   "speaker": "Student 1 says:",
@@ -3956,10 +3957,7 @@
                 "translationKey": "lessonByNumber.2_2.essay2"
               },
               {
-                "translationKey": "lessonByNumber.2_2.essay3"
-              },
-              {
-                "translationKey": "lessonByNumber.2_2.essay4"
+                "translationKey": "initialEssay.compare"
               }
             ]
           },
@@ -4000,14 +3998,10 @@
           "reasoningExplanationSentenceRange": "1–2",
           "compareRelationship": {
             "title": "Explain the Relationship",
-            "instruction": "Why did you choose this answer? Describe one similarity or difference between your argument and the author's.",
+            "instruction": "Describe one similarity or difference between your argument and the author's.",
             "sentenceRange": "2–3",
-            "tip": "Look at the main argument you copied in your original essay and the author's position in the previous questions. Decide what is the same and what is different. Use “both” to show a similarity and “but” or “however” to show a difference.",
-            "sentenceFrames": [
-              "“I chose ___ because in my essay I argued that ___, and the author argues that ___.”",
-              "“One similarity is that we both ___.”",
-              "“One difference is that I ___, but the author ___.”"
-            ],
+            "tip": "Look at the main argument you copied in Activity 7.1 and the author's position in Activity 7.2. Decide what is the same and what is different. Use “both” to show a similarity and “but” or “however” to show a difference.",
+            "sentenceStarter": "“My argument [agrees / disagrees / partly agrees] with the author's position because __________. One similarity or difference is __________.”",
             "example": "“I chose B because my argument partly agrees with the author's position. I also believe that scientists should test a new idea. One difference is that I focused on one good experiment, while the author explains that separate kinds of evidence are stronger.”"
           },
           "compareReasoning": {
@@ -4018,8 +4012,7 @@
             },
             "excerpt": {
               "intro": "Read the following sentences from the passage:",
-              "quote": "“Rock ages show when the crust formed, while magnetic stripes show how it moved. A dating error would not create matching stripes, and a magnetic error would not create the right ages.”",
-              "context": "The author uses this example to show why separate kinds of evidence are stronger than one test repeated many times."
+              "quote": "“Rock ages show when the crust formed, while magnetic stripes show how it moved. A dating error would not create matching stripes, and a magnetic error would not create the right ages.”"
             },
             "question": "What makes the author's reasoning effective in this example?",
             "options": [
@@ -4029,7 +4022,7 @@
               "The author argues that scientists should repeat the same test until it succeeds."
             ],
             "correctAnswer": 1,
-            "feedbackCorrect": "A dating error would not create matching stripes, and a magnetic error would not create the right ages. Each kind of evidence protects against the other's mistakes.",
+            "feedbackCorrect": "A dating error would not create matching stripes, and a magnetic error would not create the right ages. Each kind of evidence protects against the other's mistakes. The author uses this example to show why separate kinds of evidence are stronger than one test repeated many times.",
             "feedbackIncorrect": "Look at the sentence that begins “A dating error.” What does the author say each kind of error would not create?"
           },
           "comparisonWritingPrompt": {
@@ -4516,7 +4509,7 @@
           {
             "title": "Compare Two Officers",
             "scenario": {
-              "intro": "Two officers on a ship are planning a route. They have a clear photograph of an iceberg that was taken this morning, and it is now evening.",
+              "intro": "Two officers on a ship are planning a route.\nThey have a clear photograph of an iceberg that was taken this morning, and it is now evening.",
               "statements": [
                 {
                   "speaker": "Officer 1 says:",
@@ -4801,10 +4794,7 @@
                 "translationKey": "lessonByNumber.2_3.essay2"
               },
               {
-                "translationKey": "lessonByNumber.2_3.essay3"
-              },
-              {
-                "translationKey": "lessonByNumber.2_3.essay4"
+                "translationKey": "initialEssay.compare"
               }
             ]
           },
@@ -4847,12 +4837,8 @@
             "title": "Explain the Relationship",
             "instruction": "Describe one similarity or difference between your argument and the author's.",
             "sentenceRange": "2–3",
-            "tip": "Look at the main argument you copied in your original essay and the author's position in the previous questions. Decide what is the same and what is different. Use “both” to show a similarity and “but” or “however” to show a difference.",
-            "sentenceFrames": [
-              "“I chose ___ because in my essay I argued that ___, and the author argues that ___.”",
-              "“One similarity is that we both ___.”",
-              "“One difference is that I ___, but the author ___.”"
-            ],
+            "tip": "Look at the main argument you copied in Activity 7.1 and the author's position in Activity 7.2. Decide what is the same and what is different. Use “both” to show a similarity and “but” or “however” to show a difference.",
+            "sentenceStarter": "“My argument [agrees / disagrees / partly agrees] with the author's position because __________. One similarity or difference is __________.”",
             "example": "“I chose B because my argument partly agrees with the author's position. I also believe that more information helps people decide. One difference is that I focused on how much information people have, while the author explains that the right kind of information and how recent it is also matter.”"
           },
           "compareReasoning": {
@@ -5332,7 +5318,7 @@
           {
             "title": "Compare Two Engineers",
             "scenario": {
-              "intro": "Two engineers are deciding whether a city should depend on towed icebergs. They have the results of one trip that arrived with most of its ice.",
+              "intro": "Two engineers are deciding whether a city should depend on towed icebergs.\nThey have the results of one trip that arrived with most of its ice.",
               "statements": [
                 {
                   "speaker": "Engineer 1 says:",
@@ -5617,10 +5603,7 @@
                 "translationKey": "lessonByNumber.2_4.essay2"
               },
               {
-                "translationKey": "lessonByNumber.2_4.essay3"
-              },
-              {
-                "translationKey": "lessonByNumber.2_4.essay4"
+                "translationKey": "initialEssay.compare"
               }
             ]
           },
@@ -5663,12 +5646,8 @@
             "title": "Explain the Relationship",
             "instruction": "Describe one similarity or difference between your argument and the author's.",
             "sentenceRange": "2–3",
-            "tip": "Look at the main argument you copied in your original essay and the author's position in the previous questions. Decide what is the same and what is different. Use “both” to show a similarity and “but” or “however” to show a difference.",
-            "sentenceFrames": [
-              "“I chose ___ because in my essay I argued that ___, and the author argues that ___.”",
-              "“One similarity is that we both ___.”",
-              "“One difference is that I ___, but the author ___.”"
-            ],
+            "tip": "Look at the main argument you copied in Activity 7.1 and the author's position in Activity 7.2. Decide what is the same and what is different. Use “both” to show a similarity and “but” or “however” to show a difference.",
+            "sentenceStarter": "“My argument [agrees / disagrees / partly agrees] with the author's position because __________. One similarity or difference is __________.”",
             "example": "“I chose B because my argument partly agrees with the author's position. I also believe that having plenty of a resource is useful. One difference is that I focused on how much of the resource exists, while the author explains that delivery, reliability, and total cost matter too.”"
           },
           "compareReasoning": {
@@ -6170,7 +6149,7 @@
           {
             "title": "Compare Two Buyers",
             "scenario": {
-              "intro": "Two buyers are choosing a gemstone for a ring that will be worn every day. Both know that topaz ranks eight on the Mohs scale.",
+              "intro": "Two buyers are choosing a gemstone for a ring that will be worn every day.\nBoth know that topaz ranks eight on the Mohs scale.",
               "statements": [
                 {
                   "speaker": "Buyer 1 says:",
@@ -6455,31 +6434,7 @@
                 "translationKey": "lessonByNumber.2_5.essay2"
               },
               {
-                "translationKey": "lessonByNumber.2_5.essay3"
-              },
-              {
-                "translationKey": "lessonByNumber.2_5.essay4"
-              },
-              {
-                "translationKey": "lessonByNumber.2_5.essay5"
-              },
-              {
-                "translationKey": "lessonByNumber.2_5.essay6"
-              },
-              {
-                "translationKey": "lessonByNumber.2_5.essay7"
-              },
-              {
-                "translationKey": "lessonByNumber.2_5.essay8"
-              },
-              {
-                "translationKey": "lessonByNumber.2_5.essay9"
-              },
-              {
-                "translationKey": "lessonByNumber.2_5.essay10"
-              },
-              {
-                "translationKey": "lessonByNumber.2_5.essay11"
+                "translationKey": "initialEssay.compare"
               }
             ]
           },
@@ -6522,12 +6477,8 @@
             "title": "Explain the Relationship",
             "instruction": "Describe one similarity or difference between your argument and the author's.",
             "sentenceRange": "2–3",
-            "tip": "Look at the main argument you copied in your original essay and the author's position in the previous questions. Decide what is the same and what is different. Use “both” to show a similarity and “but” or “however” to show a difference.",
-            "sentenceFrames": [
-              "“I chose ___ because in my essay I argued that ___, and the author argues that ___.”",
-              "“One similarity is that we both ___.”",
-              "“One difference is that I ___, but the author ___.”"
-            ],
+            "tip": "Look at the main argument you copied in Activity 7.1 and the author's position in Activity 7.2. Decide what is the same and what is different. Use “both” to show a similarity and “but” or “however” to show a difference.",
+            "sentenceStarter": "“My argument [agrees / disagrees / partly agrees] with the author's position because __________. One similarity or difference is __________.”",
             "example": "“I chose B because my argument partly agrees with the author's position. I also believe that strength matters. One difference is that I focused on one kind of strength, while the author explains that the job decides which property matters most.”"
           },
           "compareReasoning": {
@@ -7027,7 +6978,7 @@
           {
             "title": "Compare Two Planners",
             "scenario": {
-              "intro": "Two planners are preparing a recommendation for a highway through a valley. A fishing community lives beside the river, and engineers have already measured the cost and danger of two routes.",
+              "intro": "Two planners are preparing a recommendation for a highway through a valley.\nA fishing community lives beside the river, and engineers have already measured the cost and danger of two routes.",
               "statements": [
                 {
                   "speaker": "Planner 1 says:",
@@ -7234,6 +7185,12 @@
               "label": {
                 "translationKey": "lessonByNumber.2_6.pathAGoals.goal5"
               }
+            },
+            {
+              "id": "goal6",
+              "label": {
+                "translationKey": "lessonByNumber.2_6.pathAGoals.goal6"
+              }
             }
           ]
         },
@@ -7314,6 +7271,9 @@
           "initial": "Engineers and scientists should decide where a road is built, because they understand the land better than anyone else.",
           "examples": "community projects, school decisions, or everyday problem-solving",
           "authorPosition": {
+            "excerpt": {
+              "quote": "“Geography should guide public decisions, not replace them.”"
+            },
             "question": "Which statement best describes the author’s position?",
             "options": [
               "The passage says planners should choose the route that engineers find cheapest, because geography decides where a road should be built.",
@@ -7346,7 +7306,7 @@
             "title": "Explain the Relationship",
             "instruction": "Describe one similarity or difference between your argument and the author’s.",
             "sentenceRange": "2–3",
-            "tip": "Look at the main argument you copied in your original essay and the author’s position in the previous questions. Decide what is the same and what is different. Use “both” to show a similarity and “but” or “however” to show a difference.",
+            "tip": "Look at the main argument you copied in Activity 7.1 and the author's position in Activity 7.2. Decide what is the same and what is different. Use “both” to show a similarity and “but” or “however” to show a difference.",
             "sentenceStarter": "“My argument [agrees / disagrees / partly agrees] with the author’s position because __________. One similarity or difference is __________.”",
             "example": "“My argument partly agrees with the author’s position because I also believe engineers’ measurements are important. However, I thought engineers should make the final choice, while the author argues that rights, fairness, and public discussion must also shape it.”"
           },

@@ -16,87 +16,63 @@ export default function MembershipPlans({
   const t = useTranslations("membership");
   const tLanding = useTranslations("figmaHome");
   const isLanding = variant === "landing";
-  const [cancelDialogPlan, setCancelDialogPlan] = useState<Extract<MembershipPlan, "plus" | "premium"> | null>(null);
+  const intervals = isLanding ? (["annual", "monthly"] as const) : (["monthly", "annual"] as const);
+  const [cancelDialogPlan, setCancelDialogPlan] = useState<Exclude<MembershipPlan, "free"> | null>(null);
 
   return (
-    <section
-      className={`${
-        isLanding ? "w-full max-w-none px-0 py-0" : "mx-auto w-full max-w-6xl px-1 py-6 sm:px-3 lg:py-10"
-      } ${className}`}
-    >
-      <div className={`mx-auto text-center ${isLanding ? "mb-8 max-w-4xl sm:mb-10" : "mb-7 max-w-2xl sm:mb-9"}`}>
-        <h1
-          className={
-            isLanding
-              ? "font-figma-heading text-[clamp(2rem,2.5vw,3rem)] font-bold leading-[1.25] text-black"
-              : "font-app-body text-3xl font-bold leading-tight text-[#0070C8] sm:text-4xl lg:text-5xl"
-          }
-        >
+    <section className={`@container mx-auto w-full max-w-[92.5rem] font-app-body ${isLanding ? "" : "py-8 sm:pt-10"} ${className}`}>
+      <div className={`mx-auto mb-8 max-w-4xl text-center ${isLanding ? "sm:mb-15" : ""}`}>
+        <h1 className={isLanding
+          ? "text-[clamp(2rem,2.5vw,3rem)] leading-tight font-bold text-black"
+          : "bg-linear-to-r from-[#106faa] to-[#0075ff] bg-clip-text text-[clamp(2rem,8cqi,3rem)] leading-none font-bold text-transparent forced-colors:text-current"
+        }>
           {isLanding ? tLanding("pricingTitle") : t("title")}
         </h1>
-        <p
-          className={
-            isLanding
-              ? "mt-3 font-app-body text-[clamp(1rem,1.25vw,1.5rem)] font-normal leading-normal text-black"
-              : "mt-2 font-app-body text-sm font-normal leading-6 text-sky-700 sm:text-lg"
-          }
-        >
+        <p className={isLanding
+          ? "mt-3 text-[clamp(1rem,1.25vw,1.5rem)] leading-tight text-black"
+          : "mt-3 text-lg leading-7 font-normal text-[#106faa]"
+        }>
           {isLanding ? tLanding("pricingSubtitle") : t("subtitle")}
         </p>
       </div>
-
       {!isLanding && notice ? <div className="mb-5">{notice}</div> : null}
 
-      <div className={`${isLanding ? "mb-10" : "mb-8"} flex flex-col items-center gap-1.5 px-2`}>
-        <div
-          className={`flex w-full items-center gap-0 border border-white/60 bg-[#f4f8fb]/90 p-1 backdrop-blur-[10px] ${
-            isLanding
-              ? "h-[3.75rem] max-w-[37.5rem] rounded-[1.2rem]"
-              : "h-12 max-w-[489px] rounded-2xl border-slate-300/40 bg-white/55 shadow-sm"
-          }`}
-          role="tablist"
-          aria-label={t("billingToggleAria")}
-        >
+      <div
+        className={`mx-auto mb-8 flex items-center justify-between ${isLanding
+          ? "min-h-15 max-w-[37.5rem] rounded-[1.2rem] bg-[#f4f8fb] px-2 sm:mb-15"
+          : "min-h-[52px] max-w-[489px] rounded-2xl border border-white/60 bg-white/80 px-[5px] backdrop-blur-[9px]"
+        }`}
+        role="tablist"
+        aria-label={t("billingToggleAria")}
+      >
+        {intervals.map((interval) => (
           <button
+            key={interval}
             type="button"
             role="tab"
-            aria-selected={billingInterval === "monthly"}
+            aria-selected={billingInterval === interval}
             disabled={redirecting}
-            className={`flex min-w-0 flex-1 items-center justify-center font-app-body text-base font-semibold leading-6 transition ${
-              isLanding ? "h-[3.125rem] rounded-[1rem] px-4" : "h-10 rounded-2xl px-6 sm:px-10"
-            } ${
-              billingInterval === "monthly"
-                ? "bg-gradient-to-r from-sky-700 to-blue-600 text-white shadow-md"
-                : "text-sky-700 hover:text-sky-900"
-            } disabled:cursor-not-allowed disabled:opacity-60`}
-            onClick={() => onBillingIntervalChange("monthly")}
+            className={`font-semibold text-[#106faa] hover:bg-sky-100 aria-selected:bg-linear-to-r aria-selected:from-[#106faa] aria-selected:to-[#0075ff] aria-selected:text-white ${isLanding
+              ? "min-h-[50px] w-[48%] rounded-2xl text-lg sm:text-xl aria-selected:shadow-lg"
+              : "min-h-[42px] w-1/2 max-w-[225px] rounded-[14px] border border-transparent text-base aria-selected:border-white/60 aria-selected:shadow-[0_10px_15px_#0000001a,0_4px_6px_#0000001a]"
+            }`}
+            onClick={() => onBillingIntervalChange(interval)}
+            onKeyDown={(event) => {
+              if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+              event.preventDefault();
+              const other = event.currentTarget.nextElementSibling ?? event.currentTarget.previousElementSibling;
+              if (other instanceof HTMLButtonElement) {
+                other.focus();
+                other.click();
+              }
+            }}
           >
-            {t("billingMonthly")}
+            {t(interval === "annual" ? "billingAnnually" : "billingMonthly")}
           </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={billingInterval === "annual"}
-            disabled={redirecting}
-            className={`flex min-w-0 flex-1 items-center justify-center font-app-body text-base font-semibold leading-6 transition ${
-              isLanding ? "h-[3.125rem] rounded-[1rem] px-4" : "h-10 rounded-2xl px-6 sm:px-10"
-            } ${
-              billingInterval === "annual"
-                ? "bg-gradient-to-r from-sky-700 to-blue-600 text-white shadow-md"
-                : "text-sky-700 hover:text-sky-900"
-            } disabled:cursor-not-allowed disabled:opacity-60`}
-            onClick={() => onBillingIntervalChange("annual")}
-          >
-            {t("billingAnnually")}
-          </button>
-        </div>
+        ))}
       </div>
 
-      <div
-        className={`grid ${
-          isLanding ? "grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-20" : "gap-4 md:grid-cols-3 lg:gap-6"
-        }`}
-      >
+      <div className="flex flex-wrap justify-center gap-5">
         {planConfigs.map((plan) => (
           <MembershipPlanCard key={plan.key} plan={plan} {...plans} onCancelPlan={setCancelDialogPlan} />
         ))}

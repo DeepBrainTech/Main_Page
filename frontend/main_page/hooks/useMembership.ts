@@ -1,3 +1,4 @@
+import { isPaidPlan, type PaidPlan } from "@/types/membership";
 import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -57,7 +58,7 @@ export function useMembership() {
   const [hasStripeSubscription, setHasStripeSubscription] = useState(false);
   const [membershipPeriodEndIso, setMembershipPeriodEndIso] = useState<string | null>(null);
   const [subscriptionCancelAtPeriodEnd, setSubscriptionCancelAtPeriodEnd] = useState<boolean | null>(null);
-  const [pendingPlan, setPendingPlan] = useState<"plus" | "premium" | null>(null);
+  const [pendingPlan, setPendingPlan] = useState<PaidPlan | null>(null);
   const [pendingBillingInterval, setPendingBillingInterval] = useState<MembershipBillingInterval | null>(null);
   const [pendingEffectiveAtIso, setPendingEffectiveAtIso] = useState<string | null>(null);
   const [trialEligible, setTrialEligible] = useState(false);
@@ -76,7 +77,7 @@ export function useMembership() {
       const st = await fetchBillingStatus();
       const m = await fetchAuthMeMembership();
       const p = m.membership_plan;
-      if (p === "free" || p === "plus" || p === "premium") {
+      if (p === "free" || isPaidPlan(p)) {
         setCurrentPlan(p);
       }
       const activeInterval = m.membership_billing_interval === "annual" ? "annual" : "monthly";
@@ -87,7 +88,7 @@ export function useMembership() {
       setMembershipPeriodEndIso(m.membership_expires_at);
       setSubscriptionCancelAtPeriodEnd(st.subscription_cancel_at_period_end);
       const nextPlan =
-        st.pending_plan ?? (m.membership_pending_plan === "plus" || m.membership_pending_plan === "premium" ? m.membership_pending_plan : null);
+        st.pending_plan ?? (isPaidPlan(m.membership_pending_plan) ? m.membership_pending_plan : null);
       const nextInterval =
         st.pending_billing_interval ??
         (m.membership_pending_billing_interval === "monthly" || m.membership_pending_billing_interval === "annual"
@@ -152,7 +153,7 @@ export function useMembership() {
     }
   }, [locale, portalEnabled]);
 
-  const handleSubscribe = async (plan: "plus" | "premium") => {
+  const handleSubscribe = async (plan: PaidPlan) => {
     setLoadError(null);
     setSuccessMessage(null);
     if (!checkoutEnabled) {
@@ -176,7 +177,7 @@ export function useMembership() {
 
   const handlePlanAction = async (plan: MembershipPlan) => {
     if (hasStripeSubscription) {
-      if (plan !== "plus" && plan !== "premium") {
+      if (!isPaidPlan(plan)) {
         await openBillingPortal();
         return;
       }
@@ -201,7 +202,7 @@ export function useMembership() {
       }
       return;
     }
-    if (plan === "plus" || plan === "premium") {
+    if (isPaidPlan(plan)) {
       await handleSubscribe(plan);
     }
   };

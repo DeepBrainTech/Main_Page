@@ -14,7 +14,7 @@ from routes.game_media_routes import router as game_media_router
 from routes.game_leaderboard_routes import router as game_leaderboard_router
 from routes.game_achievement_routes import router as game_achievement_router
 from schemas import APIResponse, GamePlayRecordIn
-from services import game_activity, game_likes, game_sessions, inventory
+from services import drchen_entitlements, game_activity, game_likes, game_sessions, inventory
 
 router = APIRouter(prefix="/api/games", tags=["Games"])
 router.include_router(flower_gift_router)
@@ -23,6 +23,12 @@ router.include_router(game_avatar_router)
 router.include_router(game_media_router)
 router.include_router(game_leaderboard_router)
 router.include_router(game_achievement_router)
+
+
+@router.get("/drchenai/entitlement", response_model=APIResponse)
+def drchen_entitlement(response: Response, authorization: str = Header(""), db: Session = Depends(get_db)):
+    response.headers["Cache-Control"] = "no-store"
+    return APIResponse(success=True, message="ok", data=drchen_entitlements.resolve(db, authorization))
 
 
 @router.get("/shop/catalog", response_model=APIResponse)

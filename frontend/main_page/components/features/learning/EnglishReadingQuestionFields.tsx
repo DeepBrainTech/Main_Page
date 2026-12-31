@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { countEnglishReadingWords as countWords, formatEnglishReadingSelections } from "@/lib/englishReadingQuestions";
-import EnglishReadingAnswerFeedback from "./EnglishReadingAnswerFeedback";
-import { EnglishReadingResponseLength } from "./EnglishReadingWritingControls";
+import EnglishReadingAnswerFeedback, { type ReviewControls } from "./EnglishReadingAnswerFeedback";
+import { readingSentenceInstruction } from "@/lib/readingSentenceInstruction";
 
-type ReviewControls = { markedForReview: boolean; onToggleReview: () => void };
 
-export function EnglishReadingCheckButton({ ready, onCheck, feedback }: {
+export function EnglishReadingCheckButton({ ready, onCheck, feedback, label }: {
+  label?: string;
   ready: boolean;
   onCheck: () => void;
   feedback?: { id: string; expanded?: boolean };
@@ -15,7 +15,7 @@ export function EnglishReadingCheckButton({ ready, onCheck, feedback }: {
   return (
     <div className="mt-5 flex justify-center [@media(max-height:900px)]:mt-3">
       <button type="button" disabled={!ready} onClick={onCheck} aria-controls={feedback?.id} aria-expanded={feedback?.expanded} className="min-h-11 w-full max-w-52 rounded-full bg-[#15803D] px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-[#166534] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] disabled:cursor-not-allowed disabled:opacity-50">
-        {t("lessonCheckMyAnswer")}
+        {label ?? t("lessonCheckMyAnswer")}
       </button>
     </div>
   );
@@ -38,7 +38,7 @@ export function EnglishReadingAnswerCheck({ checked, ready, correct, message, me
             correct={correct}
             message={message}
             messageLanguage={messageLanguage}
-            {...review}
+            review={review}
           />
         ) : null}
       </div>
@@ -46,7 +46,7 @@ export function EnglishReadingAnswerCheck({ checked, ready, correct, message, me
   );
 }
 
-export function EnglishReadingResponseField({ id, name, label, rows = 4, placeholder, check, sentenceRange, value, checkedValue, onChange, onCheck, review }: {
+export function EnglishReadingResponseField({ id, name, label, rows = 4, placeholder, check, sentenceRange, value, onChange, review }: {
   id: string;
   name: string;
   label: string;
@@ -55,42 +55,54 @@ export function EnglishReadingResponseField({ id, name, label, rows = 4, placeho
   check?: { expectedAnswer: string; feedback: string };
   sentenceRange?: string;
   value: string;
-  checkedValue: string;
   onChange: (value: string) => void;
-  onCheck: () => void;
   review: ReviewControls;
 }) {
   const t = useTranslations("learning.home");
+  const direction = sentenceRange ? readingSentenceInstruction(name, sentenceRange) : undefined;
+  const lengthText = direction && t(`lessonWritingResponseLength.${direction.key}`, { range: direction.range });
+  const checked = Boolean(check && value.trim());
+  const correct = value.trim() === check?.expectedAnswer;
   return (
     <div className="space-y-2">
       <label htmlFor={id} className="block text-sm font-medium leading-5 text-[#333] sm:text-base">
-        {label}
+        {label}{direction?.inline ? <>{" "}{lengthText}</> : null}
         {check ? <>{" "}<span className="text-sm font-normal text-[#333]/60">{t("lessonPastePassageExactly")}</span></> : null}
       </label>
-      {sentenceRange ? <EnglishReadingResponseLength id={`${id}-length`} range={sentenceRange} /> : null}
+      {direction && !direction.inline ? <p id={`${id}-length`}>{lengthText}</p> : null}
       <textarea
         id={id}
-        aria-describedby={sentenceRange ? `${id}-length` : undefined}
+        aria-describedby={checked ? `${id}-feedback` : direction && !direction.inline ? `${id}-length` : undefined}
+        aria-invalid={check ? checked && !correct : undefined}
         name={name}
         rows={rows}
         placeholder={placeholder}
         value={value}
+        onPaste={check ? (event) => {
+          const text = event.clipboardData.getData("text/plain").trim();
+          if (!text) return;
+          // A new paste replaces the previous evidence attempt.
+          event.preventDefault();
+          onChange(text);
+        } : undefined}
         onChange={(event) => onChange(event.target.value)}
-        className="min-h-28 w-full resize-y rounded-xl border border-[#AABBC8] bg-white p-4 text-base leading-6 text-[#333] outline-none transition placeholder:text-[#6B7280] focus-visible:ring-2 focus-visible:ring-[#045E96]"
+        className="min-h-28 w-full resize-y overscroll-y-contain rounded-xl border border-[#AABBC8] bg-white p-4 text-base leading-6 text-[#333] outline-none transition placeholder:text-[#6B7280] focus-visible:ring-2 focus-visible:ring-[#045E96]"
       />
       <p className="text-right text-sm text-[#555]">
         {t("lessonWordCount", { count: countWords(value) })}
       </p>
       {check ? (
-        <EnglishReadingAnswerCheck
-          checked={value !== "" && checkedValue === value}
-          ready={value.trim() !== ""}
-          correct={value === check.expectedAnswer}
-          message={check.feedback}
-          messageLanguage="en"
-          onCheck={onCheck}
-          review={review}
-        />
+        <div id={`${id}-feedback`} role="status">
+          {checked && (
+            <EnglishReadingAnswerFeedback
+              correct={correct}
+              title={correct ? undefined : t("lessonEvidenceTryAgain")}
+              message={correct ? check.feedback : null}
+              messageLanguage="en"
+              review={review}
+            />
+          )}
+        </div>
       ) : null}
     </div>
   );
@@ -175,7 +187,7 @@ export function EnglishReadingChoice(props: ChoiceProps) {
               correct={correct}
               message={message}
               messageLanguage={feedback ? "en" : undefined}
-              {...grading.review}
+              review={grading.review}
             />
           ) : null}
         </div>

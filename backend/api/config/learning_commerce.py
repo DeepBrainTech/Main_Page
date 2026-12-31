@@ -30,8 +30,15 @@ def _mental_math_timed_days() -> int:
     return int(os.getenv("LEARNING_MENTAL_MATH_TIMED_BUNDLE_DAYS", "90"))
 
 
-# Add new courses to this dict only.
+ENGLISH_READING_COURSE_KEY: Final[str] = "english_reading_writing"
+
+
 LEARNING_BUNDLE_COMMERCE: dict[str, LearningBundleCommerce] = {
+    ENGLISH_READING_COURSE_KEY: LearningBundleCommerce(
+        diamonds_three_month=100,
+        diamonds_lifetime=200,
+        timed_tier_days=90,
+    ),
     "mental_math": LearningBundleCommerce(
         diamonds_three_month=100,
         diamonds_lifetime=200,

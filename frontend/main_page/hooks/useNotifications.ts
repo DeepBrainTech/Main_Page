@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useNotificationToasts } from "@/hooks/useNotificationToasts";
 import {
   fetchNotifications,
@@ -23,6 +23,8 @@ import {
 
 export function useNotifications(activeTab: string | null) {
   const tNotifications = useTranslations("notifications");
+  const locale = useLocale();
+  const tLearning = useTranslations("learning.home");
   const tAchievements = useTranslations("gameDetails");
   const [open, setOpen] = useState(false);
   const { toasts, observeNotifications, dismissToast } = useNotificationToasts(open);
@@ -49,8 +51,8 @@ export function useNotifications(activeTab: string | null) {
     arrowRight: number;
   } | null>(null);
   const mapRow = useCallback(
-    (row: Parameters<typeof mapNotification>[0]) => mapNotification(row, tNotifications, tAchievements),
-    [tNotifications, tAchievements],
+    (row: Parameters<typeof mapNotification>[0]) => mapNotification(row, tNotifications, tAchievements, { locale, t: tLearning }),
+    [tNotifications, tAchievements, locale, tLearning],
   );
 
   const refreshNotifications = useCallback(async function refresh(showLoading = false) {

@@ -40,8 +40,12 @@ from api_schemas.common import APIResponse
 from api_schemas.chat import MonkeyChatHistoryItem, MonkeyChatRequest
 
 
-class MentalMathUnlockDiamondsBody(BaseModel):
+class CourseUnlockDiamondsBody(BaseModel):
     tier: Literal["three_month", "lifetime"]
+
+
+class MentalMathUnlockDiamondsBody(CourseUnlockDiamondsBody):
+    """Keep the existing Mental Math OpenAPI model name."""
 
 
 class LearningQuestionAttemptCreate(BaseModel):
@@ -100,6 +104,7 @@ __all__ = [
     "SendVerificationCode",
     "ResetPassword",
     "MentalMathUnlockDiamondsBody",
+    "CourseUnlockDiamondsBody",
     "LearningQuestionAttemptCreate",
     "LearningTopicProgressReset",
     "LearningStudyTimeCreate",

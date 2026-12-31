@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import MentalMathAssessmentPanel from "@/components/features/learning/MentalMathAssessmentPanel";
 import MakingWholeLessonPanel from "@/components/features/learning/MakingWholeLessonPanel";
 import LessonAccessTopBadge from "@/components/features/learning/LessonAccessTopBadge";
@@ -87,6 +88,19 @@ export default function LearningTab() {
   const [practiceProgressVersion, setPracticeProgressVersion] = useState(0);
   const [studySeconds, setStudySeconds] = useState(0);
   const learningAccess = useLearningAccess();
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    if (searchParams.get("course") !== "mental_math") return;
+    setShowLessonBoard(true);
+    if (searchParams.get("courseNotice") === "expired") {
+      if (!learningAccess.loaded) return;
+      if (!learningAccess.bundleUnlocked) setShowUnlockCourseDialog(true);
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.delete("course");
+    url.searchParams.delete("courseNotice");
+    window.history.replaceState(null, "", url);
+  }, [searchParams, learningAccess.loaded, learningAccess.bundleUnlocked]);
   const showUnlockBanner = !learningAccess.bundleUnlocked;
 
   useEffect(() => subscribePracticeProgress(() => setPracticeProgressVersion((v) => v + 1)), []);

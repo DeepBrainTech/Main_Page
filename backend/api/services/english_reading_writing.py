@@ -24,6 +24,22 @@ from config.english_reading_writing import (
 )
 
 
+def course_for_access(unlocked: bool, accessible: set[str]):
+    course = []
+    for unit in COURSE_UNITS:
+        locked = not unlocked and unit["number"] != 1
+        metadata = {key: unit[key] for key in ("number", "titleKey")} if locked else unit
+        course.append({
+            **metadata, "locked": locked,
+            "lessons": [
+                lesson if not locked and lesson["number"] in accessible
+                else {key: lesson[key] for key in ("number", "titleKey", "durationA")}
+                for lesson in unit["lessons"]
+            ],
+        })
+    return course
+
+
 OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses"
 logger = logging.getLogger(__name__)
 REQUEST_LEASE_SECONDS = 120
@@ -145,6 +161,7 @@ def _format_feedback(graded: WritingFeedback, locale: str, rubric: WritingRubric
 
 
 class WritingSubmissionRequest(BaseModel):
+    path: Literal["A", "B"] | None = None
     session_id: UUID4
     answer: str = Field(min_length=1, max_length=16000)
     locale: Literal["en", "zh"] = "en"
@@ -208,6 +225,12 @@ def _grade(answer: str, locale: str, api_key: str, model: str, rubric: WritingRu
         },
     }
     language = "Simplified Chinese" if locale == "zh" else "English"
+    instructions = f"{rubric.instructions}\nWrite all feedback in {language}."
+    result = request_rubric_json(answer, instructions, properties, api_key, model)
+    return rubric.feedback_model.model_validate_json(result)
+
+
+def request_rubric_json(answer, instructions, properties, api_key, model, timeout=45):
     response = requests.post(
         OPENAI_RESPONSES_URL,
         headers={"Authorization": f"Bearer {api_key}"},
@@ -215,7 +238,7 @@ def _grade(answer: str, locale: str, api_key: str, model: str, rubric: WritingRu
             "model": model,
             "store": False,
             "input": [
-                {"role": "developer", "content": f"{rubric.instructions}\nWrite all feedback in {language}."},
+                {"role": "developer", "content": instructions},
                 {"role": "user", "content": answer},
             ],
             "text": {"format": {
@@ -226,7 +249,7 @@ def _grade(answer: str, locale: str, api_key: str, model: str, rubric: WritingRu
                 },
             }},
         },
-        timeout=(5, 45),
+        timeout=(5, timeout),
     )
     response.raise_for_status()
     payload = response.json()
@@ -236,12 +259,13 @@ def _grade(answer: str, locale: str, api_key: str, model: str, rubric: WritingRu
         if item.get("type") == "message":
             for content in item.get("content", []):
                 if content.get("type") == "output_text":
-                    return rubric.feedback_model.model_validate_json(content["text"])
+                    return content["text"]
     raise ValueError("Missing scoring feedback")
 
 
 def submit_for_feedback(
     user_id: int, body: WritingSubmissionRequest, rubric: WritingRubric = INTERPRETATION_RUBRIC,
+    previous: dict | None = None,
 ):
     words = [word for word in WORD_SEPARATOR.split(body.answer) if word]
     word_count = len(words)
@@ -264,6 +288,10 @@ def submit_for_feedback(
         with store.lock(lock_key, timeout=REQUEST_LEASE_SECONDS, blocking=False) as lock:
             raw = store.get(session_key)
             submissions = json.loads(raw) if raw else {}
+            # The durable history uses the same answer keys as the Redis session.
+            if previous is not None:
+                previous.update(submissions)
+                submissions = previous
             history = _session_feedback(submissions, rubric.max_revisions)
             if history["completed"] or answer_hash in submissions:
                 return history

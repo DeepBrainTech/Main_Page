@@ -26,7 +26,7 @@ export async function fetchRewards(): Promise<RewardsData> {
 
 export async function postCheckIn(): Promise<{
   coins: number;
-  membership_bonus_plan: "plus" | "premium" | null;
+  membership_bonus_plan: "plus" | "pro" | "premium" | "elite" | null;
   membership_bonus_coins: number;
   membership_bonus_diamonds: number;
   diamonds: number;

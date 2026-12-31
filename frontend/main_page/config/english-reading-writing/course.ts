@@ -1,8 +1,9 @@
 import type { EnglishReadingLesson } from "@/types/englishReadingWriting";
 
-type LessonPreview = Pick<EnglishReadingLesson, "number" | "titleKey">;
+type LessonPreview = Pick<EnglishReadingLesson, "number" | "titleKey" | "durationA">;
 export type EnglishReadingCourseLesson = EnglishReadingLesson | LessonPreview;
 export type EnglishReadingCourseUnit = {
+  locked: boolean;
   number: number;
   titleKey: string;
   overview?: {

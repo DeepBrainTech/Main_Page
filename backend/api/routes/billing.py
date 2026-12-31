@@ -20,6 +20,14 @@ from services import stripe_checkout, stripe_events, subscriptions
 router = APIRouter(prefix="/api/billing", tags=["billing"])
 
 
+@router.get("/shop-products", response_model=APIResponse)
+async def shop_products(
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    return stripe_checkout.shop_products(db, current_user.id)
+
+
 @router.get("/status", response_model=APIResponse)
 async def billing_status(
     current_user: User = Depends(get_current_active_user),
