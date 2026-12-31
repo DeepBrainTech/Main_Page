@@ -9,7 +9,7 @@ import CognitiveTestFrame from "../test-ui/CognitiveTestFrame";
 import ReasoningResult from "../test-ui/ReasoningResult";
 import { fullScreenGoldButtonClass, fullScreenMainButtonClass, fullScreenReadyButtonClass } from "../test-ui/testTheme";
 import OrientationBoard from "./OrientationBoard";
-import { drawPracticeQuestion, drawQuestions, example, type Question } from "./orientationBank";
+import { drawQuestions, example, practiceQuestions, type Question } from "./orientationBank";
 import { orientationReport, response, type Answer } from "./orientationMetrics";
 import styles from "./SpatialOrientation.module.css";
 
@@ -77,14 +77,15 @@ function Introduction({ onPractice }: { onPractice: () => void }) {
   );
 }
 
-function Trial({ question, practice, onNext }: {
+function Trial({ question, practiceNumber, onNext }: {
   question: Question;
-  practice: boolean;
+  practiceNumber?: number;
   onNext: (answer: Answer) => void;
 }) {
   const t = useTranslations("test.orientation");
   const game = useTranslations("gameDetails");
   const test = useTranslations("test");
+  const practice = practiceNumber !== undefined;
   const [selected, setSelected] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<Answer | null>(null);
   const task = useRef<HTMLDivElement>(null);
@@ -129,7 +130,7 @@ function Trial({ question, practice, onNext }: {
 
   return (
     <div ref={task} className={styles.task}>
-      {practice && <h2 className="text-xl font-medium">{t("practice")}</h2>}
+      {practice && <h2 className="text-xl font-medium">{t("practice")} {practiceNumber}/{practiceQuestions.length}</h2>}
       <p aria-live="polite">{t.rich("prompt", {
         standing: t(question.standing), facing: t(question.facing), target: t(question.target),
         b: chunks => <strong>{chunks}</strong>,
@@ -141,7 +142,9 @@ function Trial({ question, practice, onNext }: {
           {feedback && <AnswerFeedback answer={feedback} />}
           <button type="button" className={feedback ? readyClass : nextClass} disabled={!ready || selected === null}
             onClick={submit}>
-            {feedback ? test("reaction.readyButton") : practice ? t("check") : game("next")}
+            {feedback && practiceNumber === practiceQuestions.length
+              ? test("reaction.readyButton")
+              : practice && !feedback ? t("check") : game("next")}
           </button>
         </>
       )}
@@ -173,12 +176,13 @@ export default function SpatialOrientation({ onComplete, level = 1, dateOfBirth 
 }) {
   const mixed = useMixedQuestion();
   const t = useTranslations("test");
-  const [questions, setQuestions] = useState<Question[]>(() => mixed ? drawQuestions(level) : []);
-  const [index, setIndex] = useState(0);
+  const [questions] = useState(() => drawQuestions(level));
+  const practiceCount = !mixed && level === 1 ? practiceQuestions.length : 0;
+  const [index, setIndex] = useState(practiceCount ? -1 : 0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [active, setActive] = useState(true);
-  const practice = !mixed && index === 0;
-  const current = questions[index];
+  const practice = index < practiceCount;
+  const current = practice ? practiceQuestions[index] : questions[index - practiceCount];
   const scored = !practice && !!current;
 
   useEffect(() => {
@@ -201,10 +205,10 @@ export default function SpatialOrientation({ onComplete, level = 1, dateOfBirth 
   return (
     <CognitiveTestFrame title={t("gameHub.spatialOrientation")} practice={practice} total={10}
       current={practice ? 0 : Math.min(answers.length + 1, 10)} contentClassName={styles.content} onClose={onComplete}>
-      {!questions.length ? (
-        <Introduction onPractice={() => setQuestions([drawPracticeQuestion(), ...drawQuestions(level)])} />
+      {index < 0 ? (
+        <Introduction onPractice={() => setIndex(0)} />
       ) : current ? (
-        <Trial key={index} question={current} practice={practice} onNext={advance} />
+        <Trial key={index} question={current} practiceNumber={practice ? index + 1 : undefined} onNext={advance} />
       ) : (
         <ReasoningResult title={t("orientation.result")}
           report={report} onClose={onComplete} metrics={<Metrics report={report} />}>

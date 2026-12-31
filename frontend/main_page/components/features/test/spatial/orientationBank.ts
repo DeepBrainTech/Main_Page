@@ -25,67 +25,92 @@ function question(scene: Question["scene"], standing: Landmark, facing: Landmark
   const heading = bearing(origin, scene[facing]!);
   return {
     scene, standing, facing, target,
-    shift: Math.abs(heading),
+    shift: Math.round(Math.abs(heading) * 10) / 10,
     direction: angle(bearing(origin, scene[target]!) - heading),
   };
 }
 
-export const example = question({
-  flower: { x: 319.68, y: 160.94 }, pillow: { x: 80.64, y: 160.5 },
-  basket: { x: 160.4, y: 275.36 }, candle: { x: 240.38, y: 35.92 },
-  book: { x: 240.76, y: 240.64 }, vase: { x: 160.26, y: 80.7 },
-  star: { x: 319.7, y: 319.04 },
-}, "flower", "book", "star");
-
-const shifts = {
-  1: [15, -30, 30, -45, 45, -60, 75, -75, 90, -90],
-  2: [60, -75, 75, -90, 90, -105, 105, -120, 135, -135],
-  3: [90, -105, 120, -135, 135, -150, 165, -165, 180, 180],
+// Landmark centers on the same 400 x 400 square used by OrientationBoard.
+const level1 = {
+  flower: { x: 80, y: 206.79 },
+  star: { x: 320, y: 206.79 },
+  basket: { x: 80, y: 345.36 },
+  candle: { x: 320, y: 345.36 },
+  book: { x: 167.85, y: 54.64 },
 };
 
-function shuffled<T>(items: readonly T[]) {
-  const result = [...items];
+const level2 = {
+  flower: { x: 181.83, y: 186.7 },
+  star: { x: 353.83, y: 186.7 },
+  basket: { x: 181.83, y: 286 },
+  candle: { x: 353.83, y: 286 },
+  book: { x: 244.78, y: 77.65 },
+  vase: { x: 46.17, y: 322.35 },
+};
+
+const level3 = {
+  flower: { x: 118.1, y: 66.77 },
+  star: { x: 286.1, y: 66.77 },
+  basket: { x: 118.1, y: 234.77 },
+  candle: { x: 286.1, y: 163.76 },
+  book: { x: 202.1, y: 212.26 },
+  vase: { x: 46.7, y: 333.23 },
+  pillow: { x: 353.3, y: 317.56 },
+};
+
+export const practiceQuestions = [
+  question(level1, "flower", "book", "star"),
+  question(level1, "star", "flower", "candle"),
+  question(level1, "book", "flower", "candle"),
+];
+
+export const example = practiceQuestions[0];
+
+// Standing and facing set the perspective shift. The target sets the response.
+const questions = {
+  1: [
+    question(level1, "basket", "flower", "star"),
+    question(level1, "candle", "star", "flower"),
+    question(level1, "flower", "book", "basket"),
+    question(level1, "star", "book", "candle"),
+    question(level1, "basket", "star", "book"),
+    question(level1, "candle", "flower", "basket"),
+    question(level1, "flower", "star", "candle"),
+    question(level1, "basket", "candle", "flower"),
+    question(level1, "star", "flower", "book"),
+    question(level1, "candle", "basket", "star"),
+  ],
+  2: [
+    question(level2, "basket", "star", "vase"),
+    question(level2, "candle", "flower", "star"),
+    question(level2, "vase", "basket", "flower"),
+    question(level2, "flower", "star", "vase"),
+    question(level2, "candle", "basket", "book"),
+    question(level2, "basket", "vase", "star"),
+    question(level2, "star", "basket", "candle"),
+    question(level2, "flower", "candle", "book"),
+    question(level2, "book", "star", "basket"),
+    question(level2, "flower", "vase", "candle"),
+  ],
+  3: [
+    question(level3, "flower", "star", "basket"),
+    question(level3, "star", "flower", "pillow"),
+    question(level3, "flower", "candle", "vase"),
+    question(level3, "star", "basket", "pillow"),
+    question(level3, "candle", "book", "star"),
+    question(level3, "flower", "book", "candle"),
+    question(level3, "star", "pillow", "flower"),
+    question(level3, "flower", "vase", "candle"),
+    question(level3, "flower", "basket", "star"),
+    question(level3, "star", "candle", "book"),
+  ],
+};
+
+export function drawQuestions(level: TestLevel) {
+  const result = [...questions[level]];
   for (let i = result.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [result[i], result[j]] = [result[j], result[i]];
   }
   return result;
-}
-
-function offset(origin: Point, degrees: number, radius: number) {
-  const radians = degrees * Math.PI / 180;
-  return { x: origin.x + radius * Math.sin(radians), y: origin.y - radius * Math.cos(radians) };
-}
-
-function generate(shift: number, relative: number, count: number) {
-  const [standing, facing, target, ...others] = shuffled(objects);
-  const origin = { x: 175 + Math.random() * 50, y: 175 + Math.random() * 50 };
-  const scene: Question["scene"] = {
-    [standing]: origin,
-    [facing]: offset(origin, shift, 100 + Math.random() * 40),
-    [target]: offset(origin, shift + relative, 110 + Math.random() * 35),
-  };
-
-  // Keep the landmarks clear of each other and inside the 400-unit map.
-  const slots = shuffled(Array.from({ length: 16 }, (_, i) => ({
-    x: 48 + (i % 4) * 100 + Math.random() * 10,
-    y: 48 + Math.floor(i / 4) * 100 + Math.random() * 10,
-  })));
-  for (const slot of slots) {
-    if (Object.keys(scene).length === count) break;
-    if (Object.values(scene).every(p => Math.hypot(p.x - slot.x, p.y - slot.y) >= 78)) {
-      scene[others.shift()!] = slot;
-    }
-  }
-  return question(scene, standing, facing, target);
-}
-
-export function drawQuestions(level: TestLevel) {
-  const targets = shuffled([45, -45, 60, -60, 90, -90, 120, -120, 150, -150]);
-  const count = { 1: 5, 2: 6, 3: 7 }[level];
-  return shuffled(shifts[level]).map((shift, i) => generate(shift, targets[i], count));
-}
-
-export function drawPracticeQuestion() {
-  return generate(30, 60, 5);
 }

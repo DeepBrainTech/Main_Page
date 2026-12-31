@@ -1,5 +1,6 @@
 import type { Locator } from "@playwright/test";
 import en from "../language/en.json";
+import zh from "../language/zh.json";
 import { CHANGE_DELAY_MS, CHANGE_SAMPLE_MS } from "../components/features/test/memory/changeDetectionMetrics";
 import { DELAY_MS, ITEM_MS } from "../components/features/test/memory/sternbergMemoryMetrics";
 import { expect, test } from "./fixtures";
@@ -93,50 +94,9 @@ test("all cognitive games launch directly from their category", async ({ page })
           await expect(next).toBeDisabled();
         } else if (game === messages.gameHub.spatialOrientation) {
           const dialog = page.getByRole("dialog", { name: game });
-          const next = dialog.getByRole("button", { name: en.gameDetails.next, exact: true });
-          await expect(dialog).toContainText("Step 1: Imagine standing at the flower, facing the book.");
-          await next.click();
-          const direction = dialog.getByRole("slider");
-          const ready = dialog.getByRole("button", { name: messages.reaction.readyButton });
-          const startPractice = dialog.getByRole("button", { name: messages.startPractice, exact: true });
-          const checkTutorial = dialog.getByRole("button", { name: messages.orientation.checkMyAnswer, exact: true });
-          await expect(dialog).toContainText("Step 2: Where is the Star from your point of view?");
-          await expect(checkTutorial).toBeDisabled();
-          await expect(startPractice).toBeDisabled();
-          await expect(ready).toHaveCount(0);
-          await expect(direction).toHaveAttribute("aria-valuetext", messages.orientation.unselected);
-          await expect(direction.getByText(messages.orientation.star)).toHaveCount(0);
-          await direction.press("ArrowRight");
-          await expect(direction.getByText(messages.orientation.star)).toBeVisible();
-          await checkTutorial.click();
-          await expect(dialog.getByRole("status")).toContainText(messages.orientation.correct);
-          await expect(dialog.getByRole("status")).toContainText(messages.orientation.error);
-          await direction.press("ArrowLeft");
-          await expect(dialog.getByRole("status")).toHaveCount(0);
-          await checkTutorial.click();
-          await expect(dialog.getByRole("status")).toContainText("0°");
-          await expect(startPractice).toBeEnabled();
-          await startPractice.click();
-          await expect(checkTutorial).toHaveCount(0);
-          const check = dialog.getByRole("button", { name: messages.orientation.check });
-          await expect(direction).toHaveAttribute("aria-disabled", "false");
-          await expect(ready).toHaveCount(0);
-          await expect(check).toBeDisabled();
-          await direction.press("ArrowLeft");
-          await check.click();
-          await expect(dialog.getByRole("status")).toContainText(messages.orientation.error);
-          await expect(dialog.getByRole("progressbar")).toHaveAttribute("value", "0");
-          await expect(ready).toBeEnabled();
-          await ready.click();
+          await expect(dialog.getByRole("slider")).toHaveAttribute("aria-disabled", "false");
           await expect(dialog.getByRole("progressbar")).toHaveAttribute("value", "1");
-          await expect(direction).toHaveAttribute("aria-disabled", "false");
-          await expect(next).toBeDisabled();
-          await direction.press("ArrowLeft");
-          await expect(direction).toHaveAttribute("aria-valuenow", "359");
-          await expect(next).toBeEnabled();
-          await next.click();
-          await expect(dialog.getByRole("progressbar")).toHaveAttribute("value", "2");
-          await expect(next).toBeDisabled();
+          await expect(dialog.getByRole("img", { name: messages.orientation.map }).locator("span")).toHaveCount(7);
         } else if (game === messages.gameHub.construction) {
           const dialog = page.getByRole("dialog", { name: game });
           await dialog.getByRole("button", { name: en.gameDetails.next, exact: true }).click();
@@ -195,6 +155,106 @@ test("all cognitive games launch directly from their category", async ({ page })
   }
   expect(missingMessages).toEqual([]);
 });
+
+test("Spatial Orientation keeps the Level 1 layout through practice and ten scored questions", async ({ page }) => {
+  const game = messages.gameHub.spatialOrientation;
+  await page.goto("/en/test");
+  await page.getByRole("button", { name: messages.quest.practice, exact: true }).click();
+  await page.getByRole("button", { name: new RegExp(`^${dimensions.spatial}\\b`) }).click();
+  await page.getByRole("button", { name: messages.gameHub.playGame.replace("{game}", game), exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: game });
+  const next = dialog.getByRole("button", { name: en.gameDetails.next, exact: true });
+  await expect(dialog).toContainText("Step 1: Imagine standing at the flower, facing the book.");
+  await next.click();
+  const direction = dialog.getByRole("slider");
+  const ready = dialog.getByRole("button", { name: messages.reaction.readyButton });
+  const startPractice = dialog.getByRole("button", { name: messages.startPractice, exact: true });
+  const checkTutorial = dialog.getByRole("button", { name: messages.orientation.checkMyAnswer, exact: true });
+  await expect(dialog).toContainText("Step 2: Where is the Star from your point of view?");
+  await expect(checkTutorial).toBeDisabled();
+  await expect(startPractice).toBeDisabled();
+  await expect(ready).toHaveCount(0);
+  await expect(direction).toHaveAttribute("aria-valuetext", messages.orientation.unselected);
+  await expect(direction.getByText(messages.orientation.star)).toHaveCount(0);
+  await direction.press("ArrowRight");
+  await expect(direction.getByText(messages.orientation.star)).toBeVisible();
+  await checkTutorial.click();
+  await expect(dialog.getByRole("status")).toContainText(messages.orientation.correct);
+  await expect(dialog.getByRole("status")).toContainText(messages.orientation.error);
+  await direction.press("ArrowLeft");
+  await expect(dialog.getByRole("status")).toHaveCount(0);
+  await checkTutorial.click();
+  await expect(dialog.getByRole("status")).toContainText("0°");
+  await expect(startPractice).toBeEnabled();
+  await startPractice.click();
+  await expect(checkTutorial).toHaveCount(0);
+  const map = dialog.getByRole("img", { name: messages.orientation.map });
+  const positions = () => map.locator("span").evaluateAll(items => items.map(item => item.getAttribute("style")));
+  const layout = await positions();
+  expect(layout).toHaveLength(5);
+  for (let i = 1; i <= 3; i++) {
+    await expect(dialog.getByRole("heading", { name: `Practice ${i}/3` })).toBeVisible();
+    expect(await positions()).toEqual(layout);
+    const check = dialog.getByRole("button", { name: messages.orientation.check });
+    await expect(direction).toHaveAttribute("aria-disabled", "false");
+    await expect(ready).toHaveCount(0);
+    await expect(check).toBeDisabled();
+    await direction.press("ArrowLeft");
+    await check.click();
+    await expect(dialog.getByRole("status")).toContainText(messages.orientation.error);
+    await expect(dialog.getByRole("progressbar")).toHaveAttribute("value", "0");
+    if (i < 3) await next.click();
+  }
+  await expect(ready).toBeEnabled();
+  await ready.click();
+  await expect(dialog.getByRole("progressbar")).toHaveAttribute("value", "1");
+  await expect(direction).toHaveAttribute("aria-disabled", "false");
+  await expect(next).toBeDisabled();
+  await direction.press("ArrowLeft");
+  await expect(direction).toHaveAttribute("aria-valuenow", "359");
+  await expect(next).toBeEnabled();
+  await next.click();
+  await expect(dialog.getByRole("progressbar")).toHaveAttribute("value", "2");
+  await expect(next).toBeDisabled();
+  for (let i = 2; i <= 10; i++) {
+    await expect(dialog.getByRole("progressbar")).toHaveAttribute("value", String(i));
+    await expect(direction).toHaveAttribute("aria-disabled", "false");
+    expect(await positions()).toEqual(layout);
+    await direction.press("ArrowRight");
+    await next.click();
+  }
+  await expect(dialog.getByText(messages.orientation.result, { exact: true })).toBeVisible();
+});
+
+for (const level of [2, 3]) {
+  test(`Spatial Orientation Level ${level} opens directly with a fixed layout`, async ({ page, isMobile }) => {
+    if (!isMobile) await page.setViewportSize({ width: 820, height: 1180 });
+    await page.goto("/zh/test");
+    await page.getByRole("button", { name: zh.test.quest.practice, exact: true }).click();
+    await page.getByRole("button", { name: new RegExp(`^${zh.dimensions.spatial}`) }).click();
+    const hub = zh.test.gameHub;
+    const launch = page.getByRole("button", {
+      name: hub.playGame.replace("{game}", hub.spatialOrientation), exact: true,
+    });
+    await page.getByRole("listitem").filter({ has: launch })
+      .getByText(hub.level.replace("{level}", String(level)), { exact: true }).click();
+    await launch.click();
+    const dialog = page.getByRole("dialog", { name: hub.spatialOrientation });
+    const map = dialog.getByRole("img", { name: zh.test.orientation.map });
+    const positions = () => map.locator("span").evaluateAll(items => items.map(item => item.getAttribute("style")));
+    await expect(map.locator("span")).toHaveCount(level + 4);
+    const layout = await positions();
+    for (let i = 1; i <= 10; i++) {
+      await expect(dialog.getByRole("progressbar")).toHaveAttribute("value", String(i));
+      const direction = dialog.getByRole("slider");
+      await expect(direction).toHaveAttribute("aria-disabled", "false");
+      expect(await positions()).toEqual(layout);
+      await direction.press("ArrowLeft");
+      await dialog.getByRole("button", { name: zh.gameDetails.next, exact: true }).click();
+    }
+    await expect(dialog.getByText(zh.test.orientation.result, { exact: true })).toBeVisible();
+  });
+}
 
 test("London requires practice, counts illegal attempts and advances at the move limit", async ({ page }) => {
   const copy = messages.strategy.london;
