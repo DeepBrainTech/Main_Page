@@ -1,38 +1,39 @@
+import { readFileSync } from "node:fs";
+import type { EnglishReadingCourseUnit } from "../config/english-reading-writing/course";
 import { test, expect } from "./fixtures";
 import en from "../language/en.json";
 import zh from "../language/zh.json";
 
+const units: EnglishReadingCourseUnit[] = JSON.parse(readFileSync("../../backend/api/config/english_reading_course.json", "utf8"));
+
 for (const [locale, messages] of [["en", en], ["zh", zh]] as const) {
-  test(`${locale}: Pro mental math activation refreshes the badge and preserves the other course choice`, async ({ page }) => {
+  test(locale + ": Pro activation unlocks reading and retirement leaves no stale course card", async ({ page }) => {
     const home = messages.learning.home;
     const copy = home.unlockDialog;
     let selected: string | null = null;
-    await page.route("**/api/user/learning/mental-math/bundle-access", route => {
-      const active = selected === "mental_math";
-      return route.fulfill({ json: { data: {
-        bundle_unlocked: active, access_badge: active ? "pro" : "none", days_left: null, expires_at: null, diamonds: 0,
-      } } });
-    });
-    await page.route("**/api/user/learning/pro-course/mental_math", route => {
+    await page.route("**/english-reading-writing/course", route => route.fulfill({
+      json: units.map(unit => ({ ...unit, locked: !selected && unit.number !== 1 })),
+    }));
+    await page.route("**/api/user/learning/pro-course/english_reading_writing", route => {
       if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204 });
-      if (route.request().method() === "POST") selected = "mental_math";
+      if (route.request().method() === "POST") selected = "english_reading_writing";
       return route.fulfill({ json: { data: { available: !selected, selected } } });
     });
-    const url = `/${locale}/learning?course=mental_math&courseNotice=expired`;
+    await page.goto("/" + locale + "/learning?course=mental_math");
+    await expect(page.getByRole("heading", { name: home.englishReadingWritingCourseTitle })).toBeVisible();
+    await expect(page.getByText(/Mental Math Secrets|心算秘诀/)).toHaveCount(0);
+    const url = "/" + locale + "/learning/english-reading-writing?courseNotice=expired";
     await page.goto(url);
     const dialog = page.getByRole("dialog", { name: copy.title });
     await dialog.getByText(copy.proTitle).click();
-    await expect(dialog).toContainText(home.mentalMathCourseTitle);
+    await expect(dialog).toContainText(home.englishReadingWritingCourseTitle);
     expect(selected).toBeNull();
     await dialog.getByRole("button", { name: copy.proConfirm }).click();
     await expect(dialog).toBeHidden();
-    await expect(page.getByText(home.accessBadgePro, { exact: true }).first()).toBeVisible();
-    expect(selected).toBe("mental_math");
-
-    selected = "english_reading_writing";
+    expect(selected).toBe("english_reading_writing");
+    await expect(page.getByText(home.readingLocked, { exact: true })).toHaveCount(0);
     await page.goto(url);
-    await expect(dialog).toContainText(home.englishReadingWritingCourseTitle);
-    await expect(dialog.getByText(copy.proTitle)).toHaveCount(0);
-    await expect(dialog.getByText(copy.lifetimeTitle)).toBeVisible();
+    await expect(page.getByRole("heading", { name: home.englishReadingWritingCourseTitle })).toBeVisible();
+    await expect(dialog).toBeHidden();
   });
 }

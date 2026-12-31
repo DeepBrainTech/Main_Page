@@ -10,7 +10,6 @@ from sqlalchemy.orm import Session
 from config.learning_commerce import (
     ENGLISH_READING_COURSE_KEY,
     LEARNING_BUNDLE_COMMERCE,
-    MENTAL_MATH_COURSE_KEY,
     get_learning_bundle_commerce,
 )
 from models import User, UserCourseEntitlement
@@ -35,7 +34,7 @@ def _get_course_entitlement(
 
 
 def _pro_choice(user: User) -> str | None:
-    if user.pro_course_subscription_id == user.stripe_subscription_id:
+    if user.pro_course_key in LEARNING_BUNDLE_COMMERCE and user.pro_course_subscription_id == user.stripe_subscription_id:
         return user.pro_course_key
     return None
 
@@ -131,15 +130,6 @@ def _compute_bundle_access(
         "days_left": None,
         "expires_at": None,
     }
-
-
-async def get_mental_math_bundle_access(current_user: User, db: Session):
-    """Server-side Mental Math paid bundle + membership; drives learning UI."""
-    ent = _get_course_entitlement(db, current_user.id, MENTAL_MATH_COURSE_KEY)
-    data = _compute_bundle_access(current_user, ent, MENTAL_MATH_COURSE_KEY)
-    rewards = _get_or_create_rewards(db, current_user.id)
-    data["diamonds"] = rewards.diamonds
-    return APIResponse(success=True, message="ok", data=data)
 
 
 async def unlock_course_with_diamonds(

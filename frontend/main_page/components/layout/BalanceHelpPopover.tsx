@@ -16,8 +16,8 @@ interface BalanceHelpPopoverProps {
 
 export default function BalanceHelpPopover({ title, rows, rewardIconSrc, rewardIconAlt }: BalanceHelpPopoverProps) {
   return (
-    <div className="relative w-[320px] pt-1.5 font-app-body">
-      <div className="absolute left-1/2 top-[1px] z-10 -translate-x-1/2">
+    <div className="relative w-[320px] max-w-[calc(100vw-2rem)] pt-1.5 font-app-body">
+      <div className="absolute left-[var(--balance-arrow,50%)] top-[1px] z-10 -translate-x-1/2">
         <div className="h-3 w-3 -rotate-45 rounded-[2px] border-r border-t border-[#b9cfe5] bg-[#f8fbff]" />
       </div>
       <div className="w-full rounded-[9.6px] border border-[#b9cfe5] bg-[#f8fbff] px-5 py-4 shadow-[0_4px_12px_rgba(15,23,42,0.08)]">

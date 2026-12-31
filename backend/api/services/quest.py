@@ -1,15 +1,18 @@
 """Account-scoped Quest progress, score calculation and first-clear rewards."""
 
+from datetime import datetime
+
 from fastapi import HTTPException
 from sqlalchemy import case, func
 from sqlalchemy.orm import Session
 
 from config.cognitive import LEVEL_DIMENSIONS, MAX_STARS, SCORE_SCALE, SCORING_LEVELS, quest_scores
-from models import UserQuestProgress
+from models import User, UserQuestProgress
 from utils.notification_events import schedule_leaderboard_event
 from schemas import APIResponse
 from services.assets import lock_account
 from services.game_rewards import credit_first_clear
+from services.rewards import record_daily_activity
 
 
 def _progress(user_id: int, db: Session) -> list[UserQuestProgress]:
@@ -63,6 +66,7 @@ def complete_quest_level(user_id: int, level: int, stars: int, db: Session) -> A
             row = rows[level - 1]
             changed = stars > row.stars
             row.stars = max(row.stars, stars)
+        record_daily_activity(db, db.get(User, user_id), "last_quest_completed_at", datetime.utcnow())
         data = {**_state(rows), "coins": coins}
         if changed:
             schedule_leaderboard_event(db)

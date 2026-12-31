@@ -21,6 +21,10 @@ class User(Base):
     is_superuser = Column(Boolean, default=False)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    # Latest qualifying activity in UTC. Claims stay in the daily ledger.
+    last_game_completed_at = Column(DateTime, nullable=True)
+    last_learning_activity_at = Column(DateTime, nullable=True)
+    last_quest_completed_at = Column(DateTime, nullable=True)
     # Membership for portal (learning premium gate, etc.); persisted server-side.
     pro_course_key = Column(String(100), nullable=True)
     pro_course_subscription_id = Column(String(255), nullable=True)

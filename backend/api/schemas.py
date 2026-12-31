@@ -44,10 +44,6 @@ class CourseUnlockDiamondsBody(BaseModel):
     tier: Literal["three_month", "lifetime"]
 
 
-class MentalMathUnlockDiamondsBody(CourseUnlockDiamondsBody):
-    """Keep the existing Mental Math OpenAPI model name."""
-
-
 class LearningQuestionAttemptCreate(BaseModel):
     subject_key: str = Field(..., min_length=1, max_length=64)
     module_key: str = Field(..., min_length=1, max_length=64)
@@ -103,7 +99,6 @@ __all__ = [
     "GoogleTokenRequest",
     "SendVerificationCode",
     "ResetPassword",
-    "MentalMathUnlockDiamondsBody",
     "CourseUnlockDiamondsBody",
     "LearningQuestionAttemptCreate",
     "LearningTopicProgressReset",

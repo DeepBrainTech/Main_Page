@@ -89,7 +89,10 @@ class HintTicketTests(CommerceFixture):
         self.assertEqual(self.db.query(UserItemInventory).first().quantity, 3)
 
     def test_other_game_inventory_keeps_existing_behavior(self):
-        asyncio.run(redeem_item("learning_mental_math_making_whole", "learning-mental-math", self.user, self.db, uuid4()))
+        with patch.dict("services.inventory.SHOP_ITEMS", {
+            "sample_item": {"name": "Sample", "games": ["sample"], "cost": {"coins": 20}},
+        }):
+            asyncio.run(redeem_item("sample_item", "sample", self.user, self.db, uuid4()))
         self.assertEqual(self.db.query(UserItemInventory).first().quantity, 1)
 
     def test_failed_migration_retains_source_stock(self):

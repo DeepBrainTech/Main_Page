@@ -1,0 +1,41 @@
+.panel {
+  position: fixed;
+  inset: auto;
+  z-index: 40;
+  width: min(320px, 100vw - 32px);
+  margin: 0;
+  padding: 8px 0 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease, display 150ms allow-discrete, overlay 150ms allow-discrete;
+}
+
+.panel[data-open="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+[data-balance-open="true"] .panel[data-open="false"] {
+  transition: none;
+}
+
+@starting-style {
+  .panel[data-open="true"] {
+    opacity: 0;
+  }
+}
+
+@supports not selector(:popover-open) {
+  .panel[data-open="false"] {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    transition: none;
+  }
+}

@@ -1,7 +1,7 @@
 "use client";
 
-import LearningTab from "@/components/features/learning/LearningTab";
+import LearningCourseHome from "@/components/features/learning/LearningCourseHome";
 
 export default function LearningPage() {
-  return <LearningTab />;
+  return <LearningCourseHome />;
 }

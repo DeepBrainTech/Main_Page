@@ -4,9 +4,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/lib/i18n-navigation";
 import { type MembershipPlan } from "@/components/features/membership/MembershipPlans";
-import BalanceBadge from "@/components/layout/BalanceBadge";
-import CoinHelpPopover from "@/components/layout/CoinHelpPopover";
-import DiamondHelpPopover from "@/components/layout/DiamondHelpPopover";
+import HeaderBalances from "@/components/layout/HeaderBalances";
 import NotificationPanel from "@/components/layout/NotificationPanel";
 import { buildAppShellTabs, type AppShellTabItem } from "@/components/layout/appShellTabs";
 import type { AppTab } from "@/components/layout/appShellTypes";
@@ -78,46 +76,7 @@ export default function AppHeader({
         </Link>
 
         <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2 sm:gap-3 md:flex-none md:flex-nowrap xl:max-w-[759px]">
-          <div className="flex flex-wrap items-center justify-end gap-2 sm:flex-nowrap sm:gap-2 md:gap-3">
-            <div className="group relative">
-              <button type="button" className="rounded-full" aria-label={tHome("coins")}>
-                <BalanceBadge
-                  iconSrc="/dashboard/coin.svg"
-                  iconAlt={tHome("coins")}
-                  value={coins}
-                  variant="coin"
-                  highlight
-                  ready={!rewardsLoading}
-                />
-              </button>
-              <div className="pointer-events-none invisible absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 opacity-0 transition duration-200 group-hover:visible group-hover:opacity-100">
-                <CoinHelpPopover />
-              </div>
-            </div>
-            <div className="group relative">
-              <button type="button" className="rounded-full" aria-label={tHome("diamonds")}>
-                <BalanceBadge
-                  iconSrc="/dashboard/dimond.svg"
-                  iconAlt={tHome("diamonds")}
-                  value={diamonds}
-                  variant="diamond"
-                  highlight
-                  ready={!rewardsLoading}
-                />
-              </button>
-              <div className="pointer-events-none invisible absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 opacity-0 transition duration-200 group-hover:visible group-hover:opacity-100">
-                <DiamondHelpPopover />
-              </div>
-            </div>
-            <BalanceBadge
-              iconSrc="/dashboard/flower.svg"
-              iconAlt={tHome("flowers")}
-              value={flowers}
-              variant="flower"
-              highlight
-              ready={!rewardsLoading}
-            />
-          </div>
+          <HeaderBalances coins={coins} diamonds={diamonds} flowers={flowers} ready={!rewardsLoading} />
 
           <Link
             href="/shop"

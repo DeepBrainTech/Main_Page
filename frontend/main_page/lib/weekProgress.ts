@@ -42,10 +42,11 @@ export function getCurrentWeekProgress(
   signedDates: string[],
   weekdayLabels: string[],
   today = new Date(),
+  weekStart = getWeekStart(today),
 ): WeeklyProgressDay[] {
   const signedDateSet = new Set(signedDates);
   const todayKey = formatLocalDateKey(today);
-  const weekStart = getWeekStart(today);
+
 
   return Array.from({ length: 7 }, (_, index) => {
     const date = new Date(weekStart);

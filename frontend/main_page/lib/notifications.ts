@@ -109,6 +109,17 @@ function localizeNotificationContent(
 ): { title: string; message: string; messageParts: NotificationMessageParts | null } {
   const metadata = notification.metadata ?? {};
   const achievement = getAchievement(notification);
+  if (notification.type === "weekly_task_reward" && typeof metadata.diamonds === "number"
+      && typeof metadata.flowers === "number") {
+    return {
+      title: t("events.weeklyTasks.title"),
+      message: t("events.weeklyTasks.message", {
+        diamonds: metadata.diamonds, flowers: metadata.flowers,
+        diamondIcon: "[[asset:diamonds]]", flowerIcon: "[[asset:flowers]]",
+      }),
+      messageParts: null,
+    };
+  }
   if (notification.type === "game_level_reward" && typeof metadata.game_key === "string"
       && typeof metadata.level === "number" && typeof metadata.coins === "number") {
     const source = NOTIFICATION_SOURCE_LABELS[metadata.game_key.replace(/-/g, "")];
@@ -333,8 +344,7 @@ function getAchievement(notification: UserNotificationData) {
 
 function courseNotice(row: UserNotificationData, t: NotificationTranslateFn, locale: string, course: NotificationTranslateFn) {
   const data = row.metadata ?? {};
-  const english = data.course_key === "english_reading_writing";
-  if (!english && data.course_key !== "mental_math") return;
+  if (data.course_key !== "english_reading_writing") return;
   const purchase = row.type === "course_unlocked" || row.type === "course_renewed";
   const expired = row.type === "course_expired";
   if (!purchase && !expired && row.type !== "course_expiring") return;
@@ -343,13 +353,11 @@ function courseNotice(row: UserNotificationData, t: NotificationTranslateFn, loc
   if (!lifetime && !Number.isFinite(date.getTime())) return;
   const event = lifetime ? "lifetime" : row.type === "course_renewed" ? "renewed"
     : purchase ? "unlocked" : expired ? "expired" : data.stage === "1d" ? "lastDay" : "week";
-  const base = english ? "/learning/english-reading-writing" : "/learning";
   return {
-    href: base + (english ? (expired ? "?courseNotice=expired" : "") :
-      "?course=mental_math" + (expired ? "&courseNotice=expired" : "")),
+    href: "/learning/english-reading-writing" + (expired ? "?courseNotice=expired" : ""),
     title: t(`events.course.${event}.title`),
     message: t(`events.course.${event}.message`, {
-      course: course(english ? "englishReadingWritingCourseTitle" : "mentalMathCourseTitle"),
+      course: course("englishReadingWritingCourseTitle"),
       cost: Number(data.diamonds ?? 0), days: Number(data.duration_days ?? 0), diamond: "[[asset:diamonds]]",
       date: lifetime ? "" : new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(date),
     }),

@@ -24,7 +24,7 @@ async def create_assessment_session(
 
 @router.get("/assessments", response_model=APIResponse)
 async def list_assessment_sessions(
-    subject: str = Query("mental-math"),
+    subject: str = Query(..., min_length=1),
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
     current_user: User = Depends(get_current_active_user),
@@ -63,7 +63,7 @@ async def compare_assessment_sessions(
 
 @router.get("/assessments/history/trend", response_model=APIResponse)
 async def get_assessment_trend(
-    subject: str = Query("mental-math"),
+    subject: str = Query(..., min_length=1),
     limit: int = Query(20, ge=2, le=100),
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),

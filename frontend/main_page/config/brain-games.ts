@@ -2,7 +2,7 @@
  * 脑力训练游戏按维度分类配置
  * 现有游戏按 product.md 放入对应维度，先占位
  */
-import type { CognitiveDimensionKey } from "@/types/cognitive";
+import { COGNITIVE_DIMENSION_KEYS, type CognitiveDimensionKey } from "@/types/cognitive";
 import type { PortalLaunchKey } from "@/config/game-launch";
 
 export interface GameEntry {
@@ -15,6 +15,18 @@ export interface GameEntry {
   /** 为 true 时不使用封面图，仅占位背景（稍后补图时可删） */
   skipCover?: boolean;
 }
+
+// Remove a key here to restore its listing, ranking links and detail page.
+const HIDDEN_GAME_KEYS = new Set([
+  "stack_math_chess",
+  "recon_chess",
+  "soccer_chess",
+  "no-king-chess",
+  "dash-dot-simulator",
+  "sudoku",
+  "intercontinental-chess",
+  "mathchess",
+]);
 
 export const GAMES_BY_DIMENSION: Record<CognitiveDimensionKey, GameEntry[]> = {
   memory: [
@@ -78,3 +90,9 @@ export const GAMES_BY_DIMENSION: Record<CognitiveDimensionKey, GameEntry[]> = {
     },
   ],
 };
+
+for (const dimension of COGNITIVE_DIMENSION_KEYS) {
+  GAMES_BY_DIMENSION[dimension] = GAMES_BY_DIMENSION[dimension].filter(
+    (game) => !HIDDEN_GAME_KEYS.has(game.key)
+  );
+}

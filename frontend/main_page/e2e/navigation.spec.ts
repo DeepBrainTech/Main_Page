@@ -134,20 +134,23 @@ test("leaderboard tabs restore after refresh and browser Back", async ({ page })
 });
 
 test("game details preserve the source category with browser back", async ({ page }) => {
+  await page.route("**/api/games/likes", route => route.fulfill({ json: {
+    success: true, data: { likes: [{ game_key: "sudoku", like_count: 1000, liked_by_me: true }] },
+  } }));
   await page.goto("/en/braingames", { waitUntil: "domcontentloaded" });
   const allGames = page.getByRole("heading", { name: en.brainGames.categoryListing.all, exact: true });
   await expect(allGames).toBeVisible();
   await expect(page.getByRole("link", { name: en.brainGames.ribbon.learnMore, exact: true })).toHaveCount(1);
   await page.getByRole("button", { name: en.brainGames.categoryChip.logic, exact: true }).click();
   await expect(page).toHaveURL("/en/braingames?category=logic");
-  await page.getByRole("link", { name: en.dashboard.sudoku, exact: true }).click();
-  await expect(page).toHaveURL("/en/braingames/sudoku?category=logic");
-  const sudokuTitle = page.getByRole("heading", { name: en.dashboard.sudoku, level: 1, exact: true });
-  await expect(sudokuTitle).toBeVisible();
+  await page.getByRole("link", { name: en.dashboard.numberBlast, exact: true }).click();
+  await expect(page).toHaveURL("/en/braingames/number-blast?category=logic");
+  const gameTitle = page.getByRole("heading", { name: en.dashboard.numberBlast, level: 1, exact: true });
+  await expect(gameTitle).toBeVisible();
   await page.reload({ waitUntil: "domcontentloaded" });
-  await expect(page).toHaveURL("/en/braingames/sudoku?category=logic");
+  await expect(page).toHaveURL("/en/braingames/number-blast?category=logic");
   // The loading screen also has no back link. Wait for the detail page before going back.
-  await expect(sudokuTitle).toBeVisible();
+  await expect(gameTitle).toBeVisible();
   await expect(page.getByRole("link", { name: "Back to Games", exact: true })).toHaveCount(0);
   await page.goBack({ waitUntil: "domcontentloaded" });
   await expect(page).toHaveURL("/en/braingames?category=logic");
@@ -155,6 +158,10 @@ test("game details preserve the source category with browser back", async ({ pag
   await page.getByRole("button", { name: en.brainGames.categoryChip.logic, pressed: true }).click();
   await expect(page).toHaveURL("/en/braingames");
   await expect(allGames).toBeVisible();
+  for (const key of ["stack_math_chess", "recon_chess", "soccer_chess", "no-king-chess",
+    "dash-dot-simulator", "sudoku", "intercontinental-chess", "mathchess"]) {
+    await expect(page.locator('a[href*="/braingames/' + key + '"]')).toHaveCount(0);
+  }
 });
 
 test("global settings close when browser Back changes the page", async ({ page }) => {

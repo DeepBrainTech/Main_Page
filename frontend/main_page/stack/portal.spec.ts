@@ -26,6 +26,9 @@ test("real session, Quest first clear, live ranks, account pages and logout surv
     return (await response.json()).data;
   };
   const before = await get("user/assets");
+  expect((await get("user/rewards")).daily_progress).toMatchObject({
+    "daily-1": 0, "daily-learning": 0, "daily-test": 0, "daily-bonus": 0,
+  });
   await page.locator('[data-world="1"]').click();
   await page.getByRole("button", { name: /^Level 1 / }).click();
   const dialog = page.getByRole("dialog");
@@ -45,6 +48,14 @@ test("real session, Quest first clear, live ranks, account pages and logout surv
   await expect(page.getByRole("button", { name: /^Level 2 / })).toBeEnabled();
   expect((await get("user/quest/progress")).progress).toEqual(data.progress);
   expect((await get("user/assets")).coins).toBe(before.coins + data.coins);
+  expect((await get("user/rewards")).daily_progress).toMatchObject({
+    "daily-1": 0, "daily-learning": 0, "daily-test": 1, "daily-bonus": 0,
+  });
+  const opened = await page.request.post(api + "/api/games/play-record", { data: { game_key: "sudoku" } });
+  expect(opened.ok()).toBeTruthy();
+  expect((await get("user/rewards")).daily_progress).toMatchObject({
+    "daily-1": 1, "daily-learning": 0, "daily-test": 1, "daily-bonus": 0,
+  });
 
   await page.goto("/en/leaderboard", { waitUntil: "domcontentloaded" });
   await expect(page.locator("main").getByText("browser", { exact: true }).first()).toBeVisible();

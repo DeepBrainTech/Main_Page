@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { DAILY_TASKS, MONTHLY_TASK, type TaskConfig } from "@/config/tasks";
+import { DAILY_TASKS, DAILY_BONUS, type TaskConfig } from "@/config/tasks";
 import {
   dashboardCardClass,
   dashboardPairedCardPadding,
@@ -15,11 +15,9 @@ import {
 } from "@/components/features/dashboard/dashboardCardStyles";
 
 interface TaskListProps {
+  weeklyCompleted: number;
   dailyProgress: Record<string, number>;
-  monthlyProgress: { count: number; month: string };
-  monthlyTarget: number;
   taskClaimedToday: Set<string>;
-  monthlyClaimed: boolean;
   onClaimTask: (taskId: string) => Promise<void>;
 }
 
@@ -51,9 +49,6 @@ function TaskRow({
     }
   };
 
-  const rewardValue = task.rewardCoins ?? task.rewardDiamonds ?? 0;
-  const isCoinReward = (task.rewardCoins ?? 0) > 0;
-  const rewardIcon = isCoinReward ? "/dashboard/coin.svg" : "/dashboard/dimond.svg";
   const rewardBg = done ? "bg-[#22C55E]" : "bg-[#E45C44]";
   const statusBorder = done ? "border-green-400" : "border-transparent";
   const statusBg = done ? "bg-emerald-100" : "bg-[#EDF4FC]";
@@ -87,14 +82,14 @@ function TaskRow({
         <div className="ml-auto flex shrink-0 items-center gap-[clamp(0.25rem,0.8vw,0.5rem)]">
           <div className={`inline-flex items-center justify-center gap-1 rounded-full px-[clamp(0.5rem,1vw,0.75rem)] py-[clamp(0.22rem,0.6vw,0.4rem)] ${rewardBg}`}>
             <Image
-              src={rewardIcon}
+              src="/dashboard/coin.svg"
               alt="reward"
               width={14}
               height={14}
               className="h-[clamp(0.68rem,1vw,0.88rem)] w-[clamp(0.68rem,1vw,0.88rem)]"
             />
             <span className="text-center font-app-body text-[clamp(0.72rem,0.95vw,0.95rem)] font-medium leading-[1] text-white">
-              {rewardValue}
+              {task.rewardCoins}
             </span>
           </div>
 
@@ -115,42 +110,21 @@ function TaskRow({
   );
 }
 
-function getMonthDateRange(): string {
-  const now = new Date();
-  const month = now.getMonth() + 1;
-  const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  return `${month}.1-${month}.${lastDay}`;
-}
-
 export default function TaskList({
+  weeklyCompleted,
   dailyProgress,
-  monthlyProgress,
-  monthlyTarget,
   taskClaimedToday,
-  monthlyClaimed,
   onClaimTask,
 }: TaskListProps) {
   const tTasks = useTranslations("tasks");
-  const thisMonth = new Date().toISOString().slice(0, 7);
-  const monthlyCount = monthlyProgress.month === thisMonth ? monthlyProgress.count : 0;
-  const monthDateRange = getMonthDateRange();
-
-  const dailyDoneCount = DAILY_TASKS.filter((task) => {
-    const current = dailyProgress[task.id] ?? 0;
-    const target = task.targetCount ?? 1;
-    return target > 0 && current >= target;
-  }).length;
-
-  const monthlyDone = monthlyCount >= monthlyTarget ? 1 : 0;
-  const totalCompleted = dailyDoneCount + monthlyDone;
-  const totalGoals = DAILY_TASKS.length + 1;
+  const dailyDoneCount = DAILY_TASKS.filter((task) => (dailyProgress[task.id] ?? 0) >= 1).length;
 
   return (
     <div className={`${dashboardCardClass} flex w-full flex-col ${dashboardPairedCardPadding}`}>
       <div className={dashboardSectionHeaderBlockClass}>
         <h3 className={dashboardSectionTitleClass}>{tTasks("title")}</h3>
         <span className={dashboardSectionStatusBadgeClass}>
-          {tTasks("completionProgress", { completed: totalCompleted, total: totalGoals })}
+          {tTasks("completionProgress", { completed: dailyDoneCount, total: DAILY_TASKS.length })}
         </span>
       </div>
 
@@ -160,44 +134,27 @@ export default function TaskList({
         </div>
       </div>
 
-      <div className="flex w-full flex-col gap-[clamp(0.8rem,1.6vw,1.5rem)]">
-        <div className="flex w-full flex-col gap-[clamp(0.6rem,1.2vw,1.25rem)]">
-          <div className="flex w-full flex-col gap-[clamp(0.4rem,0.9vw,0.75rem)]">
-            {DAILY_TASKS.map((task) => {
-              const current = dailyProgress[task.id] ?? 0;
-              const target = task.targetCount ?? 1;
-              const done = target > 0 ? current >= target : false;
-              const claimed = taskClaimedToday.has(task.id);
-              return (
-                <TaskRow
-                  key={task.id}
-                  task={task}
-                  current={current}
-                  target={target}
-                  done={done}
-                  claimed={claimed}
-                  onClaim={() => onClaimTask(task.id)}
-                />
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="flex w-full flex-col gap-[clamp(0.6rem,1.2vw,1.25rem)]">
-          <div className={dashboardSectionSubtitleClass}>
-            {tTasks("monthlyGoals")} ({monthlyDone}/1){" "}
-            <span className="font-medium text-[clamp(0.62rem,0.85vw,0.8rem)] text-sky-700/70">{monthDateRange}</span>
-          </div>
-          <div className="flex w-full flex-col gap-[clamp(0.4rem,0.9vw,0.75rem)]">
+      <div className="flex w-full flex-col gap-[clamp(0.4rem,0.9vw,0.75rem)]">
+        {[...DAILY_TASKS, DAILY_BONUS].map((task) => {
+          const bonus = task.id === DAILY_BONUS.id;
+          const current = bonus ? dailyDoneCount : dailyProgress[task.id] ?? 0;
+          const target = bonus ? DAILY_TASKS.length : 1;
+          return (
             <TaskRow
-              task={MONTHLY_TASK}
-              current={monthlyCount}
-              target={monthlyTarget}
-              done={monthlyDone === 1}
-              claimed={monthlyClaimed}
-              onClaim={() => onClaimTask("monthly-1")}
+              key={task.id}
+              task={task}
+              current={current}
+              target={target}
+              done={current >= target}
+              claimed={taskClaimedToday.has(task.id)}
+              onClaim={() => onClaimTask(task.id)}
             />
-          </div>
+          );
+        })}
+      </div>
+      <div className={`mt-4 ${dashboardSectionSubtitleRowClass}`}>
+        <div className={dashboardSectionSubtitleClass}>
+          {tTasks("weeklyTitle")} ({weeklyCompleted}/7)
         </div>
       </div>
     </div>

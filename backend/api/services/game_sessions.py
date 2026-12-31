@@ -17,7 +17,7 @@ from services.avatars import avatar_url
 from services.game_activity import (
     _total_flowers_for_user,
     increment_daily_play,
-    record_first_play,
+    record_game_open,
     record_play_stats,
 )
 
@@ -98,7 +98,7 @@ def _issue_game_token_response(
         tz = (user_timezone or "").strip() or DEFAULT_TZ
         increment_daily_play(db, current_user.id, game_key, _today_in_tz(tz))
 
-    record_first_play(db, current_user.id, game_key)
+    record_game_open(db, current_user, game_key)
     token, expires_in = create_game_token(game_key, _user_token_claims(current_user, game_key))
     _, reward_status, flowers_awarded = record_play_stats(db, current_user, game_key)
     db.commit()

@@ -11,6 +11,8 @@ from sqlalchemy.orm import Session, defer
 
 from config.english_reading_writing import COURSE_UNITS
 from db_models.reading import ReadingProgress
+from db_models.accounts import User
+from services.rewards import record_daily_activity
 
 LESSONS = {lesson["number"]: lesson for unit in COURSE_UNITS for lesson in unit["lessons"]}
 Path = Literal["A", "B"]
@@ -186,6 +188,7 @@ def change(db: Session, user_id, number, body):
             check_completion(lesson, path, body.snapshot, row.grades.get(path, {}),
                              skip=learning_skip_enabled())
             row.completed = [*row.completed, path]
+            record_daily_activity(db, db.get(User, user_id), "last_learning_activity_at", datetime.utcnow())
             row.active = None
         row.sessions = {**row.sessions, path: body.snapshot.model_dump()}
     row.preferred = path

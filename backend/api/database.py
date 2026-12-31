@@ -36,6 +36,7 @@ def get_db(request: Request):
     获取数据库会话（依赖注入）
     """
     db = SessionLocal()
+    db.info["user_timezone"] = request.headers.get("X-User-Timezone", "").strip()
     # Nested routers can expose only a partial path. Identify the handler
     # without recording any request parameters.
     endpoint = request.scope.get("endpoint")

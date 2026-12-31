@@ -1,7 +1,8 @@
 """HTTP, database locking and event delivery checks for portal_stack.py."""
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import datetime, timedelta
+from pathlib import Path
 import os
 from threading import Barrier
 import unittest
@@ -11,7 +12,7 @@ import httpx
 from fastapi import HTTPException
 from sqlalchemy import text
 from database import SessionLocal
-from models import AssetTransaction, MembershipRewardGrant, UserRewards, StripeCheckoutFulfillment, UserGamePlayByDay
+from models import UserTaskClaim, UserNotification, AssetTransaction, MembershipRewardGrant, UserRewards, StripeCheckoutFulfillment, User
 from services import rewards
 from services.assets import lock_account
 from services.membership_rewards import grant_trial_rewards, release_due_rewards
@@ -51,14 +52,40 @@ class StackTests(unittest.TestCase):
         self.api = self.enterContext(httpx.Client(base_url=os.environ["PORTAL_TEST_API"] + "/api/",
                                                   cookies=cookies, timeout=10, trust_env=False))
 
+    def test_retired_course_cleanup_is_scoped_and_repeatable(self):
+        from models import UserLearningStudyTime, UserCourseEntitlement
+
+        path = Path(__file__).resolve().parents[1] / "maintenance" / "retire_legacy_mental_math.sql"
+        sql = path.read_text(encoding="utf-8").split("BEGIN;", 1)[1].split("COMMIT;", 1)[0]
+        with SessionLocal() as db:
+            self.assertEqual(db.get_bind().url.database, "portal_test")
+            for course in ("english_reading_writing", "mental_math"):
+                db.add(UserLearningStudyTime(user_id=self.uid, subject_key=course, total_seconds=45))
+                db.add(UserCourseEntitlement(user_id=self.uid, course_key=course, diamond_tier="lifetime"))
+            db.get(User, self.uid).pro_course_key = "mental_math"
+            db.flush()
+            for _ in range(2):
+                db.connection().exec_driver_sql(sql)
+            db.expire_all()
+            self.assertIsNone(db.get(User, self.uid).pro_course_key)
+            remaining = db.query(UserLearningStudyTime).filter_by(user_id=self.uid).one()
+            self.assertEqual((remaining.subject_key, remaining.total_seconds), ("english_reading_writing", 45))
+            access = db.query(UserCourseEntitlement).filter_by(user_id=self.uid).one()
+            self.assertEqual(access.course_key, "english_reading_writing")
+
     def test_concurrent_pro_courses_share_one_slot(self):
+        from config.learning_commerce import LEARNING_BUNDLE_COMMERCE
+        from unittest.mock import patch
+        self.enterContext(patch.dict(LEARNING_BUNDLE_COMMERCE, {
+            "other": LEARNING_BUNDLE_COMMERCE["english_reading_writing"],
+        }))
         with SessionLocal() as db:
             db.execute(text("UPDATE users SET membership_plan='pro', stripe_subscription_id='sub_pro' WHERE id=:uid"),
                        {"uid": self.uid})
             db.commit()
         prefix = "user/learning/pro-course/"
         results = concurrent(*[lambda key=key: self.api.post(prefix + key)
-                               for key in ("mental_math", "english_reading_writing")])
+                               for key in ("other", "english_reading_writing")])
         self.assertEqual(sorted(response.status_code for response in results), [200, 409])
         winner = next(response.json()["data"]["selected"] for response in results if response.status_code == 200)
         self.assertEqual(self.api.post(prefix + winner).status_code, 200)
@@ -123,6 +150,30 @@ class StackTests(unittest.TestCase):
         with SessionLocal() as db:
             self.assertEqual(db.query(AssetTransaction).filter_by(user_id=self.uid).count(), 1)
 
+    def test_weekly_bonus_concurrent_last_activity_without_check_in(self):
+        now = datetime.utcnow()
+        with SessionLocal() as db:
+            user = db.get(User, self.uid)
+            user.last_learning_activity_at = user.last_game_completed_at = now
+            db.add_all([
+                UserTaskClaim(user_id=self.uid, task_id="daily-complete",
+                              claimed_date=(now.date() - timedelta(days=i)).isoformat())
+                for i in range(1, 7)
+            ])
+            db.commit()
+        responses = concurrent(
+            lambda: self.api.post("user/quest/levels/1/complete", json={"stars": 2}),
+            lambda: self.api.post("user/quest/levels/1/complete", json={"stars": 2}),
+        )
+        for response in responses:
+            response.raise_for_status()
+        state = self.api.get("user/rewards").raise_for_status().json()["data"]
+        self.assertEqual(state["weekly_completed"], 7)
+        self.assertEqual((state["diamonds"], state["flowers"]), (30, 3))
+        with SessionLocal() as db:
+            self.assertEqual(db.query(UserNotification).filter_by(user_id=self.uid, type="weekly_task_reward").count(), 1)
+            self.assertEqual(db.query(AssetTransaction).filter_by(user_id=self.uid, source="task:weekly").count(), 1)
+
     def test_concurrent_quest_and_check_in(self):
         for path, body in (("user/check-in", {}), ("user/quest/levels/1/complete", {"stars": 2})):
             results = concurrent(*[lambda: self.api.post(path, json=body)] * 4)
@@ -161,13 +212,12 @@ class StackTests(unittest.TestCase):
 
     def test_concurrent_daily_claim(self):
         with SessionLocal() as db:
-            db.add(UserGamePlayByDay(user_id=self.uid, play_date=rewards._today_in_tz("UTC"),
-                                     game_mode=rewards.GAME_MODE_DAILY_1, count=1))
+            db.get(User, self.uid).last_game_completed_at = datetime.utcnow()
             db.commit()
         results = concurrent(*[lambda: self.api.post("user/tasks/claim?task_id=daily-1",
                               headers={"X-User-Timezone": "UTC"})] * 4)
         self.assertEqual(sorted(r.status_code for r in results), [200, 400, 400, 400])
-        self.assertEqual(self.api.get("user/assets").json()["data"]["coins"], rewards.DAILY_TASK_COINS)
+        self.assertEqual(self.api.get("user/assets").json()["data"]["coins"], rewards.DAILY_TASK_COINS["daily-1"])
 
     def test_two_paid_sessions_share_one_annual_bonus(self):
         def fulfill():

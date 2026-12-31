@@ -113,11 +113,7 @@ export const test = base.extend<{ api: ApiState; waitForPageRequests: () => Prom
       if (pathname.startsWith("/api/user/learning/pro-course/") && request.method() === "GET") {
         return respond({ available: false, selected: null });
       }
-      if (pathname === "/api/user/learning/mental-math/bundle-access") return respond({
-        bundle_unlocked: false, access_badge: "none", days_left: null, expires_at: null, diamonds: 0,
-      });
       if (pathname === "/api/user/learning/english-reading-writing/progress") return route.fulfill({ json: [] });
-      if (pathname === "/api/user/learning/progress/module") return respond({ topics: [], practice_report_topic_keys: [] });
       if (pathname === "/api/user/learning/study-time") return respond({ total_seconds: 0, total_hours: 0, last_recorded_at: null });
 
       unexpected.push(`${request.method()} ${pathname}`);

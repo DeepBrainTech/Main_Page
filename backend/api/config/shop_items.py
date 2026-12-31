@@ -1,8 +1,6 @@
 """
 商店道具配置。
 
-Mental Math bundle diamond unlock is in learning_commerce.py (not this catalog).
-
 约定：
 - `games` 为可使用该道具的游戏模式列表；
 - 包含 `"all"` 表示全游戏可用；
@@ -134,31 +132,6 @@ SHOP_ITEMS: dict[str, dict[str, Any]] = {
         "games": ["chessmater"],
         "cost": {"coins": 1900, "diamonds": 0, "flowers": 0},
         "grants": {"chess_mater_reply": 3, "chess_mater_undo": 2, "chess_mater_antigravity": 1},
-    },
-    "learning_mental_math_making_whole": {
-        "name": "learning_mental_math_making_whole",
-        "games": ["learning-mental-math"],
-        "cost": {"coins": 20, "diamonds": 0, "flowers": 0},
-    },
-    "learning_mental_math_break_into_parts": {
-        "name": "learning_mental_math_break_into_parts",
-        "games": ["learning-mental-math"],
-        "cost": {"coins": 20, "diamonds": 0, "flowers": 0},
-    },
-    "learning_mental_math_rearrange": {
-        "name": "learning_mental_math_rearrange",
-        "games": ["learning-mental-math"],
-        "cost": {"coins": 20, "diamonds": 0, "flowers": 0},
-    },
-    "learning_mental_math_round_and_adjust": {
-        "name": "learning_mental_math_round_and_adjust",
-        "games": ["learning-mental-math"],
-        "cost": {"coins": 20, "diamonds": 0, "flowers": 0},
-    },
-    "learning_mental_math_left_to_right_flow": {
-        "name": "learning_mental_math_left_to_right_flow",
-        "games": ["learning-mental-math"],
-        "cost": {"coins": 20, "diamonds": 0, "flowers": 0},
     },
 }
 

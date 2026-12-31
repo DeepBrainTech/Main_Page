@@ -18,7 +18,7 @@ export function useNotificationToasts(panelOpen: boolean) {
     if (previousId === null || panelOpenRef.current) return;
 
     const incoming = items
-      .filter((item) => item.id > previousId && item.unread)
+      .filter((item) => item.id > previousId && item.unread && item.type !== "weekly_task_reward")
       .sort((a, b) => a.id - b.id);
     if (incoming.length > 0) setQueue((current) => [...current, ...incoming]);
   }, []);

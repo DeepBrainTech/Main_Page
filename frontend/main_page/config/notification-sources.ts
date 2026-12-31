@@ -7,6 +7,4 @@ export const NOTIFICATION_SOURCE_LABELS: Record<string, string> = {
   onlinechess: "onlineChess",
   numberblast: "numberBlast",
   sudoku: "sudoku",
-  learningmentalmath: "mentalMath",
-  mentalmath: "mentalMath",
 };

@@ -9,11 +9,14 @@ from models import User, UserGamePlayByDay, UserGamePlayed, UserGameReward
 from schemas import APIResponse, GamePlayRecordIn
 from services.assets import get_asset_balances as _get_asset_balances
 from services.assets import lock_account
+from services.rewards import record_daily_activity
 
 
-def record_first_play(db: Session, user_id: int, game_key: str) -> bool:
-    """Insert first-play row if missing; flush only. Caller commits. Returns True if inserted."""
+def record_game_open(db: Session, user: User, game_key: str) -> bool:
+    """Complete the daily goal on every launch and count distinct games separately."""
+    user_id = user.id
     lock_account(db, user_id)
+    record_daily_activity(db, user, "last_game_completed_at", datetime.utcnow())
     existing = (
         db.query(UserGamePlayed)
         .filter(
@@ -115,13 +118,13 @@ def _total_flowers_for_user(db: Session, user_id: int) -> int:
 
 
 async def record_game_played(body: GamePlayRecordIn, current_user: User, db: Session):
-    """Record that the user opened a game from the portal (distinct games only; independent of rewards)."""
+    """Record that the user opened a game from the portal."""
     if body.game_key not in SUPPORTED_GAME_KEYS:
         return APIResponse(
             success=False, message="invalid_game_key", data={"game_key": body.game_key}
         )
 
-    is_new = record_first_play(db, current_user.id, body.game_key)
+    is_new = record_game_open(db, current_user, body.game_key)
     db.commit()
     total = (
         db.query(UserGamePlayed)
@@ -140,7 +143,7 @@ async def record_game_played(body: GamePlayRecordIn, current_user: User, db: Ses
 
 
 async def track_sudoku_play(current_user: User, db: Session):
-    record_first_play(db, current_user.id, "sudoku")
+    record_game_open(db, current_user, "sudoku")
     _, reward_status, flowers_awarded = record_play_stats(db, current_user, "sudoku")
     db.commit()
     total_flowers = _total_flowers_for_user(db, current_user.id)

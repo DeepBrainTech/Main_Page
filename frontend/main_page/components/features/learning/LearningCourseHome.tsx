@@ -11,15 +11,7 @@ import StudyTools from "./StudyTools";
 import { LEARNING_CATEGORIES, LEARNING_COURSES } from "@/config/learningCourses";
 import { useUrlFilter } from "@/hooks/useUrlFilter";
 
-type LearningCourseHomeProps = {
-  progress: number;
-  completedLessons: number;
-  totalLessons: number;
-  hasStarted: boolean;
-  onOpenCourse: () => void;
-};
-
-export default function LearningCourseHome({ onOpenCourse, ...progress }: LearningCourseHomeProps) {
+export default function LearningCourseHome() {
   const t = useTranslations("learning.home");
   const [category, setCategory] = useUrlFilter("category", LEARNING_CATEGORIES, "all");
   const { savedCourses, toggleSaved } = useSavedCourses();
@@ -60,12 +52,10 @@ export default function LearningCourseHome({ onOpenCourse, ...progress }: Learni
               saved: savedCourses.includes(course.id),
               onToggleSaved: () => toggleSaved(course.id),
             };
-            return "href" in course ? (
+            return (
               <CourseCard key={course.id} {...cardProps} progress={Math.round(100 * reading.completed.length / course.totalLessons)}
                 completedLessons={reading.completed.length} totalLessons={course.totalLessons}
                 hasStarted={Boolean(reading.last)} href={course.href} />
-            ) : (
-              <CourseCard key={course.id} {...cardProps} {...progress} onStart={onOpenCourse} />
             );
           })}
           {courses.length === 0 ? (

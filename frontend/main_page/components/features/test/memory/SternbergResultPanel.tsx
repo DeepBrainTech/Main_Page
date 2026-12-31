@@ -34,15 +34,15 @@ export default function SternbergResultPanel({
   const format = useFormatter();
   const nextLevel = STERNBERG_LEVELS.find((option) => option !== level && !results[option]?.valid);
   const formattedTime = (value: number) => format.number(value, { maximumFractionDigits: 0 });
-  const typical = result.typicalRt === null
+  const average = result.meanRt === null
     ? t("sternbergUnavailable")
-    : t("sternbergMs", { value: formattedTime(result.typicalRt) });
+    : t("sternbergMs", { value: formattedTime(result.meanRt) });
 
 
   const summary = [
     [t("sternbergAccuracyLabel"), format.number(result.accuracy / 100, { style: "percent" })],
     [t("sternbergIncorrect"), TRIAL_COUNT - result.correct],
-    [t("sternbergTypicalRt"), typical],
+    [t("sternbergAverageRt"), average],
   ];
   const details = [
     [t("sternbergCorrect"), t("sternbergOutOf", { correct: result.correct, total: TRIAL_COUNT })],
@@ -50,7 +50,7 @@ export default function SternbergResultPanel({
     [t("sternbergMisses"), result.misses],
     [t("sternbergFalseAlarms"), result.falseAlarms],
     [t("sternbergFalseAlarmRate"), format.number(result.falseAlarmRate, { style: "percent" })],
-    [t("sternbergTypicalRt"), typical],
+    [t("sternbergAverageRt"), average],
   ];
 
   return (

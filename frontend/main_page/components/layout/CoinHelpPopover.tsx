@@ -12,10 +12,11 @@ export default function CoinHelpPopover() {
       rewardIconSrc="/dashboard/coin.svg"
       rewardIconAlt="Coins"
       rows={[
-        { label: tNav("coinHelpDailyTasks") },
+        { label: tNav("coinHelpDailyTasks"), value: 800 },
         { label: tNav("coinHelpDailyCheckIn"), value: 200 },
         { label: tNav("coinHelpSevenDayStreak"), value: 1000 },
-        { label: tNav("coinHelpGameBadges") },
+        { label: tNav("coinHelpGameLevels") },
+        { label: tNav("coinHelpMembershipRewards") },
         { label: tNav("coinHelpBuyInShop") },
       ]}
     />

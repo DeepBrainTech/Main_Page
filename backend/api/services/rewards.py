@@ -1,28 +1,25 @@
 """rewards business logic."""
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
-from fastapi import HTTPException, status
-from sqlalchemy import func
+from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from config.rewards import (
     CHECK_IN_COINS,
     DAILY_TASK_COINS,
-    GAME_MODE_DAILY_1,
-    GAME_MODE_DAILY_2,
-    GAME_MODE_MONTHLY,
-    MONTHLY_TARGET,
-    MONTHLY_TASK_DIAMONDS,
     MEMBERSHIP_REWARDS,
+    WEEKLY_TASK_DAYS,
+    WEEKLY_TASK_REWARD,
     STREAK_DAYS,
     STREAK_DIAMONDS,
     STREAK_TOTAL_COINS,
 )
 from lib.dates import DEFAULT_TZ
-from lib.dates import month_in_tz as _this_month_in_tz
+from lib.dates import timezone_for
 from lib.dates import today_in_tz as _today_in_tz
-from models import User, UserCheckIn, UserGamePlayByDay, UserGamePlayed, UserTaskClaim
+from models import User, UserCheckIn, UserGamePlayed, UserNotification, UserTaskClaim
+from utils.notification_events import schedule_notification_event
 from schemas import APIResponse
 from services.assets import balances as _balances_dict
 from services.assets import credit_assets, lock_account
@@ -85,69 +82,94 @@ def earned_coins(user: User, coins: int) -> int:
     return coins + earned_coin_bonus(_active_membership_bonus_plan(user), coins)
 
 
-def _daily_progress_from_games(db: Session, user_id: int, today_iso: str) -> dict:
-    """Daily progress from games."""
-    out = {}
-    for mode, task_id in [
-        (GAME_MODE_DAILY_1, "daily-1"),
-        (GAME_MODE_DAILY_2, "daily-2"),
-    ]:
-        r = (
-            db.query(UserGamePlayByDay)
-            .filter(
-                UserGamePlayByDay.user_id == user_id,
-                UserGamePlayByDay.game_mode == mode,
-                UserGamePlayByDay.play_date == today_iso,
-            )
-            .first()
-        )
-        out[task_id] = r.count if r else 0
-    return out
+def _daily_progress(user: User, today: str, tz: str) -> dict[str, int]:
+    zone = timezone_for(tz)
+
+    def completed(at: datetime | None) -> int:
+        if at is None:
+            return 0
+        local_day = at.replace(tzinfo=timezone.utc).astimezone(zone).date()
+        return int(local_day.isoformat() == today)
+
+    progress = {
+        "daily-1": completed(user.last_game_completed_at),
+        "daily-learning": completed(user.last_learning_activity_at),
+        "daily-test": completed(user.last_quest_completed_at),
+    }
+    progress["daily-bonus"] = int(all(progress.values()))
+    return progress
 
 
-def _monthly_progress_from_games(db: Session, user_id: int, month_ym: str) -> int:
-    """Monthly progress from games."""
-    row = (
-        db.query(func.coalesce(func.sum(UserGamePlayByDay.count), 0))
-        .filter(
-            UserGamePlayByDay.user_id == user_id,
-            UserGamePlayByDay.game_mode == GAME_MODE_MONTHLY,
-            UserGamePlayByDay.play_date.like(f"{month_ym}-%"),
-        )
-        .scalar()
-    )
-    return int(row) if row is not None else 0
+# Automatic task receipts use the existing unique (user, task, local day) ledger.
+_DAILY_COMPLETE = "daily-complete"
+_WEEKLY_COMPLETE = "weekly-complete"
+
+
+def _weekly_progress(db: Session, user_id: int, today: date) -> tuple[int, bool]:
+    rows = db.query(UserTaskClaim.claimed_date, UserTaskClaim.task_id).filter(
+        UserTaskClaim.user_id == user_id,
+        UserTaskClaim.task_id.in_((_DAILY_COMPLETE, _WEEKLY_COMPLETE)),
+        UserTaskClaim.claimed_date.between(
+            (today - timedelta(days=WEEKLY_TASK_DAYS - 1)).isoformat(), today.isoformat()
+        ),
+    ).all()
+    receipts = {day: task for day, task in rows}
+    done = today.isoformat() in receipts
+    count = 0
+    for offset in range(0 if done else 1, WEEKLY_TASK_DAYS):
+        task = receipts.get((today - timedelta(days=offset)).isoformat())
+        if task == _WEEKLY_COMPLETE:
+            return (WEEKLY_TASK_DAYS if offset == 0 else count), done
+        if task is None:
+            break
+        count += 1
+    return count, done
+
+
+def record_daily_activity(db: Session, user: User, field: str, now: datetime):
+    """Record the last qualifying action and settle the week under the account lock."""
+    lock_account(db, user.id)
+    db.refresh(user, ["last_game_completed_at", "last_learning_activity_at", "last_quest_completed_at"])
+    setattr(user, field, now)
+    tz = db.info.get("user_timezone") or DEFAULT_TZ
+    today = now.replace(tzinfo=timezone.utc).astimezone(timezone_for(tz)).date()
+    if not _daily_progress(user, today.isoformat(), tz)["daily-bonus"]:
+        return
+    prior, done = _weekly_progress(db, user.id, today)
+    if done:
+        return
+    milestone = prior + 1 == WEEKLY_TASK_DAYS
+    db.add(UserTaskClaim(user_id=user.id, claimed_date=today.isoformat(),
+                         task_id=_WEEKLY_COMPLETE if milestone else _DAILY_COMPLETE))
+    db.flush()
+    if not milestone:
+        return
+    credit_assets(db, user.id, WEEKLY_TASK_REWARD, source="task:weekly", request_id=today.isoformat())
+    db.add(UserNotification(
+        user_id=user.id, type="weekly_task_reward", icon="achievement",
+        title="Weekly bonus received", message="You completed all daily goals 7 days in a row.",
+        source="task:weekly", source_event_id=f"weekly-tasks:{user.id}:{today}",
+        notification_metadata={**WEEKLY_TASK_REWARD, "completed_date": today.isoformat()},
+    ))
+    schedule_notification_event(db, user.id)
 
 
 def _task_claimed_today(db: Session, user_id: int, today_iso: str) -> list[str]:
     rows = (
         db.query(UserTaskClaim.task_id)
         .filter(
-            UserTaskClaim.user_id == user_id, UserTaskClaim.claimed_date == today_iso
+            UserTaskClaim.user_id == user_id, UserTaskClaim.claimed_date == today_iso,
+            UserTaskClaim.task_id.notin_((_DAILY_COMPLETE, _WEEKLY_COMPLETE)),
         )
         .all()
     )
     return [r[0] for r in rows]
 
 
-def _monthly_claimed(db: Session, user_id: int, month_ym: str) -> bool:
-    return (
-        db.query(UserTaskClaim)
-        .filter(
-            UserTaskClaim.user_id == user_id,
-            UserTaskClaim.task_id == "monthly-1",
-            UserTaskClaim.claimed_date == month_ym,
-        )
-        .first()
-        is not None
-    )
-
-
 async def get_rewards(current_user: User, db: Session, x_user_timezone: str | None):
     """Get rewards."""
     tz = (x_user_timezone or "").strip() or DEFAULT_TZ
     today_iso = _today_in_tz(tz)
-    month_ym = _this_month_in_tz(tz)
 
     rewards = _get_or_create_rewards(db, current_user.id)
     check_in_dates = _check_in_dates_this_month(db, current_user.id, today_iso)
@@ -159,10 +181,9 @@ async def get_rewards(current_user: User, db: Session, x_user_timezone: str | No
     )
     sorted_dates = [r[0] for r in all_dates]
     streak = _current_streak(db, current_user.id, sorted_dates, today_iso)
-    daily_progress = _daily_progress_from_games(db, current_user.id, today_iso)
-    monthly_progress = _monthly_progress_from_games(db, current_user.id, month_ym)
+    daily_progress = _daily_progress(current_user, today_iso, tz)
+    weekly_completed, _ = _weekly_progress(db, current_user.id, date.fromisoformat(today_iso))
     task_claimed = _task_claimed_today(db, current_user.id, today_iso)
-    monthly_claimed = _monthly_claimed(db, current_user.id, month_ym)
 
     played_game_count = (
         db.query(UserGamePlayed)
@@ -181,11 +202,13 @@ async def get_rewards(current_user: User, db: Session, x_user_timezone: str | No
             "total_check_in_days": len(sorted_dates),
             "has_checked_in_today": today_iso in sorted_dates,
             "current_streak": streak,
+            "weekly_completed": weekly_completed,
             "daily_progress": daily_progress,
-            "monthly_progress": monthly_progress,
-            "monthly_target": MONTHLY_TARGET,
+            # Retain the legacy response shape for cached clients.
+            "monthly_progress": 0,
+            "monthly_target": 20,
             "task_claimed_today": task_claimed,
-            "monthly_claimed": monthly_claimed,
+            "monthly_claimed": False,
             "played_game_count": played_game_count,
         },
     )
@@ -279,78 +302,21 @@ async def claim_task(
     lock_account(db, current_user.id)
     tz = (x_user_timezone or "").strip() or DEFAULT_TZ
     today = _today_in_tz(tz)
-    month = _this_month_in_tz(tz)
+    if task_id not in DAILY_TASK_COINS:
+        raise HTTPException(status_code=400, detail="invalid_task_id")
+    if task_id in _task_claimed_today(db, current_user.id, today):
+        raise HTTPException(status_code=400, detail="already_claimed")
+    if not _daily_progress(current_user, today, tz)[task_id]:
+        raise HTTPException(status_code=400, detail="task_not_completed")
 
-    rewards = _get_or_create_rewards(db, current_user.id)
-
-    if task_id == "daily-1":
-        progress = _daily_progress_from_games(db, current_user.id, today).get(
-            "daily-1", 0
-        )
-        if progress < 1:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST, detail="task_not_completed"
-            )
-        if task_id in _task_claimed_today(db, current_user.id, today):
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST, detail="already_claimed"
-            )
-        rewards = credit_assets(
-            db,
-            current_user.id,
-            {"coins": earned_coins(current_user, DAILY_TASK_COINS)},
-            source="task:" + task_id,
-            request_id=today,
-        )
-        db.add(
-            UserTaskClaim(user_id=current_user.id, task_id=task_id, claimed_date=today)
-        )
-    elif task_id == "daily-2":
-        progress = _daily_progress_from_games(db, current_user.id, today).get(
-            "daily-2", 0
-        )
-        if progress < 1:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST, detail="task_not_completed"
-            )
-        if task_id in _task_claimed_today(db, current_user.id, today):
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST, detail="already_claimed"
-            )
-        rewards = credit_assets(
-            db,
-            current_user.id,
-            {"coins": earned_coins(current_user, DAILY_TASK_COINS)},
-            source="task:" + task_id,
-            request_id=today,
-        )
-        db.add(
-            UserTaskClaim(user_id=current_user.id, task_id=task_id, claimed_date=today)
-        )
-    elif task_id == "monthly-1":
-        progress = _monthly_progress_from_games(db, current_user.id, month)
-        if progress < MONTHLY_TARGET:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST, detail="task_not_completed"
-            )
-        if _monthly_claimed(db, current_user.id, month):
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST, detail="already_claimed"
-            )
-        rewards = credit_assets(
-            db,
-            current_user.id,
-            {"diamonds": MONTHLY_TASK_DIAMONDS},
-            source="task:" + task_id,
-            request_id=month,
-        )
-        db.add(
-            UserTaskClaim(user_id=current_user.id, task_id=task_id, claimed_date=month)
-        )
-    else:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="invalid_task_id"
-        )
+    rewards = credit_assets(
+        db,
+        current_user.id,
+        {"coins": earned_coins(current_user, DAILY_TASK_COINS[task_id])},
+        source="task:" + task_id,
+        request_id=today,
+    )
+    db.add(UserTaskClaim(user_id=current_user.id, task_id=task_id, claimed_date=today))
     db.commit()
     db.refresh(rewards)
     return APIResponse(success=True, message="ok", data=_balances_dict(rewards))

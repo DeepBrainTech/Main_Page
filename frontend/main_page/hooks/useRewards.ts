@@ -89,11 +89,7 @@ export function useRewards() {
     : { dates: [], totalDays: null, lastDate: null, streak: 0 };
   const hasCheckedInToday = data?.has_checked_in_today ?? false;
   const dailyProgress = data?.daily_progress ?? {};
-  const monthlyProgress = data
-    ? { count: data.monthly_progress ?? 0, month: new Date().toISOString().slice(0, 7) }
-    : { count: 0, month: "" };
   const taskClaimedToday = new Set(data?.task_claimed_today ?? []);
-  const monthlyClaimed = data?.monthly_claimed ?? false;
   const playedGameCount = data?.played_game_count ?? 0;
 
   const doCheckIn = useCallback(async (): Promise<CheckInResult | null> => {
@@ -143,11 +139,9 @@ export function useRewards() {
     checkIn,
     hasCheckedInToday,
     doCheckIn,
+    weeklyCompleted: data?.weekly_completed ?? 0,
     dailyProgress,
-    monthlyProgress,
-    monthlyTarget: data?.monthly_target ?? 20,
     taskClaimedToday,
-    monthlyClaimed,
     playedGameCount,
     claimTaskReward,
     refresh: load,

@@ -1,8 +1,6 @@
-from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from auth import get_current_active_user
-from config.learning_commerce import MENTAL_MATH_COURSE_KEY
 from database import get_db
 from models import User
 from schemas import (
@@ -11,7 +9,6 @@ from schemas import (
     LearningQuestionAttemptCreate,
     LearningStudyTimeCreate,
     LearningTopicProgressReset,
-    MentalMathUnlockDiamondsBody,
 )
 from services import learning_commerce, learning_progress
 from routes import user_assessments, user_rewards, user_home, user_shop, user_quest
@@ -152,23 +149,6 @@ async def record_learning_study_time(
     )
 
 
-@router.get(
-    "/learning/mental-math/making-whole/question-video", response_model=APIResponse
-)
-async def get_making_whole_question_video(
-    lesson_key: str = Query(..., description="lesson1 ... lesson5"),
-    secret_key: str = Query(..., description="secret1 ... secret20"),
-    question_number: int = Query(..., ge=1, description="1 ... 20"),
-    current_user: User = Depends(get_current_active_user),
-):
-    return await learning_progress.get_making_whole_question_video(
-        lesson_key=lesson_key,
-        secret_key=secret_key,
-        question_number=question_number,
-        current_user=current_user,
-    )
-
-
 @router.get("/learning/pro-course/{course_key}", response_model=APIResponse)
 def pro_course_status(course_key: str, current_user: User = Depends(get_current_active_user),
                       db: Session = Depends(get_db)):
@@ -181,31 +161,6 @@ def choose_pro_course(course_key: str, current_user: User = Depends(get_current_
                      db: Session = Depends(get_db)):
     return APIResponse(success=True, message="ok",
                        data=learning_commerce.choose_pro_course(db, current_user, course_key))
-
-
-@router.get("/learning/mental-math/bundle-access", response_model=APIResponse)
-async def get_mental_math_bundle_access(
-    current_user: User = Depends(get_current_active_user),
-    db: Session = Depends(get_db),
-):
-    return await learning_commerce.get_mental_math_bundle_access(
-        current_user=current_user, db=db
-    )
-
-
-@router.post("/learning/mental-math/unlock-with-diamonds", response_model=APIResponse)
-async def unlock_mental_math_with_diamonds(
-    body: MentalMathUnlockDiamondsBody,
-    current_user: User = Depends(get_current_active_user),
-    db: Session = Depends(get_db),
-    request_id: UUID | None = Query(
-        None, description="Reuse this UUID when retrying the same operation"
-    ),
-):
-    return await learning_commerce.unlock_course_with_diamonds(
-        course_key=MENTAL_MATH_COURSE_KEY,
-        body=body, current_user=current_user, db=db, request_id=request_id
-    )
 
 
 router.include_router(user_assessments.router)

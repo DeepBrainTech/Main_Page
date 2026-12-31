@@ -1,4 +1,4 @@
-import { apiFetch } from "@/lib/api-config";
+import { apiFetch, getAuthHeaders } from "@/services/apiClient";
 import type { EnglishReadingPath as Path } from "@/types/englishReadingWriting";
 import type { PassageAnnotation } from "@/lib/englishReadingAnnotations";
 import type { ShortAnswerResult, WritingFeedbackHistory } from "./englishReadingWritingApi";
@@ -46,7 +46,7 @@ export class ProgressError extends Error {
 async function request<T>(suffix: string, body?: object, signal?: AbortSignal): Promise<T> {
   const response = await apiFetch("/api/user/learning/english-reading-writing/progress" + suffix, {
     cache: "no-store", signal,
-    ...(body ? { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}),
+    ...(body ? { method: "PUT", headers: getAuthHeaders(), body: JSON.stringify(body) } : {}),
   });
   if (!response.ok) throw new ProgressError(response.status);
   return response.json();

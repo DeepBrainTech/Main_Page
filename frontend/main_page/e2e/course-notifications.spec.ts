@@ -8,8 +8,7 @@ const units: EnglishReadingCourseUnit[] = JSON.parse(readFileSync("../../backend
 
 for (const locale of ["en", "zh"] as const) {
   const copy = locale === "en" ? en : zh;
-  const english = locale === "en";
-  const course = english ? "english_reading_writing" : "mental_math";
+  const course = "english_reading_writing";
   test(`${locale} course notifications localize receipts, mark read and open the right unlock dialog`, async ({ page }) => {
     let read = false;
     const metadata = { course_key: course, expires_at: "2027-03-30T12:00:00Z" };
@@ -35,7 +34,7 @@ for (const locale of ["en", "zh"] as const) {
     await bell.click();
     const items = page.locator("[data-notification-item]");
     const receipt = items.filter({ hasText: copy.notifications.events.course.unlocked.title });
-    await expect(receipt).toContainText(english ? copy.learning.home.englishReadingWritingCourseTitle : copy.learning.home.mentalMathCourseTitle);
+    await expect(receipt).toContainText(copy.learning.home.englishReadingWritingCourseTitle);
     await expect(receipt).toContainText("100");
     await expect(receipt).toContainText("90");
     await expect(receipt).toContainText("2027");
@@ -44,6 +43,6 @@ for (const locale of ["en", "zh"] as const) {
     await expect.poll(() => read).toBe(true);
     await expect(page.getByRole("dialog", { name: copy.learning.home.unlockDialog.title })).toBeVisible();
     await expect(bell).toHaveAttribute("aria-expanded", "false");
-    await expect(page).toHaveURL("/" + locale + (english ? "/learning/english-reading-writing" : "/learning"));
+    await expect(page).toHaveURL("/" + locale + "/learning/english-reading-writing");
   });
 }

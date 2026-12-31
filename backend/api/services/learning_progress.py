@@ -6,7 +6,6 @@ from fastapi import HTTPException, status
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from config.learning_media import get_making_whole_question_video_key
 from models import (
     User,
     UserLearningPracticeReport,
@@ -22,7 +21,6 @@ from schemas import (
     LearningStudyTimeCreate,
     LearningTopicProgressReset,
 )
-from utils.r2_storage import generate_object_read_url, get_ai_learning_video_bucket_name
 
 
 def _to_progress_percent(numerator: int, denominator: int) -> int:
@@ -680,47 +678,5 @@ async def record_learning_study_time(
             "last_recorded_at": row.last_recorded_at.isoformat()
             if row.last_recorded_at
             else None,
-        },
-    )
-
-
-async def get_making_whole_question_video(
-    lesson_key: str, secret_key: str, question_number: int, current_user: User
-):
-    """Get a signed video URL for a Making Whole practice question."""
-    _ = current_user
-    object_key = get_making_whole_question_video_key(
-        lesson_key, secret_key, question_number
-    )
-    if not object_key:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="invalid_question_video_request",
-        )
-
-    try:
-        url = generate_object_read_url(
-            object_key=object_key,
-            bucket_name=get_ai_learning_video_bucket_name(),
-            expires_seconds=600,
-        )
-    except RuntimeError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc)
-        ) from exc
-    except Exception as exc:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="video_url_generate_failed",
-        ) from exc
-
-    return APIResponse(
-        success=True,
-        message="ok",
-        data={
-            "lesson_key": lesson_key,
-            "secret_key": secret_key,
-            "question_number": question_number,
-            "url": url,
         },
     )

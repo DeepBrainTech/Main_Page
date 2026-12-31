@@ -21,10 +21,12 @@ CHECK_IN_COINS = 200
 STREAK_TOTAL_COINS = 1000
 STREAK_DIAMONDS = 20
 STREAK_DAYS = 7
+WEEKLY_TASK_DAYS = 7
+WEEKLY_TASK_REWARD = {"diamonds": 30, "flowers": 3}
 MEMBERSHIP_CHESS_PASSES = {"plus": 2, "pro": 3, "premium": 5, "elite": 10}
-DAILY_TASK_COINS = 200
-MONTHLY_TASK_DIAMONDS = 10
-GAME_MODE_DAILY_1 = "chessmater"
-GAME_MODE_DAILY_2 = "chess-tourmaster"
-GAME_MODE_MONTHLY = "chess-tourmaster"
-MONTHLY_TARGET = 20
+DAILY_TASK_COINS = {
+    "daily-1": 200,
+    "daily-learning": 300,
+    "daily-test": 200,
+    "daily-bonus": 100,
+}

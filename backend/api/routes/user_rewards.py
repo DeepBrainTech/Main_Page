@@ -44,7 +44,7 @@ async def do_check_in(
 
 @router.post("/tasks/claim", response_model=APIResponse)
 async def claim_task(
-    task_id: str = Query(..., description="daily-1, daily-2, monthly-1"),
+    task_id: str = Query(..., description="daily-1, daily-learning, daily-test, daily-bonus"),
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
     x_user_timezone: str | None = Header(None, alias="X-User-Timezone"),

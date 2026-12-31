@@ -6,12 +6,16 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 DEFAULT_TZ = "UTC"
 
 
-def local_now(tz: str) -> datetime:
+def timezone_for(tz: str) -> ZoneInfo:
     try:
         zone = ZoneInfo(tz)
     except (ZoneInfoNotFoundError, ValueError):
         zone = ZoneInfo(DEFAULT_TZ)
-    return datetime.now(zone)
+    return zone
+
+
+def local_now(tz: str) -> datetime:
+    return datetime.now(timezone_for(tz))
 
 
 def today_in_tz(tz: str) -> str:

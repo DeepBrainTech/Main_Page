@@ -63,12 +63,12 @@ class R2StorageTests(unittest.TestCase):
         read = MagicMock()
         with patch.object(r2_storage, "get_r2_read_only_client", return_value=read), patch.object(r2_storage, "get_r2_read_write_client") as write:
             r2_storage.generate_object_read_url(
-                "mental-math/lesson1/secret1/01.mp4",
+                "sample-course/lesson1/01.mp4",
                 bucket_name="dbt-learning",
             )
         read.generate_presigned_url.assert_called_once_with(
             ClientMethod="get_object",
-            Params={"Bucket": "dbt-learning", "Key": "mental-math/lesson1/secret1/01.mp4"},
+            Params={"Bucket": "dbt-learning", "Key": "sample-course/lesson1/01.mp4"},
             ExpiresIn=600,
         )
         write.assert_not_called()

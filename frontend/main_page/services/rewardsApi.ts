@@ -1,6 +1,7 @@
 import { credentialedFetch, getApiUrl, getAuthHeaders } from "@/services/apiClient";
 
 export interface RewardsData {
+  weekly_completed?: number;
   coins: number;
   diamonds: number;
   flowers: number;

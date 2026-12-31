@@ -1,3 +1,7 @@
+import asyncio
+from config.learning_commerce import LEARNING_BUNDLE_COMMERCE
+from schemas import CourseUnlockDiamondsBody
+from services.learning_commerce import unlock_course_with_diamonds
 from datetime import datetime, timedelta
 from unittest.mock import patch
 from uuid import uuid4
@@ -54,10 +58,19 @@ class CourseNotificationTests(PortalCase):
         self.publish.publish.assert_not_called()
 
     def test_renewal_resets_reminders_and_lifetime_stops_them(self):
-        self.buy("mental-math")
+        self.enterContext(patch.dict(LEARNING_BUNDLE_COMMERCE, {
+            "renewable": LEARNING_BUNDLE_COMMERCE["english_reading_writing"],
+        }))
+
+        def renew(tier="three_month"):
+            asyncio.run(unlock_course_with_diamonds(
+                "renewable", CourseUnlockDiamondsBody(tier=tier), self.user, self.db, uuid4()
+            ))
+
+        renew()
         end = self.db.query(UserCourseEntitlement).one().expires_at
         self.assertEqual(send_reminders(self.db, end - timedelta(days=6)), 1)
-        self.buy("mental-math")
+        renew()
         first, warning, renewal = self.notices()
         self.assertEqual(first.type, "course_unlocked")
         self.assertEqual(warning.notification_metadata["stage"], "7d")
@@ -67,7 +80,7 @@ class CourseNotificationTests(PortalCase):
         self.assertEqual(renewal.notification_metadata["expires_at"], new_end.isoformat() + "Z")
         self.assertEqual(send_reminders(self.db, end), 0)
         self.assertEqual(send_reminders(self.db, new_end - timedelta(days=6)), 1)
-        self.buy("mental-math", "lifetime")
+        renew("lifetime")
         receipt = self.notices()[-1]
         self.assertEqual(receipt.type, "course_unlocked")
         self.assertIsNone(receipt.notification_metadata["expires_at"])

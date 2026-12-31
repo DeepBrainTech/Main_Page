@@ -13,6 +13,7 @@ export async function postGamePlayedRecord(gameKey: string): Promise<{
   const res = await credentialedFetch(getApiUrl("/api/games/play-record"), {
     method: "POST",
     headers: getAuthHeaders(),
+    keepalive: true,
     body: JSON.stringify({ game_key: gameKey }),
   });
   if (!res.ok) throw new Error("play_record_failed");

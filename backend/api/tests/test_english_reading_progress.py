@@ -156,6 +156,8 @@ class ReadingProgressTest(PortalCase):
                 }}
                 self.db.commit()
                 done = self.put("complete", path, revision + 1, data, lesson=lesson)
+                self.db.refresh(user)
+                self.assertIsNotNone(user.last_learning_activity_at)
                 self.assertIsNone(done["active"])
                 self.assertEqual(done["completed"], [first, second][:index + 1])
                 if lesson == "1.1":

@@ -30,6 +30,6 @@ export async function saveQuestLevel(level: number, stars: number): Promise<Ques
   if (!Array.isArray(data?.progress) || !data.scores || !Number.isInteger(data.coins)) {
     throw new Error("invalid_quest_completion");
   }
-  if (data.coins > 0) notifyRewardsUpdated();
+  notifyRewardsUpdated();
   return data;
 }

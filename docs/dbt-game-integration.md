@@ -34,6 +34,10 @@ Record changes, checks, and remaining deployment requirements per repository usi
 - [Acceptance checklist](../.agents/skills/dbt-game-integration/references/acceptance.md)
 - [Compatibility and provenance](../.agents/skills/dbt-game-integration/references/compatibility.md)
 
+## Daily game progress
+
+Opening a game from the portal completes the daily game goal. The portal records successful game token issuance and valid play records for external links. Silent session refreshes, tutor launches and first-clear receipts do not count. Games need no extra callback.
+
 ## Maintenance
 
 Update relevant contracts and examples when the portal changes. Version 0.4.0 uses Freefall Chess as the source-verified primary reference while keeping combined work from Main_Page. Examples retain its `chessmater` compatibility identifiers; another game requires its own identifiers and rules. Existing optional installed copies must be updated deliberately; changing Main_Page does not rewrite game repositories.

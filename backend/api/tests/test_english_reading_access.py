@@ -3,6 +3,8 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from portal_case import PortalCase
+from config.learning_commerce import LEARNING_BUNDLE_COMMERCE
+from services.learning_commerce import course_unlocked
 from db_models.reading import ReadingProgress
 from models import AssetTransaction, CommerceOperation, UserCourseEntitlement, UserNotification, UserRewards
 
@@ -10,6 +12,12 @@ from models import AssetTransaction, CommerceOperation, UserCourseEntitlement, U
 class EnglishReadingAccessTest(PortalCase):
     tables = (ReadingProgress, UserCourseEntitlement, UserRewards, UserNotification, AssetTransaction, CommerceOperation)
     prefix = "user/learning/english-reading-writing/"
+
+    def setUp(self):
+        super().setUp()
+        self.enterContext(patch.dict(LEARNING_BUNDLE_COMMERCE, {
+            "other": LEARNING_BUNDLE_COMMERCE["english_reading_writing"],
+        }))
 
     def fund(self, balance):
         self.enterContext(patch("services.assets.schedule_notification_event"))
@@ -36,8 +44,8 @@ class EnglishReadingAccessTest(PortalCase):
         for _ in range(2):
             self.assertEqual(self.request("POST", choice)["data"]["selected"], "english_reading_writing")
         self.assertFalse(self.request("GET", self.prefix + "course")[1]["locked"])
-        self.assertEqual(self.request("POST", path + "mental_math", 409)["detail"], "pro_course_already_selected")
-        self.assertFalse(self.request("GET", "user/learning/mental-math/bundle-access")["data"]["bundle_unlocked"])
+        self.assertEqual(self.request("POST", path + "other", 409)["detail"], "pro_course_already_selected")
+        self.assertFalse(course_unlocked(self.db, self.sign_in(), "other"))
         self.assertEqual(self.purchase("lifetime", uuid4())["data"]["access_badge"], "pro")
         self.assertEqual(self.db.query(AssetTransaction).count(), 0)
         self.assertEqual(self.db.query(UserCourseEntitlement).count(), 0)
@@ -47,14 +55,15 @@ class EnglishReadingAccessTest(PortalCase):
         self.assertFalse(self.request("GET", self.prefix + "course")[1]["locked"])
         user.membership_expires_at = datetime.utcnow() - timedelta(days=1)
         self.db.commit()
-        self.request("POST", path + "mental_math", 403)
+        self.request("POST", path + "other", 403)
         self.assertTrue(self.request("GET", self.prefix + "course")[1]["locked"])
         user.membership_expires_at = datetime.utcnow() + timedelta(days=30)
         user.stripe_subscription_id = "sub_two"
         self.db.commit()
-        self.request("POST", path + "mental_math")
+        self.request("POST", path + "other")
         self.assertTrue(self.request("GET", self.prefix + "course")[1]["locked"])
-        self.assertEqual(self.request("GET", "user/learning/mental-math/bundle-access")["data"]["access_badge"], "pro")
+        self.db.refresh(user)
+        self.assertTrue(course_unlocked(self.db, user, "other"))
 
     def test_permanent_ownership_does_not_spend_pro_choice(self):
         self.fund(300)
@@ -64,10 +73,10 @@ class EnglishReadingAccessTest(PortalCase):
         self.db.commit()
         path = "user/learning/pro-course/"
         self.request("POST", path + "english_reading_writing", 409)
-        self.request("POST", path + "mental_math")
+        self.request("POST", path + "other")
         user.membership_plan = "plus"
         self.db.commit()
-        self.assertFalse(self.request("GET", "user/learning/mental-math/bundle-access")["data"]["bundle_unlocked"])
+        self.assertFalse(course_unlocked(self.db, self.sign_in(), "other"))
         self.assertFalse(self.request("GET", self.prefix + "course")[1]["locked"])
 
     def test_timed_purchase_is_scoped_and_retry_safe(self):
@@ -81,9 +90,11 @@ class EnglishReadingAccessTest(PortalCase):
         self.purchase("three_month", uuid4())
         self.assertEqual(self.db.query(AssetTransaction).one().source, "course:english_reading_writing")
         self.assertFalse(self.request("GET", self.prefix + "course")[1]["locked"])
-        self.assertFalse(self.request("GET", "user/learning/mental-math/bundle-access")["data"]["bundle_unlocked"])
-        self.request("POST", "user/learning/mental-math/unlock-with-diamonds", json={"tier": "lifetime"})
-        self.assertEqual(self.db.query(UserRewards).one().diamonds, 0)
+        self.assertFalse(course_unlocked(self.db, self.sign_in(), "other"))
+        self.request("GET", "user/learning/mental-math/bundle-access", 404)
+        self.request("POST", "user/learning/mental-math/unlock-with-diamonds", 404, json={"tier": "lifetime"})
+        self.request("POST", "user/learning/pro-course/mental_math", 404)
+        self.assertEqual(self.db.query(UserRewards).one().diamonds, 200)
 
     def test_lifetime_purchase_after_insufficient_balance(self):
         self.fund(199)
@@ -151,7 +162,7 @@ class EnglishReadingAccessTest(PortalCase):
 
     def test_unlock_is_scoped_to_the_course_and_account(self):
         user = self.sign_in()
-        grant = UserCourseEntitlement(user_id=user.id, course_key="mental_math", diamond_tier="lifetime")
+        grant = UserCourseEntitlement(user_id=user.id, course_key="other", diamond_tier="lifetime")
         self.db.add(grant)
         self.db.commit()
         self.assertTrue(self.request("GET", self.prefix + "course")[1]["locked"])

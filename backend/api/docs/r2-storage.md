@@ -26,8 +26,7 @@ uploads and signed avatar reads. Reading an avatar must use this token too,
 because the read-only token has no access to the avatar bucket. New object keys
 remain `<user_id>/<random_uuid>.<extension>`.
 
-`AI_LEARNING_VIDEO_BUCKET_NAME` selects the bucket used by the Making Whole AI
-video endpoint. It defaults to `dbt-learning` in both Compose files; set it
+`AI_LEARNING_VIDEO_BUCKET_NAME` selects the learning media bucket. It defaults to `dbt-learning` in both Compose files; set it
 explicitly in non-Compose deployments. The game and avatar bucket variables
 default to `dbt-game` and `avatar`.
 Knowledge defaults to `dbt-chat` and still supports `WUKOO_KNOWLEDGE_BUCKET`.

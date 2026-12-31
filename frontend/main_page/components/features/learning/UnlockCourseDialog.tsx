@@ -4,11 +4,9 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/i18n-navigation";
-import { notifyLearningAccessChanged } from "@/lib/learningUnlock";
 import { notifyRewardsUpdated } from "@/lib/reward-events";
 import {
   LEARNING_BUNDLE_COMMERCE,
-  MENTAL_MATH_COURSE_KEY,
   type LearningCourseKey,
 } from "@/config/learningCommerce";
 import { proCourseRequest, type ProCourseStatus, unlockCourseWithDiamonds } from "@/services/learningApi";
@@ -17,21 +15,20 @@ type UnlockPlanId = "pro" | "threeMonth" | "lifetime" | "premium";
 type SelectedUnlockPlan = UnlockPlanId | null;
 
 type UnlockCourseDialogProps = {
-  course?: LearningCourseKey;
+  course: LearningCourseKey;
   onUnlocked?: () => void;
   open: boolean;
   onClose: () => void;
 };
 
-export default function UnlockCourseDialog({ open, onClose, course = MENTAL_MATH_COURSE_KEY, onUnlocked }: UnlockCourseDialogProps) {
+export default function UnlockCourseDialog({ open, onClose, course, onUnlocked }: UnlockCourseDialogProps) {
   const prices = LEARNING_BUNDLE_COMMERCE[course];
   const dialog = useRef<HTMLDialogElement>(null);
   const requestIds = useRef<Partial<Record<UnlockPlanId, string>>>({});
   const t = useTranslations("learning.home.unlockDialog");
   const router = useRouter();
   const home = useTranslations("learning.home");
-  const courseName = (key: LearningCourseKey) =>
-    home(key === MENTAL_MATH_COURSE_KEY ? "mentalMathCourseTitle" : "englishReadingWritingCourseTitle");
+  const courseName = home("englishReadingWritingCourseTitle");
   const [pro, setPro] = useState<ProCourseStatus | null>(null);
   const [statusError, setStatusError] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<SelectedUnlockPlan>(null);
@@ -83,7 +80,6 @@ export default function UnlockCourseDialog({ open, onClose, course = MENTAL_MATH
         await unlockCourseWithDiamonds(course, selectedPlan === "threeMonth" ? "three_month" : "lifetime", requestId);
         notifyRewardsUpdated();
       }
-      notifyLearningAccessChanged();
       onClose();
       onUnlocked?.();
     } catch (e: unknown) {
@@ -166,7 +162,7 @@ export default function UnlockCourseDialog({ open, onClose, course = MENTAL_MATH
                   <Image src="/membership/crown.svg" alt="" width={22} height={22} />
                   {t("proTitle")}
                 </span>
-                <span className="mt-1 block text-sm leading-5">{t("proDescription", { course: courseName(course) })}</span>
+                <span className="mt-1 block text-sm leading-5">{t("proDescription", { course: courseName })}</span>
               </button>
               {selectedPlan === "pro" && (
                 <button type="button" disabled={confirmLoading} onClick={() => void handleConfirm()}
@@ -177,7 +173,7 @@ export default function UnlockCourseDialog({ open, onClose, course = MENTAL_MATH
             </div>
           )}
           {pro?.selected && (
-            <p className="rounded-xl bg-sky-50 p-3 text-sm text-sky-800">{t("proSelected", { course: courseName(pro.selected) })}</p>
+            <p className="rounded-xl bg-sky-50 p-3 text-sm text-sky-800">{t("proSelected", { course: courseName })}</p>
           )}
 
           <div className="flex flex-col gap-4">

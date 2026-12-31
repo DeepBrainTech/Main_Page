@@ -1,11 +1,12 @@
+from datetime import datetime
 from unittest.mock import patch
 
 from portal_case import PortalCase
 from config.cognitive import LEVEL_DIMENSIONS, quest_scores
 from models import (
     AssetTransaction, CommerceOperation, User, UserAssessmentAnswer, UserAssessmentSession,
-    UserAssessmentTopicStat, UserCheckIn, UserGamePlayByDay, UserNotification,
-    UserQuestProgress, UserRewards, UserTaskClaim,
+    UserAssessmentTopicStat, UserCheckIn, UserGamePlayByDay, UserGameReward, UserGamePlayed, UserNotification,
+    UserQuestProgress, UserRewards, UserTaskClaim, UserLearningPracticeReport, UserLearningPracticeReportAnswer,
 )
 from services import rewards, quest
 
@@ -33,6 +34,17 @@ class QuestTests(PortalCase):
             self.complete(1, stars, 422)
         self.assertEqual(self.progress(), [])
         self.assertEqual(self.db.query(AssetTransaction).count(), 0)
+
+    def test_quest_replay_counts_without_completing_the_game_task(self):
+        self.complete(1, 3)
+        user = self.db.get(User, 1)
+        self.assertIsNotNone(user.last_quest_completed_at)
+        user.last_quest_completed_at = None
+        self.db.commit()
+        self.complete(1, 0)
+        self.db.refresh(user)
+        self.assertIsNotNone(user.last_quest_completed_at)
+        self.assertIsNone(user.last_game_completed_at)
 
     def test_first_clear_uses_member_rate_once(self):
         base = self.complete(1, 1)["data"]["coins"]
@@ -104,13 +116,62 @@ class QuestTests(PortalCase):
 
 
 class RewardTests(PortalCase):
-    tables = (UserRewards, UserCheckIn, UserGamePlayByDay, UserTaskClaim, AssetTransaction, UserNotification)
+    tables = (UserRewards, UserCheckIn, UserGamePlayByDay, UserTaskClaim, UserGameReward, UserGamePlayed,
+              AssetTransaction, UserNotification, UserLearningPracticeReport, UserLearningPracticeReportAnswer)
 
     def setUp(self):
         super().setUp()
         self.sign_in()
         self.today = self.enterContext(patch.object(rewards, "_today_in_tz", return_value="2026-12-31"))
-        self.enterContext(patch.object(rewards, "_this_month_in_tz", return_value="2026-12"))
+
+    def complete_daily_goals(self, now):
+        user = self.db.get(User, 1)
+        for field in ("last_game_completed_at", "last_learning_activity_at", "last_quest_completed_at"):
+            rewards.record_daily_activity(self.db, user, field, now)
+            self.db.commit()
+
+    def test_two_weeks_without_check_in_or_coin_claims(self):
+        from datetime import timedelta
+
+        for day in range(1, 15):
+            now = datetime(2026, 12, 26, 12) + timedelta(days=day)
+            self.today.return_value = now.date().isoformat()
+            self.complete_daily_goals(now)
+            self.complete_daily_goals(now)
+            data = self.request("GET", "user/rewards")["data"]
+            self.assertEqual(data["weekly_completed"], (day - 1) % 7 + 1)
+            self.assertEqual(data["task_claimed_today"], [])
+            self.assertEqual((data["diamonds"], data["flowers"]), (30 * (day // 7), 3 * (day // 7)))
+        self.assertEqual(self.db.query(UserCheckIn).count(), 0)
+        notices = self.db.query(UserNotification).filter_by(type="weekly_task_reward").all()
+        self.assertEqual(len(notices), 2)
+        self.assertFalse(notices[0].is_read)
+        self.assertEqual(notices[0].notification_metadata["diamonds"], 30)
+        self.assertEqual(notices[0].notification_metadata["flowers"], 3)
+        self.request("POST", "user/tasks/claim?task_id=daily-bonus")
+        self.assertEqual(self.db.query(AssetTransaction).filter_by(source="task:weekly").count(), 2)
+
+    def test_missed_task_resets_progress_even_with_check_ins(self):
+        for day in range(1, 8):
+            now = datetime(2026, 12, day, 12)
+            self.today.return_value = now.date().isoformat()
+            if day != 3:
+                self.complete_daily_goals(now)
+            self.request("POST", "user/check-in")
+        data = self.request("GET", "user/rewards")["data"]
+        self.assertEqual((data["weekly_completed"], data["diamonds"]), (4, 20))
+        self.assertEqual(self.db.query(UserNotification).filter_by(type="weekly_task_reward").count(), 0)
+        self.today.return_value = "2026-12-09"
+        self.assertEqual(self.request("GET", "user/rewards")["data"]["weekly_completed"], 0)
+
+    def test_weekly_progress_uses_local_dates(self):
+        self.db.info["user_timezone"] = "America/New_York"
+        self.complete_daily_goals(datetime(2027, 1, 1, 1))
+        self.complete_daily_goals(datetime(2027, 1, 1, 4))
+        self.assertEqual(self.db.query(UserTaskClaim).one().claimed_date, "2026-12-31")
+        self.complete_daily_goals(datetime(2027, 1, 1, 6))
+        self.today.return_value = "2027-01-01"
+        self.assertEqual(self.request("GET", "user/rewards")["data"]["weekly_completed"], 2)
 
     def test_calendar_rollover_and_duplicate_check_in(self):
         for day in ("2026-12-31", "2026-12-31", "2027-01-01"):
@@ -121,27 +182,78 @@ class RewardTests(PortalCase):
 
     def test_task_bonus_uses_eligible_coins_only(self):
         self.db.get(User, 1).membership_plan = "premium"
-        self.db.add(UserGamePlayByDay(user_id=1, game_mode=rewards.GAME_MODE_DAILY_1,
-                                      play_date="2026-12-31", count=1))
+        self.db.get(User, 1).last_game_completed_at = datetime(2026, 12, 31)
         self.db.commit()
         self.request("POST", "user/tasks/claim?task_id=daily-1")
         self.assertEqual(self.db.query(UserRewards).one().coins, 230)
 
-    def test_daily_and_monthly_claims_require_progress_and_pay_once(self):
-        for task in ("daily-1", "daily-2", "monthly-1"):
+    def test_daily_claims_require_progress_and_pay_once(self):
+        tasks = ("daily-bonus", "daily-1", "daily-learning", "daily-test")
+        self.db.add(UserGamePlayByDay(user_id=1, game_mode="chessmater", play_date="2026-12-31", count=20))
+        self.db.commit()
+        for task in tasks:
             result = self.request("POST", "user/tasks/claim?task_id=" + task, 400)
             self.assertEqual(result["detail"], "task_not_completed")
-        for mode in (rewards.GAME_MODE_DAILY_1, rewards.GAME_MODE_DAILY_2):
-            self.db.add(UserGamePlayByDay(user_id=1, game_mode=mode, play_date="2026-12-31",
-                                          count=rewards.MONTHLY_TARGET))
+        for retired in ("monthly-1", "daily-2"):
+            result = self.request("POST", "user/tasks/claim?task_id=" + retired, 400)
+            self.assertEqual(result["detail"], "invalid_task_id")
+        user = self.db.get(User, 1)
+        user.last_game_completed_at = user.last_learning_activity_at = datetime(2026, 12, 31)
         self.db.commit()
-        for task in ("daily-1", "daily-2", "monthly-1"):
+        self.request("POST", "user/tasks/claim?task_id=daily-bonus", 400)
+        user.last_quest_completed_at = datetime(2026, 12, 31)
+        self.db.commit()
+        for task, balance in zip(tasks, (100, 300, 600, 800)):
             url = "user/tasks/claim?task_id=" + task
-            self.request("POST", url)
+            self.assertEqual(self.request("POST", url)["data"]["coins"], balance)
             self.assertEqual(self.request("POST", url, 400)["detail"], "already_claimed")
-        self.assertEqual(self.db.query(UserTaskClaim).count(), 3)
+        self.assertEqual(self.db.query(UserTaskClaim).count(), 4)
         self.sign_in(2)
         self.request("POST", "user/tasks/claim?task_id=daily-1", 400)
+        self.sign_in()
+        self.today.return_value = "2027-01-01"
+        self.assertFalse(any(self.request("GET", "user/rewards")["data"]["daily_progress"].values()))
+
+    def test_practice_report_does_not_complete_course_lesson(self):
+        self.today.return_value = datetime.utcnow().date().isoformat()
+        for count in (1, 12):
+            answers = [dict(topic_key="secret1", question_text=str(i), user_answer="1") for i in range(count)]
+            self.request("POST", "user/learning/progress/practice-report", json={
+                "subject_key": "sample", "module_key": "lesson1", "topic_key": "secret1",
+                "total_questions": count, "answers": answers,
+            })
+            progress = self.request("GET", "user/rewards")["data"]["daily_progress"]
+            self.assertEqual(progress["daily-learning"], 0)
+
+    def test_local_day_boundary(self):
+        self.db.get(User, 1).last_game_completed_at = datetime(2027, 1, 1, 1)
+        self.db.commit()
+        for zone, expected in (("America/New_York", 1), ("UTC", 0)):
+            result = self.request("GET", "user/rewards", headers={"X-User-Timezone": zone})
+            self.assertEqual(result["data"]["daily_progress"]["daily-1"], expected)
+
+    def test_only_launch_counts_and_claims_are_daily(self):
+        self.today.return_value = datetime.utcnow().date().isoformat()
+        path = "user/tasks/claim?task_id=daily-1"
+        self.request("POST", "user/learning/hint", 404, json={})
+        self.request("POST", "user/tasks/claim?task_id=daily-learning", 400)
+        self.request("POST", "games/play-record", json={"game_key": "unknown"})
+        self.request("POST", path, 400)
+        for key in ("sudoku", "mathchess", "sudoku"):
+            self.request("POST", "games/play-record", json={"game_key": key})
+        self.assertEqual(self.request("POST", path)["data"]["coins"], 200)
+        self.assertEqual(self.request("POST", path, 400)["detail"], "already_claimed")
+        self.assertEqual(self.db.query(UserRewards).one().coins, 200)
+
+    @patch("services.game_sessions.validate_game_signing")
+    @patch("services.game_sessions.create_game_token", return_value=("test-game-session", 300))
+    def test_token_launch_but_not_refresh_or_tutor_completes_game(self, create, validate):
+        self.today.return_value = datetime.utcnow().date().isoformat()
+        self.request("GET", "games/chessmater/session")
+        self.request("GET", "games/drchenai/session")
+        self.assertFalse(self.request("GET", "user/rewards")["data"]["daily_progress"]["daily-1"])
+        self.request("POST", "games/quantumgo/token")
+        self.assertEqual(self.request("POST", "user/tasks/claim?task_id=daily-1")["data"]["coins"], 200)
 
 
 class AssessmentTests(PortalCase):

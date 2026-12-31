@@ -8,7 +8,6 @@ user_course_entitlements (user_id + course_key).
 
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass
 from typing import Final
 
@@ -22,14 +21,6 @@ class LearningBundleCommerce:
     timed_tier_days: int
 
 
-def _mental_math_timed_days() -> int:
-    # Legacy env name kept for existing deployments
-    v = os.getenv("MENTAL_MATH_THREE_MONTH_DAYS")
-    if v is not None:
-        return int(v)
-    return int(os.getenv("LEARNING_MENTAL_MATH_TIMED_BUNDLE_DAYS", "90"))
-
-
 ENGLISH_READING_COURSE_KEY: Final[str] = "english_reading_writing"
 
 
@@ -39,14 +30,7 @@ LEARNING_BUNDLE_COMMERCE: dict[str, LearningBundleCommerce] = {
         diamonds_lifetime=200,
         timed_tier_days=90,
     ),
-    "mental_math": LearningBundleCommerce(
-        diamonds_three_month=100,
-        diamonds_lifetime=200,
-        timed_tier_days=_mental_math_timed_days(),
-    ),
 }
-
-MENTAL_MATH_COURSE_KEY: Final[str] = "mental_math"
 
 
 def get_learning_bundle_commerce(course_key: str) -> LearningBundleCommerce:

@@ -1,52 +1,17 @@
-/**
- * 每日/每月任务配置
- * 每日三任务：完成一局 chessmater、一局 chesstourmaster、一个空位
- * 每月任务：通关前 20 局 chess tourmaster → 10 钻石
- */
-
-export type TaskType = "daily" | "monthly";
-
 export interface TaskConfig {
   id: string;
-  type: TaskType;
-  /** i18n key 描述 */
   labelKey: string;
-  /** 完成条件：游戏 mode key 或占位 'placeholder' */
-  gameMode?: string;
-  /** 目标次数 */
-  targetCount?: number;
-  /** 奖励：金币或钻石 */
-  rewardCoins?: number;
-  rewardDiamonds?: number;
+  rewardCoins: number;
 }
 
-/** 每日任务：固定三个，第三个占位 */
 export const DAILY_TASKS: TaskConfig[] = [
-  {
-    id: "daily-1",
-    type: "daily",
-    // Display Freefall Chess via i18n; keep these keys aligned with existing daily progress records.
-    labelKey: "dailyPlayChessMater",
-    gameMode: "chessmater",
-    targetCount: 1,
-    rewardCoins: 200,
-  },
-  {
-    id: "daily-2",
-    type: "daily",
-    labelKey: "dailyPlayChessTourmaster",
-    gameMode: "chess-tourmaster",
-    targetCount: 1,
-    rewardCoins: 200,
-  },
+  { id: "daily-1", labelKey: "dailyGame", rewardCoins: 200 },
+  { id: "daily-learning", labelKey: "dailyLearning", rewardCoins: 300 },
+  { id: "daily-test", labelKey: "dailyTest", rewardCoins: 200 },
 ];
 
-/** 每月任务 */
-export const MONTHLY_TASK: TaskConfig = {
-  id: "monthly-1",
-  type: "monthly",
-  labelKey: "monthlyChessTourmaster20",
-  gameMode: "chess-tourmaster",
-  targetCount: 20,
-  rewardDiamonds: 10,
+export const DAILY_BONUS: TaskConfig = {
+  id: "daily-bonus",
+  labelKey: "dailyBonus",
+  rewardCoins: 100,
 };

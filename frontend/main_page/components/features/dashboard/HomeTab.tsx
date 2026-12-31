@@ -16,7 +16,6 @@ import {
   formatLocalDateKey,
   formatWeekDateRange,
   getCurrentWeekProgress,
-  getWeekStart,
   getWeekdayLabels,
   type WeeklyProgressDay,
 } from "@/lib/weekProgress";
@@ -41,11 +40,9 @@ export default function HomeTab({ username = "", avatarUrl = null }: HomeTabProp
     checkIn,
     hasCheckedInToday,
     doCheckIn,
+    weeklyCompleted,
     dailyProgress,
-    monthlyProgress,
-    monthlyTarget,
     taskClaimedToday,
-    monthlyClaimed,
     playedGameCount,
     claimTaskReward,
   } = useRewards();
@@ -72,13 +69,16 @@ export default function HomeTab({ username = "", avatarUrl = null }: HomeTabProp
     if (!result) return;
 
     const today = new Date();
-    const weekStart = getWeekStart(today);
+    const weekStart = new Date(today);
+    const offset = Math.max(0, result.streakAfter - 1) % 7;
+    weekStart.setDate(today.getDate() - offset);
     const weekEnd = new Date(weekStart);
     weekEnd.setDate(weekStart.getDate() + 6);
-    const todayKey = formatLocalDateKey(today);
-    const nextSignedDates = result.checkInDatesAfter.length
-      ? result.checkInDatesAfter
-      : Array.from(new Set([...checkIn.dates, todayKey]));
+    const nextSignedDates = Array.from({ length: offset + 1 }, (_, i) => {
+      const day = new Date(weekStart);
+      day.setDate(day.getDate() + i);
+      return formatLocalDateKey(day);
+    });
 
     setStreakReward({
       streak: result.streakAfter,
@@ -90,7 +90,7 @@ export default function HomeTab({ username = "", avatarUrl = null }: HomeTabProp
       flowers: result.flowers,
     });
     setStreakDateRange(formatWeekDateRange(weekStart, weekEnd, tHome("dateRangeSeparator")));
-    setWeeklyProgressDays(getCurrentWeekProgress(nextSignedDates, weekdayLabels, today));
+    setWeeklyProgressDays(getCurrentWeekProgress(nextSignedDates, weekdayLabels, today, weekStart));
     setShowStreakRewardDialog(true);
   };
 
@@ -163,11 +163,9 @@ export default function HomeTab({ username = "", avatarUrl = null }: HomeTabProp
               }}
             />
             <TaskList
+              weeklyCompleted={weeklyCompleted}
               dailyProgress={dailyProgress}
-              monthlyProgress={monthlyProgress}
-              monthlyTarget={monthlyTarget}
               taskClaimedToday={taskClaimedToday}
-              monthlyClaimed={monthlyClaimed}
               onClaimTask={claimTaskReward}
             />
           </div>

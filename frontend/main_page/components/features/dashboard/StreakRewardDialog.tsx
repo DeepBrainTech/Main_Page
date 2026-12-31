@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import type { WeeklyProgressDay } from "@/lib/weekProgress";
 
 export interface StreakRewardState {
@@ -53,48 +53,14 @@ export default function StreakRewardDialog({
 }: StreakRewardDialogProps) {
   const tHome = useTranslations("dashboard");
   const tCommon = useTranslations("common");
-  const dialogRef = useRef<HTMLDivElement | null>(null);
-  const [dialogScale, setDialogScale] = useState(1);
-
-  const updateDialogScale = useCallback(() => {
-    const dialog = dialogRef.current;
-
-    if (!dialog) {
-      return;
-    }
-
-    const rect = dialog.getBoundingClientRect();
-    const unscaledWidth = rect.width / dialogScale;
-    const unscaledHeight = rect.height / dialogScale;
-    const availableWidth = window.innerWidth - 32;
-    const availableHeight = window.innerHeight - 32;
-    const nextScale = Math.min(1, availableWidth / unscaledWidth, availableHeight / unscaledHeight);
-
-    setDialogScale(Number.isFinite(nextScale) ? nextScale : 1);
-  }, [dialogScale]);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   useLayoutEffect(() => {
-    if (!open) {
-      setDialogScale(1);
-      return;
-    }
-
-    updateDialogScale();
-
-    const observer = new ResizeObserver(updateDialogScale);
     const dialog = dialogRef.current;
-
-    if (dialog) {
-      observer.observe(dialog);
-    }
-
-    window.addEventListener("resize", updateDialogScale);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", updateDialogScale);
-    };
-  }, [open, updateDialogScale]);
+    if (!open || !dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [open]);
 
   if (!open) {
     return null;
@@ -117,19 +83,14 @@ export default function StreakRewardDialog({
   ].filter(Boolean);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4"
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(500px,calc(100%-2rem))] max-w-none overflow-y-auto overscroll-contain rounded-3xl bg-white shadow-2xl backdrop:bg-black/35"
       aria-label={tHome("streakDialogAria")}
-      onClick={onClose}
+      onCancel={onClose}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
     >
-      <div
-        ref={dialogRef}
-        className="relative w-full max-w-[500px] origin-center rounded-3xl bg-white p-8 shadow-[0px_20px_30px_0px_rgba(0,0,0,0.15)]"
-        style={{ transform: `scale(${dialogScale})` }}
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="relative p-5 sm:p-7">
         <button
           type="button"
           onClick={onClose}
@@ -139,7 +100,7 @@ export default function StreakRewardDialog({
           <span className="text-xl leading-none">×</span>
         </button>
 
-        <div className="mb-8 flex flex-col items-center text-center">
+        <div className="mb-5 flex flex-col items-center text-center">
           <Image src="/dashboard/Fire.svg" alt="" width={80} height={80} className="mb-4 h-20 w-20" />
           <h3 className="font-app-body text-3xl font-semibold leading-10 text-[#106FAA]">
             {tHome("streakTitle", { count: reward.streak })}
@@ -149,15 +110,15 @@ export default function StreakRewardDialog({
           </p>
         </div>
 
-        <div className="mb-6 rounded-2xl bg-[#F2FAFF] px-6 py-6">
+        <div className="mb-6 rounded-2xl bg-[#F2FAFF] px-2 py-4 sm:px-5">
           <div className="mb-4 text-center font-app-body text-base font-medium leading-6 text-[#106FAA]">
             {dateRange || tHome("weeklyProgress")}
           </div>
-          <div className="grid grid-cols-7 gap-2">
+          <div className="grid grid-cols-7 gap-1">
             {weeklyProgressDays.map((day) => (
               <div
                 key={day.dateKey}
-                className={`flex flex-col items-center rounded-xl p-2 ${
+                className={`flex flex-col items-center rounded-xl py-2 ${
                   day.signed ? "bg-[#D4EAF8]" : day.isFuture ? "bg-slate-50" : "bg-slate-100"
                 }`}
               >
@@ -196,7 +157,7 @@ export default function StreakRewardDialog({
                 ? tHome("streakBonus", { count: reward.streak })
                 : tHome("todaysReward")}
             </div>
-            <div className="self-stretch break-words font-app-body text-xl font-semibold leading-8 text-amber-400">
+            <div className="self-stretch break-words font-app-body text-xl font-semibold leading-8 flex flex-wrap gap-x-4 text-amber-800">
               {coinRewardParts.map((part, index) => (
                 <div key={`coin-reward-${index}`}>{part}</div>
               ))}
@@ -247,6 +208,6 @@ export default function StreakRewardDialog({
           {tHome("claimReward")}
         </button>
       </div>
-    </div>
+    </dialog>
   );
 }

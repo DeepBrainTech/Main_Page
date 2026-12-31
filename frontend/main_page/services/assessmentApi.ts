@@ -88,7 +88,7 @@ export async function createAssessmentSession(payload: AssessmentSessionPayload)
   return json.data as { session_id: number };
 }
 
-export async function fetchAssessmentHistory(subject = "mental-math", limit = 50, offset = 0): Promise<{
+export async function fetchAssessmentHistory(subject: string, limit = 50, offset = 0): Promise<{
   total: number;
   list: AssessmentSessionSummary[];
 }> {
@@ -136,7 +136,7 @@ export async function compareAssessmentSessions(
   return json.data as AssessmentCompareResult;
 }
 
-export async function fetchAssessmentTrend(subject = "mental-math", limit = 20): Promise<AssessmentTrendPoint[]> {
+export async function fetchAssessmentTrend(subject: string, limit = 20): Promise<AssessmentTrendPoint[]> {
   const safeLimit = Math.max(2, Math.min(100, limit));
   const params = new URLSearchParams({
     subject,

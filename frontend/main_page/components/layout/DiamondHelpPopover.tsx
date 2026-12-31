@@ -12,9 +12,9 @@ export default function DiamondHelpPopover() {
       rewardIconSrc="/dashboard/dimond.svg"
       rewardIconAlt="Diamonds"
       rows={[
-        { label: tNav("diamondHelpAllDailyTasks"), value: 2 },
-        { label: tNav("diamondHelpSevenDayStreak"), value: 30 },
-        { label: tNav("diamondHelpGameBadges") },
+        { label: tNav("diamondHelpSevenDayStreak"), value: 20 },
+        { label: tNav("diamondHelpAllDailyTasks"), value: 30 },
+        { label: tNav("diamondHelpMembershipCheckIn") },
         { label: tNav("diamondHelpBuyInShop") },
       ]}
     />

@@ -63,5 +63,12 @@ const { findGameDetail, getGameDetailHref } = load("lib/game-details.ts");
 assert.equal(getGameDetailHref("chess-tourmaster", "logic"), "/braingames/knightours-chess?category=logic");
 assert.equal(findGameDetail("knightours-chess")?.entry.key, "chess-tourmaster");
 assert.equal(findGameDetail("chess-tourmaster"), undefined);
+for (const key of ["stack_math_chess", "recon_chess", "soccer_chess", "no-king-chess",
+  "dash-dot-simulator", "sudoku", "intercontinental-chess", "mathchess"]) {
+  assert.equal(findGameDetail(key), undefined, key);
+}
+for (const slug of ["number-blast", "freefall-chess", "knightours-chess", "quantumgo", "fogchess", "online-chess"]) {
+  assert.ok(findGameDetail(slug), slug);
+}
 
 console.log("Navigation checks passed: local destinations, unsafe redirects, auth flow round trips, and game detail URLs.");
