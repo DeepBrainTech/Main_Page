@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 652 234">
+  <linearGradient id="blue" x2="100%" y2="100%">
+    <stop stop-color="#37a9fb"/>
+    <stop offset="1" stop-color="#2e8ef4"/>
+  </linearGradient>
+  <g fill="url(#blue)" fill-rule="evenodd">
+    <path d="M0 3h99c46 0 79 30 79 74s-33 73-79 73H58v81H0Zm58 44v59h31c19 0 31-12 31-29s-12-30-31-30Z
+             M202 3h99c46 0 77 28 77 70 0 32-19 55-48 63l62 95h-67l-54-87h-11v87h-58Zm58 43v51h30c20 0 30-10 30-26s-10-25-30-25Z
+             M530 0c70 0 122 50 122 117s-52 117-122 117-122-50-122-117S460 0 530 0Zm0 52c-37 0-63 27-63 65s26 65 63 65 63-27 63-65-26-65-63-65Z"/>
+  </g>
+</svg>

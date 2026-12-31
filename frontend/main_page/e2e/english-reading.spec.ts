@@ -9,6 +9,13 @@ import { test, expect } from "./fixtures";
 import type { ReadingRecord } from "../services/readingProgress";
 
 const units: EnglishReadingCourseUnit[] = JSON.parse(readFileSync("../../backend/api/config/english_reading_course.json", "utf8"));
+
+function canSkipIncompleteActivities(): boolean {
+  // CI restores only the standalone build used by the Playwright server.
+  const { config } = JSON.parse(readFileSync(".next/standalone/.next/required-server-files.json", "utf8"));
+  return config.env.learning_skip === "true";
+}
+
 const endpoint = "**/api/user/learning/english-reading-writing/course";
 const path = "/learning/english-reading-writing";
 const t = en.learning.home;
@@ -229,8 +236,7 @@ test("essay instructions scroll the page while the editor keeps wheel scrolling 
     expect(await page.evaluate(() => window.scrollY)).toBe(position);
   }
 
-  const { config } = JSON.parse(readFileSync(".next/required-server-files.json", "utf8"));
-  if (config.env.learning_skip === "true") {
+  if (canSkipIncompleteActivities()) {
     const original = await panel.locator("blockquote").innerText();
     const draft = "A theory should make predictions that can be tested. ".repeat(35).trim();
     await editor.fill(draft);
@@ -529,8 +535,7 @@ test("evidence is checked on paste and short answers require passing feedback fo
   await startSection(page, 2);
   await next.click();
   await next.click();
-  const { config } = JSON.parse(readFileSync(".next/required-server-files.json", "utf8"));
-  const skipIncomplete = config.env.learning_skip === "true";
+  const skipIncomplete = canSkipIncompleteActivities();
   if (!skipIncomplete) {
     await next.click();
     const reminder = page.getByRole("dialog", { name: t.lessonAnnotationsRequiredTitle });
