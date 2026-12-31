@@ -37,6 +37,24 @@ async function selectStage(page: Page, stage: number, random?: number) {
   await expect(page.locator('[data-challenge-phase="overview"]')).toBeVisible();
 }
 
+for (const [world, stage, title] of [
+  [5, 30, en.test.strategy.hanoiTitle],
+  [5, 32, en.test.gameHub.mentalRotation],
+  [6, 41, en.test.strategy.londonTitle],
+] as const) {
+  test(`World ${world} stage ${stage} waits for readiness before starting ${title}`, async ({ page }) => {
+    await enterWorld(page, world);
+    await page.getByRole("button", { name: new RegExp(`^Level ${stage} `) }).click();
+    const dialog = page.getByRole("dialog", { name: title });
+    await expect(dialog.getByRole("heading", { name: en.gameDetails.howToPlay })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: en.test.startPractice })).toHaveCount(0);
+    await expect(dialog.getByRole("progressbar")).toHaveAttribute("value", "0");
+    await dialog.getByRole("button", { name: reaction.readyButton }).click();
+    await expect(dialog.getByRole("progressbar")).toHaveAttribute("data-practice", "false");
+    await expect(dialog.getByRole("progressbar")).toHaveAttribute("value", stage === 30 ? "2" : "1");
+  });
+}
+
 for (const world of [1, 5]) {
   test(`World ${world} gives N-back a warm-up and eight continuous comparisons`, async ({ page }) => {
     await enterWorld(page, world);
@@ -72,6 +90,17 @@ for (const world of [1, 5]) {
   });
 }
 
+test("World 4 preloads fruit when the focus challenge is selected", async ({ page }) => {
+  const fruits = new Set<string>();
+  page.on("request", request => {
+    if (request.url().includes("/test/stroop/")) fruits.add(request.url());
+  });
+  await enterWorld(page, 4);
+  expect(fruits.size).toBe(0);
+  await selectStage(page, 27);
+  await expect.poll(() => fruits.size).toBe(4);
+});
+
 test("World 4 reaction games share one score and reward", async ({ page }) => {
   await enterWorld(page, 4);
   const saves: number[] = [];
@@ -89,6 +118,15 @@ test("World 4 reaction games share one score and reward", async ({ page }) => {
   await countdown(page);
   for (let i = 0; i < 5; i++) {
     await expect(dialog.getByText(`Round ${i + 1} / 5`)).toBeVisible();
+    if (i === 1) {
+      await dialog.getByRole("button", { name: reaction.waiting, exact: true }).click();
+      const paused = dialog.getByRole("button", { name: reaction.resumeKeyboard });
+      await expect(paused).toBeVisible();
+      await page.clock.fastForward(120_000);
+      await paused.press("Space");
+      await expect(dialog.getByText("Round 2 / 5")).toBeVisible();
+      await expect(dialog.getByText(reaction.waiting, { exact: true })).toBeVisible();
+    }
     await page.clock.runFor(4250);
     const cue = dialog.getByRole("button", { name: reaction.clickNow });
     await expect(cue).toBeVisible();
@@ -110,6 +148,7 @@ test("World 4 reaction games share one score and reward", async ({ page }) => {
     await page.clock.runFor(750);
   }
   await expect(dialog.getByText(quest.challenge.score)).toBeVisible();
+  await expect(dialog.getByText(/^0:5\d$/)).toBeVisible();
   await expect(dialog.getByText("100%", { exact: true }).first()).toBeVisible();
   await dialog.getByRole("button", { name: quest.result.details }).click();
   await expect(dialog.getByText(reaction.choiceTitle, { exact: true })).toBeVisible();

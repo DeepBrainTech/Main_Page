@@ -16,7 +16,7 @@ export default function SchulteResultPanel({ level, report, onClose }: {
 
   return (
     <ResultCard questScore={report.accuracy >= 0.8 ? { stars: report.stars, correct: size * size * report.times.length, total: size * size * report.times.length + report.errors, averageMs: report.average * 1000 } : null}
-      title={t("schulteResult")} stars={report.stars} ageBand={report.ageBand}
+      title={t("schulteTitle")} stars={report.stars} ageBand={report.ageBand}
       notice={report.stars === null && (report.accuracy < 0.8 ? t("schulteLowAccuracy") : test("reaction.ageUnavailable"))}
       summary={[
         [t("schulteAverage"), time(report.average)],

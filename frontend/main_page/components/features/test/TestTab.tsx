@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import type { CognitiveDimensionKey } from "@/types/cognitive";
 import TestRunner from "./TestRunner";
+import { preloadStroopFruits } from "./focus/stroopFruits";
 import { TEST_DIMENSION_ICON_SRC, TEST_DIMENSION_RING } from "./testDimensionAssets";
 import { TEST_GAMES, type TestGame, type TestLevel } from "./testGames";
 import { TEST_HUB_GRID_ORDER } from "./testHubUtils";
@@ -23,6 +24,10 @@ export default function TestTab() {
   const [game, setGame] = useState<TestGame | null>(null);
   const [selectedLevels, setSelectedLevels] = useState<Partial<Record<string, TestLevel>>>({});
   const pendingFocusId = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (dimension === "focus") void preloadStroopFruits();
+  }, [dimension]);
 
   useEffect(() => {
     if (!pendingFocusId.current) return;

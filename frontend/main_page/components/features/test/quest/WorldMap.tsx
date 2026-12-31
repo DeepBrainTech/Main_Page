@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { preloadStroopFruits } from "../focus/stroopFruits";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import type { QuestStage, QuestWorld } from "./questWorlds";
@@ -18,6 +19,12 @@ export default function WorldMap({ world, progress, onPlay, onBack }: WorldMapPr
   const map = useRef<HTMLDivElement>(null);
   const current = Math.min(progress.length + 1, world.number * world.stages.length);
 
+  useEffect(() => {
+    if (world.stages.some(stage => !stage.mixed && stage.level === 1 && stage.tasks[0].game.title === "focus.stroopTitle")) {
+      void preloadStroopFruits();
+    }
+  }, [world]);
+
   useLayoutEffect(() => {
     const panel = map.current;
     const target = panel?.querySelector<HTMLButtonElement>("[aria-current]");
@@ -34,7 +41,7 @@ export default function WorldMap({ world, progress, onPlay, onBack }: WorldMapPr
           <Image unoptimized width={1714} height={4096} className={styles.background} alt="" src={`/test/quest/world-${world.number}.webp`} />
           {world.stages.map((stage, index) => {
             const boss = index === 6;
-            const stars = progress[stage.number - 1];
+            const stars = progress[stage.number - 1] ?? 0;
             const locked = stage.number > progress.length + 1;
             const [x, y] = world.positions[index];
             const marker = world.number === 5 ? ["TechLevelRed1", "yellow", "blue"][index % 3] : world.marker;
@@ -61,7 +68,7 @@ export default function WorldMap({ world, progress, onPlay, onBack }: WorldMapPr
                 onClick={() => onPlay(stage)}
               >
                 {!boss && marker && <Image unoptimized width={320} height={280} alt="" src={`/test/quest/${marker}.webp`} />}
-                {stars !== undefined && (
+                {!locked && (
                   <span className={styles.stars} role="img" aria-label={test("reaction.stars", { count: stars })}>
                     {[1, 2, 3].map(value => (
                       <span key={value} aria-hidden="true" style={{ color: value <= stars ? "#ffda55" : "#683113" }}>★</span>

@@ -6,19 +6,17 @@ export function useConflictTrials<T extends { answer: string; condition: Conditi
   buildPractice: () => T[],
   buildScored: () => T[],
   requiredCorrect: number,
-  { waitForImage = false }: { waitForImage?: boolean } = {},
+  stimulusReady = true,
 ) {
   const mixed = useMixedQuestion();
   const [practice, setPractice] = useState(!mixed);
   const [trials, setTrials] = useState(mixed ? buildScored : buildPractice);
   const [responses, setResponses] = useState<Response[]>([]);
   const [between, setBetween] = useState(false);
-  const [loadedTrial, setLoadedTrial] = useState<T>();
   const onset = useRef<number | null>(null);
   const practiceHeading = useRef<HTMLHeadingElement>(null);
   const retry = useRef<HTMLDivElement>(null);
   const trial = trials[responses.length];
-  const stimulusReady = !waitForImage || loadedTrial === trial;
   const finished = !trial && !between;
   const correct = responses.filter(response => response.correct).length;
   const passed = correct >= requiredCorrect;
@@ -67,6 +65,5 @@ export function useConflictTrials<T extends { answer: string; condition: Conditi
 
   return {
     practice, trials, responses, trial, finished, between, correct, passed, last, practiceHeading, retry, respond, start,
-    stimulusReady, onImageLoad: () => setLoadedTrial(trial),
   };
 }

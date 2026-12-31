@@ -30,8 +30,8 @@ export default function LondonPlanning({ onComplete, dateOfBirth, level = 1 }: {
   const quest = useContext(QuestRunContext);
   const [currentLevel, setCurrentLevel] = useState(level);
   const [phase, setPhase] = useState<"intro" | "practice" | "practiced" | "active" | "result">(mixed ? "active" : "intro");
-  const [trial, setTrial] = useState<Trial | null>(() => mixed ? createTrial(getLondonPuzzles(level)[0]) : null);
-  const [puzzles, setPuzzles] = useState<ReturnType<typeof getLondonPuzzles>>([]);
+  const [puzzles, setPuzzles] = useState(() => mixed ? getLondonPuzzles(level) : []);
+  const [trial, setTrial] = useState<Trial | null>(() => mixed ? createTrial(puzzles[0]) : null);
   const [results, setResults] = useState<LondonResult[]>([]);
   const [notice, setNotice] = useState<"incomplete" | "retry" | null>(null);
   const onset = useRef(0);
@@ -44,9 +44,8 @@ export default function LondonPlanning({ onComplete, dateOfBirth, level = 1 }: {
     if (phase !== "intro" && phase !== "result") heading.current?.focus({ preventScroll: true });
   }, [phase, results.length, trial?.puzzle]);
 
-  function begin(nextLevel: TestLevel) {
-    const next = getLondonPuzzles(nextLevel);
-    setCurrentLevel(nextLevel);
+  function begin() {
+    const next = getLondonPuzzles(currentLevel);
     setPuzzles(next);
     setResults([]);
     setNotice(null);
@@ -90,7 +89,10 @@ export default function LondonPlanning({ onComplete, dateOfBirth, level = 1 }: {
         </h2>
         {phase === "result" ? (
           <LondonResultPanel level={currentLevel} results={results} dateOfBirth={dateOfBirth} onComplete={onComplete}
-            onNext={quest || currentLevel === 3 ? undefined : () => begin(currentLevel === 1 ? 2 : 3)} />
+            onNext={quest || currentLevel === 3 ? undefined : () => {
+              setCurrentLevel(currentLevel === 1 ? 2 : 3);
+              setPhase("intro");
+            }} />
         ) : (
           <>
             {practice && <p>{t("strategy.londonDesc")}</p>}
@@ -100,17 +102,17 @@ export default function LondonPlanning({ onComplete, dateOfBirth, level = 1 }: {
                   <li>{l("moveOne")}</li>
                   <li>{l("capacity", { capacities: capacities.join("/") })}</li>
                   <li>{l("plan")}</li>
-                  <li>{l("practice")}</li>
+                  {currentLevel === 1 && <li>{l("practice")}</li>}
                   <li>{l("formal", { level: currentLevel, balls: currentLevel + 2, count: problems.length })}</li>
                   <li>{l("scoring")}</li>
                 </ul>
-                <button type="button" data-modal-autofocus className={`${goldButton} ${styles.start}`}
+                {currentLevel === 1 && <button type="button" data-modal-autofocus className={`${goldButton} ${styles.start}`}
                   onClick={() => {
                     setTrial(createTrial({ ...practicePuzzle, capacities }));
                     setPhase("practice");
                   }}>
                   {t("startPractice")}
-                </button>
+                </button>}
               </>
             ) : trial && (
               <>
@@ -124,7 +126,7 @@ export default function LondonPlanning({ onComplete, dateOfBirth, level = 1 }: {
             )}
             {practice && (
               <div className={styles.footer}>
-                <CognitiveTestReadyButton disabled={phase !== "practiced"} onClick={() => begin(currentLevel)}>
+                <CognitiveTestReadyButton disabled={currentLevel === 1 && phase !== "practiced"} onClick={begin}>
                   {l("ready")}
                 </CognitiveTestReadyButton>
               </div>

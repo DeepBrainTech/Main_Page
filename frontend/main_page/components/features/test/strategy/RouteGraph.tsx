@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { useTranslations } from "next-intl";
-import { connects, shortestCost, type Graph, type RouteResult } from "./routeRules";
+import { connects, shortestCost, type Edge, type Graph, type RouteResult } from "./routeRules";
 import styles from "./RoutePlanning.module.css";
 
 // Figma exports the house as separate layers. Positions are relative to the icon.
@@ -40,16 +40,24 @@ export default function RouteGraph({ graph, practice, onFinish, onInterrupted }:
 }) {
   const t = useTranslations("test.strategy.route");
   const [optimal] = useState(() => shortestCost(graph));
-  const [path, setPath] = useState(["S"]);
-  const [cost, setCost] = useState(0);
+  const [path, setPath] = useState<{ id: string; edge?: Edge; cost: number }[]>([{ id: "S", cost: 0 }]);
   const [invalid, setInvalid] = useState(false);
   const [result, setResult] = useState<RouteResult | null>(null);
   const onset = useRef(0);
   const planning = useRef<number | null>(null);
   const invalidMoves = useRef(0);
   const input = useRef<string | null>(null);
-  const goal = useRef<HTMLButtonElement>(null);
-  const current = path[path.length - 1];
+  const nodes = useRef<Record<string, HTMLButtonElement | null>>({});
+  const { id: current, cost } = path[path.length - 1];
+  const visited = (id: string) => path.some(step => step.id === id);
+  const nodeLabel = (id: string) => id === "S" ? t("start") : id === "G" ? t("goal") : id;
+
+  function removeSegment(index: number) {
+    if (result || index < 1) return;
+    setPath(path.slice(0, index));
+    setInvalid(false);
+    nodes.current[path[index - 1].id]?.focus({ preventScroll: true });
+  }
 
   useLayoutEffect(() => {
     onset.current = performance.now();
@@ -58,7 +66,7 @@ export default function RouteGraph({ graph, practice, onFinish, onInterrupted }:
   useLayoutEffect(() => {
     if (!result) return;
     // The clock stops at arrival. Wait only for the house and its glow.
-    const animations = goal.current?.getAnimations({ subtree: true }) ?? [];
+    const animations = nodes.current.G?.getAnimations({ subtree: true }) ?? [];
     if (!animations.length) {
       onFinish(result);
       return;
@@ -71,7 +79,7 @@ export default function RouteGraph({ graph, practice, onFinish, onInterrupted }:
   }, [result, onFinish]);
 
   function select(id: string, event: MouseEvent<HTMLButtonElement>) {
-    if (result || id === current) return;
+    if (result || visited(id)) return;
     const edge = graph.edges.find(edge => connects(edge, current, id));
     if (!edge) {
       invalidMoves.current++;
@@ -87,9 +95,8 @@ export default function RouteGraph({ graph, practice, onFinish, onInterrupted }:
     const elapsed = performance.now() - onset.current;
     planning.current ??= elapsed;
     setInvalid(false);
-    setPath([...path, id]);
     const actual = cost + edge[2];
-    setCost(actual);
+    setPath([...path, { id, edge, cost: actual }]);
     if (id === "G") {
       setResult({ optimal, actual, planning: planning.current, total: elapsed, invalid: invalidMoves.current });
     }
@@ -98,17 +105,34 @@ export default function RouteGraph({ graph, practice, onFinish, onInterrupted }:
   return (
     <>
       <div className={styles.graph}>
-        <svg viewBox="0 0 360 240" width="100%" aria-hidden="true">
+        <svg viewBox="0 0 360 240" width="100%" role="group" aria-label={t("graphTitle")}>
           {graph.edges.map(edge => {
             const [from, to, weight] = edge;
             const [x1, y1] = graph.nodes[from];
             const [x2, y2] = graph.nodes[to];
-            const selected = path.some((id, i) => i > 0 && connects(edge, id, path[i - 1]));
+            const index = path.findIndex(step => step.edge === edge);
+            const selected = index > 0;
+            const editable = selected && !result;
             const x = (x1 + x2) / 2;
             const y = (y1 + y2) / 2;
             return (
-              <g key={from + to}>
+              <g key={from + to} className={editable ? styles.segment : undefined}
+                role={editable ? "button" : undefined} tabIndex={editable ? 0 : undefined}
+                aria-hidden={!editable}
+                aria-label={editable ? t("removeSegment", {
+                  from: nodeLabel(path[index - 1].id), to: nodeLabel(path[index].id), cost: weight,
+                }) : undefined}
+                onClick={editable ? () => removeSegment(index) : undefined}
+                onKeyDown={editable ? event => {
+                  if (event.key === " ") event.preventDefault();
+                  if (event.key === "Enter") removeSegment(index);
+                } : undefined}
+                onKeyUp={editable ? event => {
+                  if (event.key === " ") removeSegment(index);
+                } : undefined}>
                 <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={selected ? "#ffb423" : "#b0b0b0"} strokeWidth={selected ? 4 : 2} />
+                {editable && <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="transparent"
+                  strokeWidth={32} vectorEffect="non-scaling-stroke" />}
                 <circle cx={x} cy={y} r="10" fill="white" />
                 <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize="15" fontWeight="500" fill="#333">
                   {weight}
@@ -118,10 +142,10 @@ export default function RouteGraph({ graph, practice, onFinish, onInterrupted }:
           })}
         </svg>
         {Object.entries(graph.nodes).map(([id, [x, y]]) => (
-          <button key={id} type="button" ref={id === "G" ? goal : undefined}
+          <button key={id} type="button" ref={node => { nodes.current[id] = node; }}
             style={{ left: x / 3.6 + "%", top: y / 2.4 + "%" }}
-            aria-label={id === "S" ? t("start") : id === "G" ? t("goal") : id}
-            disabled={result !== null} aria-pressed={path.includes(id)} data-endpoint={id === "S" || id === "G"}
+            aria-label={nodeLabel(id)}
+            disabled={result !== null} aria-pressed={visited(id)} data-endpoint={id === "S" || id === "G"}
             onClick={event => select(id, event)}>
             {id === "S" ? <span className={styles.monster} /> : id === "G" ? <House /> : id}
           </button>

@@ -7,7 +7,7 @@ export const MIN_REACTION_MS = 100;
 
 export type Trial =
   | { kind: "recorded"; ms: number }
-  | { kind: "tooSoon" | "anticipatory" | "changedInput" };
+  | { kind: "tooSoon" | "anticipatory" };
 
 const ageBands = [
   { min: 0, max: 12, label: "0–12", thresholds: [420, 520, 650] },

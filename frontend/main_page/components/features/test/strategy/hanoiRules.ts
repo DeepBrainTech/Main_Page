@@ -1,12 +1,11 @@
 import type { TestLevel } from "../testGames";
 
 export const HANOI_LEVELS = [3, 4, 5] as const;
-export const HANOI_TIME_LIMIT_MS = 300_000;
 export const TARGET_PEG = 2;
 
 type ScoredDiskCount = (typeof HANOI_LEVELS)[number];
 export type DiskCount = 2 | ScoredDiskCount;
-export type HanoiStatus = "completed" | "timeout" | "invalid";
+export type HanoiStatus = "completed" | "invalid";
 
 export const HANOI_AGE_GROUPS = [
   { id: "children", maxAge: 11 },
@@ -95,14 +94,14 @@ export function createHanoiState(level: TestLevel): HanoiState {
 }
 
 type Action =
-  | { type: "practice" }
-  | { type: "begin" | "retry" | "timeout" | "interrupt"; now: number }
+  | { type: "practice" | "next" }
+  | { type: "begin" | "retry" | "interrupt"; now: number }
   | { type: "select"; peg: number; disk?: number; now: number; input: string };
 
 function finish(state: HanoiState, status: HanoiStatus, now: number): HanoiState {
   const disks = HANOI_LEVELS[state.levelIndex];
   const { moves, violations } = state.board;
-  const elapsedMs = status === "timeout" ? HANOI_TIME_LIMIT_MS : now - state.startedAt;
+  const elapsedMs = now - state.startedAt;
   const result = { disks, status, elapsedMs, moves, violations };
   return { ...state, phase: "result", results: { ...state.results, [disks]: result } };
 }
@@ -138,13 +137,15 @@ function selectPeg(board: Board, peg: number, disk?: number): Board {
 export function hanoiReducer(state: HanoiState, action: Action): HanoiState {
   switch (action.type) {
     case "practice":
-      return state.phase === "intro" ? { ...state, phase: "practice" } : state;
+      return state.phase === "intro" && state.levelIndex === 0 ? { ...state, phase: "practice" } : state;
+    case "next":
+      if (state.phase !== "result" || state.levelIndex + 1 >= HANOI_LEVELS.length) return state;
+      return { ...state, phase: "intro", levelIndex: state.levelIndex + 1 };
     case "begin":
     case "retry": {
-      if (state.phase !== "practiced" && state.phase !== "result") return state;
-      const levelIndex = state.phase === "result" && action.type === "begin"
-        ? state.levelIndex + 1
-        : state.levelIndex;
+      const ready = state.phase === "practiced" || (state.phase === "intro" && state.levelIndex > 0);
+      if (action.type === "begin" ? !ready : state.phase !== "result") return state;
+      const levelIndex = state.levelIndex;
       const disks = HANOI_LEVELS[levelIndex];
       if (disks === undefined) return state;
       return {
@@ -156,17 +157,10 @@ export function hanoiReducer(state: HanoiState, action: Action): HanoiState {
         input: null,
       };
     }
-    case "timeout":
-      return state.phase === "active" && action.now - state.startedAt >= HANOI_TIME_LIMIT_MS
-        ? finish(state, "timeout", action.now)
-        : state;
     case "interrupt":
       return state.phase === "active" ? finish(state, "invalid", action.now) : state;
     case "select": {
       if (state.phase !== "practice" && state.phase !== "active") return state;
-      if (state.phase === "active" && action.now - state.startedAt >= HANOI_TIME_LIMIT_MS) {
-        return finish(state, "timeout", action.now);
-      }
       if (state.phase === "active" && state.input !== null && state.input !== action.input) {
         return finish(state, "invalid", action.now);
       }

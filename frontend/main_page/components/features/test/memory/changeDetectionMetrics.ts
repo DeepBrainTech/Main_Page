@@ -4,6 +4,7 @@ import { ageFromBirthday, scoringAgeBand } from "../test-ui/testAge";
 
 export const GRID_CELLS = 16;
 export const CHANGE_DETECTION_TRIALS = 20;
+export const CHANGE_PRACTICE_TRIALS = 6;
 export const CHANGE_SAMPLE_MS = 2000;
 export const CHANGE_DELAY_MS = 1000;
 export const CHANGE_MIN_RESPONSE_MS = 150;
@@ -78,7 +79,11 @@ function buildTrial(level: TestLevel, setSize: number, hasChange: boolean, stimu
 }
 
 export function buildChangeDetectionTrials(level: TestLevel, practice: boolean, stimulusCount: number): ChangeTrial[] {
-  if (practice) return [buildTrial(level, 5, true, stimulusCount)];
+  if (practice) {
+    return shuffle(Array.from({ length: CHANGE_PRACTICE_TRIALS }, (_, index) =>
+      buildTrial(level, 5, index < CHANGE_PRACTICE_TRIALS / 2, stimulusCount),
+    ));
+  }
 
   return shuffle(TRIAL_COUNTS_BY_SET_SIZE[level].flatMap((count, index) =>
     Array.from({ length: count }, (_, trial) => buildTrial(level, index + 4, trial < count / 2, stimulusCount)),

@@ -78,6 +78,12 @@ test("all cognitive games launch directly from their category", async ({ page })
 
         await expect(launchButton).toContainText(messages.gameHub.playNow);
         await launchButton.click();
+        if (planning || game === messages.gameHub.construction || game === messages.gameHub.mentalRotation ||
+            game === messages.focus.schulteTitle) {
+          const dialog = page.getByRole("dialog", { name: game });
+          await expect(dialog.getByRole("heading", { name: en.gameDetails.howToPlay })).toBeVisible();
+          await dialog.getByRole("button", { name: messages.reaction.readyButton }).click();
+        }
         if (game === messages.logic.patternTitle || game === messages.logic.syllogismTitle) {
           const dialog = page.getByRole("dialog", { name: game });
           const next = dialog.getByRole("button", { name: messages.logic.next, exact: true });
@@ -99,7 +105,7 @@ test("all cognitive games launch directly from their category", async ({ page })
           await expect(dialog.getByRole("img", { name: messages.orientation.map }).locator("span")).toHaveCount(7);
         } else if (game === messages.gameHub.construction) {
           const dialog = page.getByRole("dialog", { name: game });
-          await dialog.getByRole("button", { name: en.gameDetails.next, exact: true }).click();
+          await expect(dialog.getByRole("progressbar")).toHaveAttribute("data-practice", "false");
           await expect(dialog.getByRole("button", { name: /^Option / })).toHaveCount(4);
           await expect(dialog.getByRole("button", { name: en.gameDetails.next, exact: true })).toBeDisabled();
         } else if (game === messages.gameHub.paperFolding) {
@@ -110,12 +116,8 @@ test("all cognitive games launch directly from their category", async ({ page })
           await expect(dialog.getByRole("button", { name: en.gameDetails.next, exact: true })).toBeDisabled();
         } else if (game === messages.gameHub.mentalRotation) {
           const dialog = page.getByRole("dialog", { name: game });
-          const next = dialog.getByRole("button", { name: en.gameDetails.next, exact: true });
-          await next.click();
-          await expect(next).toBeDisabled();
-          await dialog.getByRole("button", { name: messages.spatial.option.replace("{letter}", "C") }).click();
-          await expect(dialog.getByRole("status")).toContainText(messages.spatial.correct);
-          await expect(next).toBeEnabled();
+          await expect(dialog.getByRole("heading", { name: messages.spatial.pair })).toBeVisible();
+          await expect(dialog.locator('[data-practice="false"] [aria-pressed]')).toHaveCount(4);
         } else if (game === messages.logic.analogyTitle) {
           const dialog = page.getByRole("dialog", { name: game });
           await expect(dialog.getByRole("img", { name: "Correct answer: B" })).toBeVisible();
@@ -124,14 +126,18 @@ test("all cognitive games launch directly from their category", async ({ page })
           await expect(dialog.getByRole("button", { name: /^Option / })).toHaveCount(5);
         } else if (game === messages.focus.schulteTitle) {
           const dialog = page.getByRole("dialog", { name: game });
-          await expect(dialog.getByRole("button", { name: messages.reaction.readyButton })).toBeDisabled();
+          await expect(dialog.locator('[data-size="5"] button')).toHaveCount(25);
           await expect(dialog.getByRole("button", { name: "1", exact: true })).toBeVisible();
         } else if (game === messages.focus.flankerTitle || game === messages.focus.stroopTitle) {
           const dialog = page.getByRole("dialog", { name: game });
           await expect(dialog.getByRole("button", { name: messages.reaction.readyButton })).toBeDisabled();
           const option = game === messages.focus.flankerTitle ? messages.focus.flankerLeft : messages.focus.stroopOption.up;
           await expect(dialog.getByRole("button", { name: option, exact: true })).toBeVisible();
-        } else if (simpleReaction || planning || game === messages.reaction.choiceTitle || game === messages.memory.nBackTitle || game === messages.memory.sternbergTitle || game === messages.memory.cdTitle) {
+        } else if (planning) {
+          const dialog = page.getByRole("dialog", { name: game });
+          await expect(dialog.getByRole("progressbar")).toHaveAttribute("data-practice", "false");
+          await expect(dialog.getByRole("button", { name: messages.startPractice })).toHaveCount(0);
+        } else if (simpleReaction || game === messages.reaction.choiceTitle || game === messages.memory.nBackTitle || game === messages.memory.sternbergTitle || game === messages.memory.cdTitle) {
           const dialog = page.getByRole("dialog", { name: game });
           const practiceLabel = game === messages.memory.nBackTitle ? messages.memory.nBackPracticeNow : messages.startPractice;
           await expect(dialog.getByRole("button", { name: practiceLabel, exact: true })).toBeFocused();
@@ -155,6 +161,46 @@ test("all cognitive games launch directly from their category", async ({ page })
   }
   expect(missingMessages).toEqual([]);
 });
+
+for (const [locale, copy, phrase] of [["en", en, "two figures"], ["zh", zh, "两个图形"]] as const) {
+  test(`Mental Rotation practices only before Level 1 (${locale})`, async ({ page }) => {
+    const { gameHub: hub, spatial } = copy.test;
+    await page.goto(`/${locale}/test`);
+    await page.getByRole("button", { name: copy.test.quest.practice, exact: true }).click();
+    await page.getByRole("button", { name: new RegExp(`^${copy.dimensions.spatial}`) }).click();
+    const launch = page.getByRole("button", {
+      name: hub.playGame.replace("{game}", hub.mentalRotation), exact: true,
+    });
+    const dialog = page.getByRole("dialog", { name: hub.mentalRotation });
+    const next = dialog.getByRole("button", { name: copy.gameDetails.next, exact: true });
+    const option = (letter: string) => dialog.getByRole("button", { name: spatial.option.replace("{letter}", letter) });
+    await launch.click();
+    await next.click();
+    for (const answer of ["C", "C", "AC"]) {
+      const advance = answer === "AC" ? dialog.getByRole("button", { name: copy.test.reaction.readyButton }) : next;
+      await expect(advance).toBeDisabled();
+      if (answer === "AC") {
+        await expect(dialog.getByText(phrase, { exact: true })).toHaveCSS("text-decoration-line", "underline");
+      }
+      for (const letter of answer) await option(letter).click();
+      await expect(dialog.getByRole("status")).toContainText(spatial.correct);
+      await expect(advance).toBeEnabled();
+      await advance.click();
+    }
+    await expect(dialog.getByRole("heading", { name: spatial.single })).toBeVisible();
+    for (const level of [2, 3]) {
+      await dialog.getByRole("button", { name: hub.backToGames }).click();
+      await page.getByRole("listitem").filter({ has: launch })
+        .getByText(hub.level.replace("{level}", String(level)), { exact: true }).click();
+      await launch.click();
+      await expect(dialog.getByRole("heading", { name: copy.gameDetails.howToPlay })).toBeVisible();
+      await expect(dialog.getByText(phrase, { exact: true })).toBeVisible();
+      await expect(dialog.locator("[aria-pressed]")).toHaveCount(0);
+      await dialog.getByRole("button", { name: copy.test.reaction.readyButton }).click();
+      await expect(dialog.locator('[data-practice="false"] [aria-pressed]')).toHaveCount(4);
+    }
+  });
+}
 
 test("Spatial Orientation keeps the Level 1 layout through practice and ten scored questions", async ({ page }) => {
   const game = messages.gameHub.spatialOrientation;
@@ -253,6 +299,79 @@ for (const level of [2, 3]) {
       await dialog.getByRole("button", { name: zh.gameDetails.next, exact: true }).click();
     }
     await expect(dialog.getByText(zh.test.orientation.result, { exact: true })).toBeVisible();
+  });
+}
+
+for (const [category, game] of [
+  [dimensions.spatial, messages.gameHub.construction],
+  [dimensions.focus, messages.focus.schulteTitle],
+  [dimensions.strategy, messages.strategy.hanoiTitle],
+  [dimensions.strategy, messages.strategy.londonTitle],
+  [dimensions.strategy, messages.strategy.routeTitle],
+]) {
+  test(`${game} only offers practice at Level 1`, async ({ page }) => {
+    await page.goto("/en/test");
+    await page.getByRole("button", { name: messages.quest.practice, exact: true }).click();
+    await page.getByRole("button", { name: new RegExp(`^${category}\\b`) }).click();
+    const hub = messages.gameHub;
+    const launch = page.getByRole("button", { name: hub.playGame.replace("{game}", game), exact: true });
+    const card = page.getByRole("listitem").filter({ has: launch });
+    const dialog = page.getByRole("dialog", { name: game });
+    const progress = dialog.getByRole("progressbar");
+    await launch.click();
+    await expect(progress).toHaveAttribute("data-practice", "true");
+    if (game === messages.focus.schulteTitle) {
+      const ready = dialog.getByRole("button", { name: messages.reaction.readyButton });
+      await expect(ready).toBeDisabled();
+      await expect(dialog.locator('[data-size="2"] button')).toHaveCount(4);
+      for (const name of ["1", "2", "3", "4"]) await dialog.getByRole("button", { name, exact: true }).click();
+      await ready.click();
+      await expect(dialog.locator('[data-size="3"] button')).toHaveCount(9);
+      for (let round = 0; round < 3; round++) {
+        await expect(progress).toHaveAttribute("value", String(round));
+        for (let value = 1; value <= 9; value++) {
+          await dialog.getByRole("button", { name: String(value), exact: true }).click();
+        }
+      }
+      await expect(dialog.getByRole("heading", { level: 2, name: game, exact: true })).toBeVisible();
+    } else if (game === hub.construction) {
+      const next = dialog.getByRole("button", { name: en.gameDetails.next, exact: true });
+      await next.click();
+      for (const answer of [1, 2, 0]) {
+        const advance = answer === 0 ? dialog.getByRole("button", { name: messages.reaction.readyButton }) : next;
+        await expect(advance).toBeDisabled();
+        await dialog.getByRole("button", { name: /^Option / }).nth(answer).click();
+        await advance.click();
+      }
+      await expect(progress).toHaveAttribute("data-practice", "false");
+    } else {
+      const start = dialog.getByRole("button", { name: messages.startPractice });
+      await expect(start).toBeFocused();
+      await start.click();
+      if (game === messages.strategy.routeTitle) await expect(dialog.locator("[data-endpoint]")).toHaveCount(4);
+    }
+    for (const level of [2, 3]) {
+      await dialog.getByRole("button", { name: hub.backToGames }).click();
+      await card.getByText(hub.level.replace("{level}", String(level)), { exact: true }).click();
+      await launch.click();
+      await expect(dialog.getByRole("heading", { name: en.gameDetails.howToPlay })).toBeVisible();
+      await expect(dialog.getByRole("button", { name: messages.startPractice })).toHaveCount(0);
+      await expect(progress).toHaveAttribute("value", "0");
+      await expect(dialog.locator("[data-london-peg], [data-disk], [data-endpoint], [data-size], [aria-pressed]")).toHaveCount(0);
+      await dialog.getByRole("button", { name: messages.reaction.readyButton }).click();
+      await expect(progress).toHaveAttribute("data-practice", "false");
+      if (game === messages.focus.schulteTitle) {
+        await expect(dialog.locator("[data-size] button")).toHaveCount((level + 2) ** 2);
+      } else if (game === hub.construction) {
+        await expect(dialog.getByRole("button", { name: /^Option / })).toHaveCount(4);
+      } else if (game === messages.strategy.routeTitle) {
+        await expect(dialog.locator("[data-endpoint]")).toHaveCount(level + 5);
+      } else if (game === messages.strategy.hanoiTitle) {
+        await expect(dialog.getByRole("button", { name: "Peg A" })).toHaveAttribute("aria-description", `${level + 2} disks`);
+      } else {
+        await expect(dialog.locator("[data-london-peg] [data-ball]")).toHaveCount(level + 2);
+      }
+    }
   });
 }
 
@@ -396,22 +515,26 @@ test("Hanoi gates the scored levels on practice and reports timing outcomes", as
   }
 
   await next.click();
+  await continueToTest.click();
   await expect(peg(0)).toBeEnabled();
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
   await expect(dialog.getByText(copy.invalid)).toBeVisible();
   await expect(dialog.getByRole("img")).toHaveCount(0);
   await dialog.getByRole("button", { name: copy.retry }).click();
   await expect(peg(0)).toHaveAttribute("aria-description", "4 disks");
-  await page.clock.fastForward(300_000);
-  await expect(dialog.getByText(copy.timeout)).toBeVisible();
-  await expect(dialog.getByRole("img")).toHaveCount(0);
+  await page.clock.fastForward(360_000);
+  await expect(peg(0)).toBeEnabled();
+  await solve(4);
+  await expect(dialog.getByText("360 sec", { exact: true })).toBeVisible();
+  await expect(dialog.getByRole("img", { name: "0 stars out of 3" })).toBeVisible();
 
   await next.click();
+  await continueToTest.click();
   await expect(peg(0)).toHaveAttribute("aria-description", "5 disks");
   await solve(5);
   await expect(dialog.locator("[data-test-result] h2")).toBeFocused();
   await dialog.getByRole("button", { name: messages.quest.result.details, exact: true }).click();
-  await expect(dialog.getByText(copy.timeout)).toBeVisible();
+  await expect(dialog.getByText(/360 sec/)).toBeVisible();
   await expect(dialog.getByRole("img", { name: "3 stars out of 3" })).toBeVisible();
   await dialog.getByRole("button", { name: copy.done }).click();
   await expect(launch).toBeFocused();
@@ -425,9 +548,10 @@ test("Hanoi gates the scored levels on practice and reports timing outcomes", as
   await card.getByText(thirdLevel, { exact: true }).click();
   await expect(card.getByRole("radio", { name: thirdLevel })).toBeChecked();
   await launch.click();
-  await dialog.getByRole("button", { name: messages.startPractice }).click();
-  await solve(2);
+  await expect(peg(0)).toHaveCount(0);
+  await page.clock.fastForward(301_000);
   await continueToTest.click();
+  await expect(continueToTest).toHaveCount(0);
   await expect(peg(0)).toHaveAttribute("aria-description", "5 disks");
   await expect(peg(0)).toBeEnabled();
   await expect(dialog.getByRole("progressbar")).toHaveAttribute("value", "3");
@@ -606,6 +730,96 @@ test("N-Back scores 20 grid trials at the selected level", async ({ page }) => {
   await expect(launch).toBeFocused();
 });
 
+test("Simple Reaction records the press, ignores release and preserves Tab focus", async ({ page, isMobile }) => {
+  test.setTimeout(60_000);
+  await page.goto("/en/test");
+  await page.getByRole("button", { name: messages.quest.practice, exact: true }).click();
+  await page.getByRole("button", { name: new RegExp(`^${dimensions.reaction}\\b`) }).click();
+  await page.getByRole("button", {
+    name: messages.gameHub.playGame.replace("{game}", messages.gameHub.reactionClick),
+  }).click();
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  // Fix the cue delay at 2000 ms, leaving up to one frame before the clock starts.
+  await page.evaluate(() => { Math.random = () => 0.2; });
+  const dialog = page.getByRole("dialog");
+  const panel = dialog.locator("button[data-state]");
+  await dialog.getByRole("button", { name: messages.startPractice }).click();
+  await expect(panel).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(panel).toBeFocused();
+  await expect(panel).toHaveCSS("outline-style", "solid");
+  const waitForCue = async () => {
+    await page.clock.runFor(2000);
+    await expect(panel).toHaveAttribute("data-state", "cue");
+    await page.clock.runFor(250);
+  };
+  await waitForCue();
+  await dialog.locator("h1").click();
+  await page.keyboard.down("Space");
+  await expect(panel).toHaveAttribute("data-state", "recorded");
+  const time = panel.getByText(/^\d+ ms$/);
+  await expect(time).toBeVisible();
+  const label = panel.getByText(messages.reaction.recorded, { exact: true });
+  await expect(label).toBeVisible();
+  const timeBox = (await time.boundingBox())!;
+  expect(timeBox.y + timeBox.height).toBeLessThanOrEqual((await label.boundingBox())!.y);
+  await expect(panel).toHaveCSS("outline-style", "none");
+  await page.clock.runFor(1000);
+  await expect(panel).toHaveAttribute("data-state", "waiting");
+  await expect(time).toHaveCount(0);
+  await page.keyboard.down("Space");
+  await page.keyboard.up("Space");
+  await expect(panel).toHaveAttribute("data-state", "waiting");
+  await waitForCue();
+  await page.keyboard.down("Enter");
+  await expect(panel).toHaveAttribute("data-state", "recorded");
+  await page.keyboard.up("Enter");
+  await page.clock.runFor(1000);
+  await dialog.getByRole("button", { name: messages.reaction.readyButton }).click();
+
+  const session = isMobile ? await page.context().newCDPSession(page) : null;
+  for (let i = 0; i < 10; i++) {
+    await expect(panel).toHaveAttribute("data-state", "waiting");
+    await waitForCue();
+    if (i === 1) {
+      await panel.press("Space");
+      await expect(panel).toHaveText(isMobile ? messages.reaction.resumeTouch : messages.reaction.resumeMouse);
+      await panel.press("Space");
+      await page.clock.runFor(5_000);
+      await expect(panel).toHaveAttribute("data-state", "changedInput");
+      if (isMobile) await panel.tap();
+      else await panel.click();
+      await expect(panel).toHaveAttribute("data-state", "waiting");
+      await waitForCue();
+    }
+    if (i === 1) await page.clock.runFor(100);
+    const box = (await panel.boundingBox())!;
+    const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    if (session) {
+      await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+    } else {
+      await page.mouse.move(point.x, point.y);
+      await page.mouse.down();
+    }
+    await expect(panel).toHaveAttribute("data-state", "recorded");
+    await expect(time).toBeVisible();
+    const ms = parseInt(await time.innerText(), 10);
+    expect(ms).toBeGreaterThanOrEqual(i === 1 ? 334 : 234);
+    expect(ms).toBeLessThanOrEqual(i === 1 ? 350 : 250);
+    await page.clock.runFor(1000);
+    if (i < 9) await expect(panel).toHaveAttribute("data-state", "waiting");
+    if (session) await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    else await page.mouse.up();
+  }
+  const result = dialog.locator("[data-test-result]");
+  await expect(result.getByText("10 / 10", { exact: true })).toBeVisible();
+  const median = await result.getByText(messages.reaction.medianRt, { exact: true }).locator("..").locator("dd").innerText();
+  expect(parseInt(median, 10)).toBeGreaterThanOrEqual(234);
+  expect(parseInt(median, 10)).toBeLessThanOrEqual(250);
+});
+
 test("Simple Reaction uses the green cue, scores valid trials, and returns without saving a score", async ({ page }) => {
   test.setTimeout(60_000);
   const scoreWrites: string[] = [];
@@ -635,7 +849,8 @@ test("Simple Reaction uses the green cue, scores valid trials, and returns witho
     await page.clock.runFor(4_200);
     await expect(cue).toHaveCSS("background-color", "rgb(33, 135, 62)");
     await page.clock.runFor(250);
-    await cue.press("Space");
+    await dialog.locator("h1").click();
+    await page.keyboard.press("Space");
     await expect(dialog.getByText(messages.reaction.recorded, { exact: true })).toBeVisible();
     await page.clock.runFor(1_000);
   };
@@ -649,11 +864,24 @@ test("Simple Reaction uses the green cue, scores valid trials, and returns witho
   await expect(dialog.locator("h2:focus")).toHaveCount(1);
   await ready.press("Space");
 
-  await waiting.press("Space");
+  await expect(waiting).toBeVisible();
+  await dialog.locator("h1").click();
+  await page.keyboard.press("Space");
   await expect(dialog.getByText(messages.reaction.simpleTooSoon, { exact: true })).toBeVisible();
   await page.clock.runFor(1_000);
 
   for (let round = 1; round < 10; round += 1) {
+    if (round === 2) {
+      await waiting.click();
+      const paused = dialog.getByRole("button", { name: messages.reaction.resumeKeyboard });
+      await expect(paused).toBeVisible();
+      await paused.click();
+      await page.clock.runFor(5_000);
+      await expect(paused).toBeVisible();
+      await expect(paused).toBeFocused();
+      await dialog.locator("h1").click();
+      await page.keyboard.press("Space");
+    }
     await respond();
   }
 
@@ -942,7 +1170,7 @@ test("Change Detection restarts the color grid and countdown when reopened", asy
   await expect(countdown).toHaveCount(0);
   await page.clock.runFor(1_000);
   await dialog.getByRole("button", { name: messages.memory.cdAnswerChanged, exact: true }).click();
-  await dialog.getByRole("button", { name: messages.memory.cdReady }).click();
+  await dialog.getByRole("button", { name: en.gameDetails.next, exact: true }).click();
   await expect(countdown).toHaveText("00:02");
   await page.clock.runFor(2_000);
   await expect(dialog.locator('[data-change-stage="delay"]')).toBeVisible();
@@ -1000,25 +1228,38 @@ test("Change Detection submits the final selection only after Next", async ({ pa
 
   await expect(ready).toBeDisabled();
   await dialog.getByRole("button", { name: messages.startPractice }).click();
-  await expect(progress).toHaveAttribute("max", "1");
+  await expect(progress).toHaveAttribute("max", "6");
   const firstPracticeChanged = await readTrial();
   const reset = dialog.getByRole("button", { name: messages.memory.resetPractice, exact: true });
   await expectResetWithCenteredAnswers(reset, choose(true), choose(false), board);
   await choose(firstPracticeChanged).click();
   await expect(dialog.getByRole("status")).toHaveText(messages.memory.practiceFeedbackCorrect);
   await expect(progress).toHaveAttribute("value", "1");
-  await expect(ready).toBeEnabled();
-  await expect(ready).toBeEnabled();
+  await expect(ready).toHaveCount(0);
   await expect(dialog.locator("h2:focus")).toHaveCount(1);
   await reset.click();
   await expect(ready).toBeDisabled();
   await expect(progress).toHaveAttribute("value", "0");
   await expect(dialog.getByRole("status")).toHaveCount(0);
-  const changedInPractice = await readTrial();
-  await expect(choose(changedInPractice)).toHaveAttribute("aria-pressed", "false");
-  await choose(changedInPractice).click();
-  await ready.click();
   const next = dialog.getByRole("button", { name: en.gameDetails.next, exact: true });
+  let practiceChanges = 0;
+  for (let round = 1; round <= 6; round++) {
+    const changed = await readTrial();
+    if (changed) practiceChanges++;
+    await expect(ready).toBeDisabled();
+    await expect(choose(changed)).toHaveAttribute("aria-pressed", "false");
+    await choose(round === 1 ? !changed : changed).click();
+    await expect(progress).toHaveAttribute("value", String(round));
+    await expect(dialog.getByRole("status")).toHaveText(round === 1
+      ? messages.memory.practiceFeedbackWrong : messages.memory.practiceFeedbackCorrect);
+    if (round < 6) {
+      await expect(ready).toHaveCount(0);
+      await next.click();
+    }
+  }
+  expect(practiceChanges).toBe(3);
+  await expect(ready).toBeEnabled();
+  await ready.click();
   const changeCounts = [0, 0];
   for (let round = 0; round < 20; round += 1) {
     await expect(progress).toHaveAttribute("value", String(round + 1));

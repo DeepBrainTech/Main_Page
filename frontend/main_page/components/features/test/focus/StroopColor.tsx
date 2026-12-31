@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { showStroopFruit, useStroopFruits } from "./stroopFruits";
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import type { TestLevel } from "../testGames";
@@ -21,22 +21,16 @@ const keys = {
   up: "arrowup", down: "arrowdown", left: "arrowleft", right: "arrowright",
 };
 
-function Stimulus({ level, trial, onImageLoad }: { level: TestLevel; trial: Trial; onImageLoad: () => void }) {
+function Stimulus({ level, trial }: { level: TestLevel; trial: Trial }) {
   const t = useTranslations("test.focus");
   const { answer, distractor } = trial;
-  const word = distractor ? t(`stroopWord.${distractor}`) : "XXXX";
+  const word = distractor ? t(`stroopWord.${distractor}`) : "STROOP";
   if (level === 1) {
     return (
       <div className={styles.fruit}>
-        <Image
-          src={`/test/stroop/${answer}.webp`}
-          alt={t(`stroopOption.${answer}`)}
-          width={256}
-          height={256}
-          unoptimized
-          loading="eager"
-          onLoad={onImageLoad}
-        />
+        <span className="flex" ref={node => {
+          if (node) showStroopFruit(node, answer, t(`stroopOption.${answer}`));
+        }} />
         <span>{word}</span>
       </div>
     );
@@ -59,12 +53,10 @@ export default function StroopColor({ onComplete, dateOfBirth, level = 1 }: {
   const t = useTranslations("test.focus");
   const game = useTranslations("gameDetails");
   const test = useTranslations("test");
+  const fruit = useStroopFruits(level === 1);
   const {
     practice, trials, responses, trial, finished, between, correct, passed, last, practiceHeading, retry, respond, start,
-    stimulusReady, onImageLoad,
-  } = useConflictTrials(() => practiceTrials(level), () => scoredTrials(level), level === 1 ? 0 : 3, {
-    waitForImage: level === 1,
-  });
+  } = useConflictTrials(() => practiceTrials(level), () => scoredTrials(level), level === 1 ? 0 : 3, fruit.ready);
 
   const choices = options[level];
 
@@ -97,7 +89,10 @@ export default function StroopColor({ onComplete, dateOfBirth, level = 1 }: {
               {level === 3 && options[3].map(position => (
                 <span key={position} className={styles.directionFrame} style={{ gridArea: position }} aria-hidden="true" />
               ))}
-              {trial && !between && <Stimulus level={level} trial={trial} onImageLoad={onImageLoad} />}
+              {!fruit.ready && (fruit.failed ? (
+                <button type="button" className={fullScreenChoiceButtonClass} onClick={fruit.retry}>{t("stroopRetry")}</button>
+              ) : <p role="status">{t("loading")}</p>)}
+              {fruit.ready && trial && !between && <Stimulus level={level} trial={trial} />}
               {practice && (between || finished) && (
                 <p role="status" className={last.correct ? "text-emerald-700" : "text-red-700"}>
                   {t(last.correct ? "practiceFeedbackCorrect" : "practiceFeedbackWrong")}
@@ -114,7 +109,7 @@ export default function StroopColor({ onComplete, dateOfBirth, level = 1 }: {
           <div className={`${shared.controls} flex w-full max-w-[34.5rem] flex-col items-center justify-between`}>
             <div className={styles.choices}>
               {choices.map(choice => (
-                <button key={choice} type="button" disabled={between || finished || !stimulusReady}
+                <button key={choice} type="button" disabled={between || finished || !fruit.ready}
                   className={`${fullScreenChoiceButtonClass} ${shared.choice}`} onClick={() => respond(choice)}>
                   {choice in arrows && <span aria-hidden="true">{arrows[choice as keyof typeof arrows]} </span>}
                   {t(`stroopOption.${choice}`)}

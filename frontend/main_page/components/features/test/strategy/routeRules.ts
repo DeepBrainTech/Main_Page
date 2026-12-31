@@ -11,30 +11,6 @@ export const practiceGraph: Graph = {
   edges: [["S", "A", 4], ["A", "G", 4], ["S", "B", 2], ["B", "G", 3]],
 };
 
-export const graphs: Record<TestLevel, Graph> = {
-  1: {
-    nodes: { S: [30, 120], A: [180, 42], B: [105, 198], C: [255, 198], G: [330, 120] },
-    edges: [["S", "A", 3], ["A", "G", 5], ["S", "B", 2], ["B", "C", 1], ["C", "G", 3], ["A", "C", 4]],
-  },
-  2: {
-    nodes: { S: [30, 120], A: [105, 35], B: [105, 205], C: [180, 120], D: [255, 35], E: [255, 205], G: [330, 120] },
-    edges: [
-      ["S", "A", 1], ["S", "B", 3], ["A", "C", 4], ["B", "C", 2], ["A", "D", 3],
-      ["B", "E", 5], ["C", "D", 2], ["C", "E", 1], ["D", "G", 6], ["E", "G", 2],
-    ],
-  },
-  3: {
-    nodes: {
-      S: [30, 120], A: [100, 32], B: [100, 208], C: [155, 120],
-      D: [220, 32], E: [220, 208], F: [265, 120], G: [330, 120],
-    },
-    edges: [
-      ["S", "A", 2], ["S", "B", 4], ["S", "C", 8], ["A", "C", 5], ["B", "C", 1],
-      ["A", "D", 3], ["B", "E", 2], ["C", "D", 2], ["C", "E", 4], ["C", "F", 7],
-      ["D", "F", 3], ["E", "F", 2], ["D", "G", 9], ["F", "G", 2],
-    ],
-  },
-};
 
 export function connects([from, to]: Edge, a: string, b: string) {
   return (from === a && to === b) || (from === b && to === a);
@@ -88,4 +64,19 @@ export interface RouteResult {
 
 export function efficiency(result: RouteResult) {
   return result.optimal / result.actual * 100;
+}
+
+export function summarizeRoutes(results: readonly RouteResult[]) {
+  const sums = { optimal: 0, actual: 0, planning: 0, total: 0, invalid: 0, perfect: 0, percent: 0 };
+  for (const result of results) {
+    sums.optimal += result.optimal;
+    sums.actual += result.actual;
+    sums.planning += result.planning;
+    sums.total += result.total;
+    sums.invalid += result.invalid;
+    sums.perfect += Number(result.actual === result.optimal);
+    sums.percent += efficiency(result);
+  }
+  // Give every puzzle equal weight, regardless of its route costs.
+  return { ...sums, percent: results.length ? sums.percent / results.length : 0 };
 }

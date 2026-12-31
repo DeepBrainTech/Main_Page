@@ -27,6 +27,10 @@
   outline-offset: 3px;
 }
 
+.panel[data-responding]:focus-visible {
+  outline: none;
+}
+
 .panel[data-state="cue"] {
   background: #21873e;
   color: white;
@@ -38,6 +42,7 @@
 }
 
 .panel[data-state="tooSoon"],
+.panel[data-state="changedInput"],
 .panel[data-state="anticipatory"] {
   background: #fdefed;
   color: #84251a;

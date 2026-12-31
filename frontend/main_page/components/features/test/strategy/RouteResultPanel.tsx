@@ -3,11 +3,11 @@ import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { TestLevel } from "../testGames";
 import { ageFromBirthday } from "../test-ui/testAge";
-import { ageGroup, ageGroups, efficiency, routeStars, type AgeGroup, type RouteResult } from "./routeRules";
+import { ageGroup, ageGroups, summarizeRoutes, routeStars, type AgeGroup, type RouteResult } from "./routeRules";
 
 
-export default function RouteResultPanel({ result, level, dateOfBirth, onComplete, onNext }: {
-  result: RouteResult;
+export default function RouteResultPanel({ results, level, dateOfBirth, onComplete, onNext }: {
+  results: RouteResult[];
   level: TestLevel;
   dateOfBirth?: string | null;
   onComplete: () => void;
@@ -20,24 +20,25 @@ export default function RouteResultPanel({ result, level, dateOfBirth, onComplet
   const age = ageFromBirthday(dateOfBirth);
   const needsGroup = age === null || age < 0;
   const group = needsGroup ? chosen : ageGroup(age);
-  const percent = efficiency(result);
+  const result = summarizeRoutes(results);
+  const { percent } = result;
   const stars = group ? routeStars(level, group, percent) : null;
   const extra = result.actual - result.optimal;
   const number = (value: number) => format.number(value, { maximumFractionDigits: 1 });
   const seconds = (ms: number) => common("seconds", { value: number(ms / 1000) });
 
   const metrics = [
+    [t("perfect"), `${result.perfect}/${results.length}`],
+    [t("total"), seconds(result.total)],
     [t("optimal"), result.optimal],
     [t("actual"), result.actual],
     [t("extra"), `${extra} (${number(extra / result.optimal * 100)}%)`],
-    [t("perfect"), t(extra === 0 ? "yes" : "no")],
     [t("planning"), seconds(result.planning)],
-    [t("total"), seconds(result.total)],
     [t("invalid"), result.invalid],
   ];
 
   return (
-    <ResultCard questScore={group ? { stars, correct: Number(result.actual === result.optimal), total: 1, averageMs: result.total } : null}
+    <ResultCard questScore={group ? { stars, correct: result.perfect, total: results.length, averageMs: result.total / results.length } : null}
       title={t("result")} stars={stars}
       ageBand={group ? t(`ageGroups.${group}`) : undefined}
       notice={!needsGroup && !group && common("ageUnavailable")}

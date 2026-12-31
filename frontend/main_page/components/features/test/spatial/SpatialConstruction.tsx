@@ -7,6 +7,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { TestLevel } from "../testGames";
 import CognitiveTestFrame from "../test-ui/CognitiveTestFrame";
+import CognitiveTestReadyButton from "../test-ui/CognitiveTestReadyButton";
 import ReasoningResult from "../test-ui/ReasoningResult";
 import type { Response } from "../test-ui/reasoningMetrics";
 import { fullScreenGoldButtonClass, fullScreenMainButtonClass } from "../test-ui/testTheme";
@@ -23,20 +24,25 @@ const practice = [
   { answer: 0, feedback: "pair" },
 ] as const;
 
-function Introduction({ onNext }: { onNext: () => void }) {
+function Introduction({ level, onNext }: { level: TestLevel; onNext: () => void }) {
+  const test = useTranslations("test");
   const t = useTranslations("test.construction");
   const game = useTranslations("gameDetails");
   return (
     <div className={styles.task}>
       <h2>{game("howToPlay")}</h2>
-      <p>{t("intro")}</p>
+      <p>{level === 1 ? t("intro") : <>{test("gameHub.level", { level })} · {t(level === 2 ? "levelTwo" : "levelThree")}</>}</p>
       <div className={styles.demo}>
         <h3>{t("look")}</h3>
         <CubeNet />
         <h3>{t("fold")}</h3>
         <FoldingCube />
       </div>
-      <button type="button" className={buttonClass} onClick={onNext}>{game("next")}</button>
+      {level === 1 ? (
+        <button type="button" className={buttonClass} onClick={onNext}>{game("next")}</button>
+      ) : (
+        <CognitiveTestReadyButton onClick={onNext}>{test("reaction.readyButton")}</CognitiveTestReadyButton>
+      )}
     </div>
   );
 }
@@ -64,6 +70,7 @@ function Trial({ question, practiceIndex, onNext }: {
   const elapsed = useRef<number | null>(null);
   const correct = selected === (question?.answer ?? practice[practiceIndex].answer);
   const prompt = t(question?.prompt ?? "cube");
+  const test = useTranslations("test");
 
   useLayoutEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -123,7 +130,7 @@ function Trial({ question, practiceIndex, onNext }: {
           )}
           <button type="button" className={buttonClass} disabled={selected === null || (!question && !correct)}
             onClick={() => onNext({ correct, elapsedMs: elapsed.current })}>
-            {game("next")}
+            {!question && practiceIndex === practice.length - 1 ? test("reaction.readyButton") : game("next")}
           </button>
         </>
       )}
@@ -179,8 +186,8 @@ export default function SpatialConstruction({ level = 1, dateOfBirth, onComplete
   return (
     <CognitiveTestFrame title={t("gameHub.construction")} practice={!formal} total={10}
       current={formal ? Math.min(responses.length + 1, 10) : 0} contentClassName={styles.content} onClose={onComplete}>
-      {step < 0 ? (
-        <Introduction onNext={() => setStep(0)} />
+      {step < 0 && !formal ? (
+        <Introduction level={level} onNext={level === 1 ? () => setStep(0) : start} />
       ) : !formal || current ? (
         <Trial key={current?.id ?? step} question={current} practiceIndex={step} onNext={advance} />
       ) : (

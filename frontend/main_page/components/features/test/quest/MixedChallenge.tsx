@@ -97,6 +97,9 @@ export default function MixedChallenge({ stage, onFinish, onClose }: Props) {
   return (
     <MixedQuestionContext.Provider value={{
       number: index + 1, total: groups.length, rounds: group.rounds, round: answers.length + 1, answer, finish,
+      excludeTime(ms) {
+        if (started.current !== null) started.current += ms;
+      },
     }}>
       <TestRunner game={group.game} level={stage.level} onComplete={onClose} />
     </MixedQuestionContext.Provider>

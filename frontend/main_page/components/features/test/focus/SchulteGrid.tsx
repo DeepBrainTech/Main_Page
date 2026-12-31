@@ -92,9 +92,9 @@ export default function SchulteGrid({ onComplete, level = 1, dateOfBirth }: {
   const test = useTranslations("test");
   const [practice, setPractice] = useState(!mixed);
   const [passed, setPassed] = useState(false);
-  const [cells, setCells] = useState(() => createGrid(mixed ? gridSizes[level] : 3, []));
+  const [cells, setCells] = useState(() => practice && level !== 1 ? [] : createGrid(practice ? 2 : gridSizes[level], []));
   const [trials, setTrials] = useState<GridTrial[]>([]);
-  const layouts = useRef<number[][]>([]);
+  const layouts = useRef<number[][]>(practice ? [] : [cells]);
   const practiceHeading = useRef<HTMLHeadingElement>(null);
   const finished = trials.length === gridCount;
 
@@ -129,13 +129,14 @@ export default function SchulteGrid({ onComplete, level = 1, dateOfBirth }: {
           {practice && (
             <div className="w-full space-y-3">
               <h2 ref={practiceHeading} tabIndex={-1} className="text-xl font-medium leading-[normal] outline-none">{game("howToPlay")}</h2>
-              <p>{t("schulteDesc")}</p>
+              {level !== 1 && <p>{t("schulteLevel", { level, size: `${gridSizes[level]} × ${gridSizes[level]}` })}</p>}
+              <p>{level === 1 ? t("schulteDesc") : t("schulteRules", { count: gridCount, total: gridSizes[level] ** 2 })}</p>
             </div>
           )}
-          <NumberGrid key={cells.join(",")} cells={cells} practice={practice}
-            onComplete={finishGrid} onRestart={nextGrid} />
+          {cells.length > 0 && <NumberGrid key={cells.join(",")} cells={cells} practice={practice}
+            onComplete={finishGrid} onRestart={nextGrid} />}
           {practice && (
-            <CognitiveTestReadyButton disabled={!passed} onClick={nextGrid}>
+            <CognitiveTestReadyButton disabled={level === 1 && !passed} onClick={nextGrid}>
               {test("reaction.readyButton")}
             </CognitiveTestReadyButton>
           )}

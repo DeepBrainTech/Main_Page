@@ -27,6 +27,22 @@
   container-type: inline-size;
 }
 
+.segment {
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.segment:is(:focus-visible, :active) line:first-child {
+  stroke: #c93624;
+}
+
+@media (hover: hover) {
+  .segment:hover line:first-child {
+    stroke: #c93624;
+  }
+}
+
 .graph button {
   position: absolute;
   display: grid;

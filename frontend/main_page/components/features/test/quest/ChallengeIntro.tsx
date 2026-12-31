@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { useStroopFruits } from "../focus/stroopFruits";
 import { useTranslations } from "next-intl";
 import { TEST_DIMENSION_ICON_SRC, TEST_DIMENSION_RING } from "../testDimensionAssets";
 import { choiceKeys, choiceLevels } from "../reaction/choiceReactionMetrics";
@@ -39,7 +40,7 @@ function Instructions({ group, level }: { group: ChallengeGroup; level: QuestSta
     case "memory.cdTitle":
       return <p>{t(game.description)} {t(level === 1 ? "memory.cdColorChange" : "memory.cdPositionChange")}</p>;
     case "gameHub.reactionClick":
-      return <p>{t("quest.challenge.simple")}</p>;
+      return <p>{t("quest.challenge.simple")} {t("reaction.changedInput")}</p>;
     case "reaction.choiceTitle":
       return <>
         <p>{t(`reaction.${choiceLevels[level].prompt}`)}</p>
@@ -53,11 +54,11 @@ function Instructions({ group, level }: { group: ChallengeGroup; level: QuestSta
         </ul>
       </>;
     case "strategy.hanoiTitle":
-      return <p>{t("strategy.hanoi.goal")}. {t("strategy.hanoi.topDisk")} {t("strategy.hanoi.largerDisk")} {t("strategy.hanoi.testRule")}</p>;
+      return <p>{t("strategy.hanoi.goal")}. {t("strategy.hanoi.oneDisk")} {t("strategy.hanoi.topDisk")} {t("strategy.hanoi.largerDisk")}</p>;
     case "strategy.londonTitle":
       return <p>{t(game.description)} {t("strategy.london.moveOne")}</p>;
     case "strategy.routeTitle":
-      return <p>{t(game.description)} {t("strategy.route.moveRule")}</p>;
+      return <p>{t(game.description)} {t("strategy.route.moveRule")} {t("strategy.route.removeRule")}</p>;
     default:
       return <p>{t(game.description)}</p>;
   }
@@ -78,6 +79,9 @@ export default function ChallengeIntro({ stage, groups, index, phase, seconds, o
   const dimension = useTranslations("dimensions");
   const overview = phase === "overview";
   const group = groups[index];
+  const needsFruit = stage.level === 1 && group.game.title === "focus.stroopTitle";
+  const fruit = useStroopFruits(needsFruit ||
+    (overview && stage.level === 1 && groups.some(item => item.game.title === "focus.stroopTitle")));
   const title = overview ? t(`quest.stages.${stage.number}`) : t(group.game.title);
   return (
     <CognitiveTestFrame title={title} hideTitle current={overview ? 0 : index + 1} total={groups.length}
@@ -111,7 +115,15 @@ export default function ChallengeIntro({ stage, groups, index, phase, seconds, o
               <span>{t(group.game.title === "memory.nBackTitle" ? "quest.challenge.comparisons" : "quest.challenge.rounds", { count: group.rounds })}</span>
             </div>
             <div className={styles.instructions}><Instructions group={group} level={stage.level} /></div>
-            <CognitiveTestReadyButton onClick={onContinue}>{t("reaction.readyButton")}</CognitiveTestReadyButton>
+            {fruit.failed ? (
+              <button type="button" className={`${fullScreenMainButtonClass} ${fullScreenGoldButtonClass}`} onClick={fruit.retry}>
+                {t("focus.stroopRetry")}
+              </button>
+            ) : (
+              <CognitiveTestReadyButton disabled={!fruit.ready} onClick={onContinue}>
+                {fruit.ready ? t("reaction.readyButton") : t("focus.loading")}
+              </CognitiveTestReadyButton>
+            )}
           </>
         )}
       </div>

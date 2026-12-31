@@ -2,8 +2,8 @@
 
 import { useMixedQuestion } from "../quest/QuestRunContext";
 
-import { useEffect, useLayoutEffect, useReducer, useRef, type MouseEvent } from "react";
-import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef } from "react";
+import { useFormatter, useTranslations } from "next-intl";
 import CognitiveTestFrame from "../test-ui/CognitiveTestFrame";
 import CognitiveTestReadyButton from "../test-ui/CognitiveTestReadyButton";
 import { fullScreenGoldButtonClass, fullScreenMainButtonClass } from "../test-ui/testTheme";
@@ -11,7 +11,7 @@ import SimpleReactionResultPanel from "./SimpleReactionResultPanel";
 import { MIN_REACTION_MS, PRACTICE_TRIALS, SCORED_TRIALS, scoreSimpleReaction, type Trial } from "./simpleReactionMetrics";
 import styles from "./ReactionClick.module.css";
 
-type Stage = "intro" | "waiting" | "cue" | "feedback" | "practiceDone" | "result";
+type Stage = "intro" | "waiting" | "cue" | "changedInput" | "feedback" | "practiceDone" | "result";
 
 type Run = {
   stage: Stage;
@@ -43,10 +43,14 @@ function transition(run: Run, action: Action): Run {
     case "showCue":
       return run.stage === "waiting" && !run.hidden ? { ...run, stage: "cue" } : run;
     case "respond": {
-      if (run.hidden || (run.stage !== "waiting" && run.stage !== "cue")) return run;
+      if (run.hidden) return run;
+      if (run.stage === "changedInput") {
+        return action.input === run.input ? { ...run, stage: "waiting" } : run;
+      }
+      if (run.stage !== "waiting" && run.stage !== "cue") return run;
       const input = run.input ?? action.input;
+      if (!run.practice && input !== action.input) return { ...run, stage: "changedInput" };
       if (action.elapsed < 0) return finishTrial({ ...run, input }, { kind: "tooSoon" });
-      if (!run.practice && input !== action.input) return finishTrial(run, { kind: "changedInput" });
       const trial: Trial = action.elapsed < MIN_REACTION_MS
         ? { kind: "anticipatory" }
         : { kind: "recorded", ms: action.elapsed };
@@ -72,6 +76,7 @@ export default function ReactionClick({
 }) {
   const mixed = useMixedQuestion();
   const t = useTranslations("test.reaction");
+  const format = useFormatter();
   const tTest = useTranslations("test");
   const tGame = useTranslations("gameDetails");
   const [run, dispatch] = useReducer(transition, mixed ? { ...initialRun, practice: false, stage: "waiting" } : initialRun);
@@ -87,6 +92,12 @@ export default function ReactionClick({
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => document.removeEventListener("visibilitychange", onVisibilityChange);
   }, []);
+
+  useLayoutEffect(() => {
+    if (stage !== "changedInput" || !mixed) return;
+    const pausedAt = performance.now();
+    return () => mixed.excludeTime(performance.now() - pausedAt);
+  }, [stage, mixed]);
 
   useLayoutEffect(() => {
     if (hidden) return;
@@ -120,7 +131,11 @@ export default function ReactionClick({
   }, [hidden, mixed, stage, trials]);
 
   useEffect(() => {
-    if (stage === "waiting") panelRef.current?.focus({ preventScroll: true });
+    const panel = panelRef.current;
+    if ((stage === "waiting" || stage === "changedInput") && panel && document.activeElement !== panel) {
+      panel.dataset.responding = "true";
+      panel.focus({ preventScroll: true });
+    }
     if (stage === "practiceDone") practiceHeading.current?.focus({ preventScroll: true });
   }, [stage]);
 
@@ -128,14 +143,30 @@ export default function ReactionClick({
     dispatch({ type: "start", practice: isPractice, hidden: document.hidden });
   };
 
-  const respond = (event: MouseEvent<HTMLButtonElement>) => {
-    if (document.hidden) return;
-    const native = event.nativeEvent;
-    const pointer = "pointerType" in native ? native.pointerType : null;
-    const input = event.detail === 0 ? "keyboard" : typeof pointer === "string" && pointer ? pointer : "mouse";
-    const elapsed = onset.current === null ? -1 : performance.now() - onset.current;
+  const acceptingInput = stage === "waiting" || stage === "cue" || stage === "changedInput";
+  const respond = useCallback((input: string, timeStamp: number) => {
+    if (document.hidden || !acceptingInput) return;
+    if (panelRef.current) panelRef.current.dataset.responding = "true";
+    // Prefer the press timestamp over handler execution time. Ignore legacy epoch timestamps.
+    const now = performance.now();
+    const pressedAt = timeStamp > 0 && timeStamp <= now ? timeStamp : now;
+    const elapsed = onset.current === null ? -1 : pressedAt - onset.current;
     dispatch({ type: "respond", input, elapsed });
-  };
+  }, [acceptingInput]);
+
+  useLayoutEffect(() => {
+    if (!acceptingInput) return;
+    const dialog = panelRef.current?.closest("dialog");
+    const onSpace = (event: KeyboardEvent) => {
+      // A click on empty space can leave focus on the document or the dialog.
+      if (event.key !== " " || event.defaultPrevented || !dialog?.open) return;
+      if (event.target !== document.body && event.target !== dialog && event.target !== document.documentElement) return;
+      event.preventDefault();
+      if (!event.repeat) respond("keyboard", event.timeStamp);
+    };
+    document.addEventListener("keydown", onSpace);
+    return () => document.removeEventListener("keydown", onSpace);
+  }, [acceptingInput, respond]);
 
   const intro = stage === "intro";
   const last = trials[trials.length - 1];
@@ -144,6 +175,8 @@ export default function ReactionClick({
     waiting: "waiting",
     cue: "clickNow",
     tooSoon: "simpleTooSoon",
+    changedInput: run.input === "keyboard" ? "resumeKeyboard"
+      : run.input === "touch" ? "resumeTouch" : run.input === "pen" ? "resumePen" : "resumeMouse",
   } as const;
   const panelLabel = panelState in panelLabels ? panelLabels[panelState as keyof typeof panelLabels] : panelState;
 
@@ -158,6 +191,7 @@ export default function ReactionClick({
               <li>{t("rulePractice", { count: PRACTICE_TRIALS })}</li>
               <li>{t("ruleFormal", { count: SCORED_TRIALS })}</li>
               <li>{t("ruleNoEarly")}</li>
+              <li>{t("changedInput")}</li>
               <li>{t("ruleReference")}</li>
             </ul>
           )}
@@ -182,12 +216,34 @@ export default function ReactionClick({
           className={`${styles.panel} ${practice ? styles.practiceSpacing : styles.formalSpacing}`}
           data-state={panelState}
           aria-disabled={hidden || stage === "feedback" || stage === "practiceDone"}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && event.repeat) event.preventDefault();
+          onBlur={event => { delete event.currentTarget.dataset.responding; }}
+          onPointerDown={event => {
+            if (!event.isPrimary || event.button !== 0) return;
+            if (!practice && run.input === "keyboard") {
+              // WebKit can blur the button on repeated pointer presses while paused.
+              event.preventDefault();
+              event.currentTarget.focus({ preventScroll: true });
+            }
+            respond(event.pointerType || "mouse", event.timeStamp);
           }}
-          onClick={respond}
+          onKeyDown={(event) => {
+            if (event.key !== " " && event.key !== "Enter") return;
+            event.preventDefault();
+            if (!event.repeat) respond("keyboard", event.timeStamp);
+          }}
+          onClick={event => {
+            // Preserve assistive activation without counting a pointer release.
+            if (event.detail === 0) respond("keyboard", event.timeStamp);
+          }}
         >
-          <span aria-live="polite">{t(panelLabel)}</span>
+          <span aria-live="polite" aria-atomic="true">
+            {panelState === "recorded" && last.kind === "recorded" && (
+              <strong className="mb-1 block text-3xl tabular-nums">
+                {t("milliseconds", { value: format.number(last.ms, { maximumFractionDigits: 0 }) })}
+              </strong>
+            )}
+            <span>{t(panelLabel)}</span>
+          </span>
         </button>
       )}
 

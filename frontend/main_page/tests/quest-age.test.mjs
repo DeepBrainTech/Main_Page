@@ -17,7 +17,7 @@ const { flankerReport } = await load("focus/flankerMetrics");
 const { stroopReport } = await load("focus/stroopMetrics");
 const { scoreChoiceReaction } = await load("reaction/choiceReactionMetrics");
 const { scoreSimpleReaction } = await load("reaction/simpleReactionMetrics");
-const { scoreChangeDetection } = await load("memory/changeDetectionMetrics");
+const { buildChangeDetectionTrials, scoreChangeDetection } = await load("memory/changeDetectionMetrics");
 const { scoreNBack } = await load("memory/nBackMetrics");
 const { scoreSternbergLevel } = await load("memory/sternbergMemoryMetrics");
 const { transitiveReport } = await load("logic/transitiveMetrics");
@@ -31,6 +31,29 @@ const { getHanoiAgeGroup, getHanoiRating } = await load("strategy/hanoiRules");
 const { getLondonAgeGroup, londonStars } = await load("strategy/londonRules");
 const { ageGroup, routeStars } = await load("strategy/routeRules");
 hooks.deregister();
+
+test("Change Detection balances six practice trials using the selected level's change rule", () => {
+  for (const level of [1, 2, 3]) {
+    const trials = buildChangeDetectionTrials(level, true, 8);
+    assert.equal(trials.length, 6);
+    assert.equal(trials.filter(trial => trial.hasChange).length, 3);
+    for (const { sample, probe, hasChange } of trials) {
+      const changed = sample.flatMap((value, index) => value === probe[index] ? [] : [index]);
+      if (!hasChange) {
+        assert.deepEqual(probe, sample);
+      } else if (level === 1) {
+        assert.equal(changed.length, 1);
+        assert.ok(!sample.includes(probe[changed[0]]));
+      } else {
+        assert.equal(changed.length, 2);
+        const [a, b] = changed;
+        assert.equal(sample[a], probe[b]);
+        assert.equal(sample[b], probe[a]);
+        assert.equal(sample[a] === null || sample[b] === null, level === 2);
+      }
+    }
+  }
+});
 
 const birthday = age => `${new Date().getFullYear() - age}-01-01`;
 const answers = Array(10).fill({ correct: true, elapsedMs: 500, error: 0, rtMs: 300 });

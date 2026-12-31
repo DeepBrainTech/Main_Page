@@ -19,6 +19,7 @@ export const MixedQuestionContext = createContext<{
   round: number;
   // Return true when the group is over and the game must stop advancing.
   answer: (correct: boolean) => boolean;
+  excludeTime: (ms: number) => void;
   finish: (score: number) => void;
 } | null>(null);
 

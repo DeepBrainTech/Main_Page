@@ -7,6 +7,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { TestLevel } from "../testGames";
 import CognitiveTestFrame from "../test-ui/CognitiveTestFrame";
+import CognitiveTestReadyButton from "../test-ui/CognitiveTestReadyButton";
 import ReasoningResult from "../test-ui/ReasoningResult";
 import type { Response } from "../test-ui/reasoningMetrics";
 import { fullScreenMainButtonClass, fullScreenGoldButtonClass } from "../test-ui/testTheme";
@@ -18,20 +19,31 @@ import styles from "./MentalRotation.module.css";
 const buttonClass = `${fullScreenMainButtonClass} ${fullScreenGoldButtonClass}`;
 const path = "/test/mental-rotation";
 
-function Introduction({ onNext }: { onNext: () => void }) {
+function Introduction({ level, onNext }: { level: TestLevel; onNext: () => void }) {
+  const test = useTranslations("test");
   const t = useTranslations("test.spatial");
   const game = useTranslations("gameDetails");
   return (
     <div className={styles.task}>
       <h2>{game("howToPlay")}</h2>
-      <p>{t("intro")}</p>
+      <p>
+        {level === 1 ? t("intro") : <>
+          {test("gameHub.level", { level })} · {t.rich(level === 2 ? "rotationRules" : "practicePair", {
+            count: text => <strong>{text}</strong>,
+          })}
+        </>}
+      </p>
       <div className={styles.demo}>
         <h3>{t("target")}</h3>
         <WoodenTarget intro />
         <h3>{t("rotate")}</h3>
         <WoodenRotation />
       </div>
-      <button type="button" className={buttonClass} onClick={onNext}>{game("next")}</button>
+      {level === 1 ? (
+        <button type="button" className={buttonClass} onClick={onNext}>{game("next")}</button>
+      ) : (
+        <CognitiveTestReadyButton onClick={onNext}>{test("reaction.readyButton")}</CognitiveTestReadyButton>
+      )}
     </div>
   );
 }
@@ -58,10 +70,13 @@ function Trial({ question, practice, onNext }: {
   const start = useRef<number | null>(null);
   const elapsed = useRef<number | null>(null);
   const example = question.id === "example";
+  const test = useTranslations("test");
   const pair = question.answer.length === 2;
   const complete = selected.length === question.answer.length;
   const correct = matchesRotation(question, selected);
-  const prompt = t(pair ? "pair" : "single");
+  const prompt = practice && pair
+    ? t.rich("practicePair", { count: (text) => <span className="underline">{text}</span> })
+    : t(pair ? "pair" : "single");
 
   useLayoutEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -130,7 +145,7 @@ function Trial({ question, practice, onNext }: {
           )}
           <button type="button" className={buttonClass} disabled={!complete || (practice && !correct)}
             onClick={() => onNext({ correct, elapsedMs: elapsed.current })}>
-            {game("next")}
+            {practice && pair ? test("reaction.readyButton") : game("next")}
           </button>
         </>
       )}
@@ -172,11 +187,16 @@ export default function MentalRotation({ onComplete, level = 1, dateOfBirth }: {
   const practice = step < practiceQuestions.length;
   const current = practice ? practiceQuestions[step] : questions[responses.length];
 
+  function startTest() {
+    setQuestions(drawRotationQuestions(level));
+    setStep(practiceQuestions.length);
+  }
+
   function advance(response: Response) {
     if (mixed?.answer(response.correct)) return;
     if (practice) {
-      setStep(step + 1);
-      if (step + 1 === practiceQuestions.length) setQuestions(drawRotationQuestions(level));
+      if (step + 1 === practiceQuestions.length) startTest();
+      else setStep(step + 1);
     } else {
       setResponses([...responses, response]);
     }
@@ -186,7 +206,7 @@ export default function MentalRotation({ onComplete, level = 1, dateOfBirth }: {
     <CognitiveTestFrame title={t("gameHub.mentalRotation")} practice={practice} total={10}
       current={practice ? 0 : Math.min(responses.length + 1, 10)} contentClassName={styles.content} onClose={onComplete}>
       {step < 0 ? (
-        <Introduction onNext={() => setStep(0)} />
+        <Introduction level={level} onNext={level === 1 ? () => setStep(0) : startTest} />
       ) : current ? (
         <Trial key={current.id} question={current} practice={practice} onNext={advance} />
       ) : (

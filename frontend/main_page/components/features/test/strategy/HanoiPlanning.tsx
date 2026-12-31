@@ -11,7 +11,7 @@ import { ageFromBirthday } from "../test-ui/testAge";
 import { fullScreenGoldButtonClass, fullScreenMainButtonClass } from "../test-ui/testTheme";
 import HanoiBoard from "./HanoiBoard";
 import HanoiResultPanel from "./HanoiResultPanel";
-import { createHanoiState, getHanoiAgeGroup, HANOI_AGE_GROUPS, HANOI_LEVELS, HANOI_TIME_LIMIT_MS, hanoiReducer, type HanoiAgeGroup } from "./hanoiRules";
+import { createHanoiState, getHanoiAgeGroup, HANOI_AGE_GROUPS, HANOI_LEVELS, hanoiReducer, type HanoiAgeGroup } from "./hanoiRules";
 import styles from "./HanoiPlanning.module.css";
 
 const goldButton = `${fullScreenMainButtonClass} ${fullScreenGoldButtonClass}`;
@@ -27,10 +27,11 @@ export default function HanoiPlanning({ onComplete, dateOfBirth, level = 1 }: {
   const common = useTranslations("gameDetails");
   const [state, dispatch] = useReducer(hanoiReducer, level, initial => {
     const state = createHanoiState(initial);
-    return mixed ? hanoiReducer({ ...state, phase: "practiced" }, { type: "begin", now: performance.now() }) : state;
+    if (!mixed) return state;
+    return hanoiReducer({ ...state, phase: "practiced" }, { type: "begin", now: performance.now() });
   });
   const [selectedAgeGroup, setSelectedAgeGroup] = useState<HanoiAgeGroup | null>(null);
-  const { phase, board, levelIndex, startedAt, results } = state;
+  const { phase, board, levelIndex, results } = state;
   const heading = useRef<HTMLHeadingElement>(null);
   const active = phase === "active";
   const practice = phase === "intro" || phase === "practice" || phase === "practiced";
@@ -41,26 +42,15 @@ export default function HanoiPlanning({ onComplete, dateOfBirth, level = 1 }: {
 
   useLayoutEffect(() => {
     if (!active) return;
-    const deadline = startedAt + HANOI_TIME_LIMIT_MS;
-    let timer: number;
-    const checkTime = () => {
-      const now = performance.now();
-      if (now >= deadline) dispatch({ type: "timeout", now });
-      else timer = window.setTimeout(checkTime, deadline - now);
-    };
     const interrupt = () => dispatch({ type: "interrupt", now: performance.now() });
-    checkTime();
     window.addEventListener("pagehide", interrupt);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("pagehide", interrupt);
-    };
-  }, [active, startedAt]);
+    return () => window.removeEventListener("pagehide", interrupt);
+  }, [active]);
 
   const result = results[HANOI_LEVELS[levelIndex]];
   useEffect(() => {
-    if (mixed && phase === "result" && result && result.status !== "invalid") {
-      mixed.answer(result.status === "completed");
+    if (mixed && phase === "result" && result?.status === "completed") {
+      mixed.answer(true);
     }
   }, [mixed, phase, result]);
   const finalLevel = levelIndex + 1 === HANOI_LEVELS.length;
@@ -110,7 +100,7 @@ export default function HanoiPlanning({ onComplete, dateOfBirth, level = 1 }: {
               <>
                 <button type="button" onClick={onComplete}>{h("done")}</button>
                 {!quest && !finalLevel && (
-                  <button type="button" onClick={() => dispatch({ type: "begin", now: performance.now() })}>
+                  <button type="button" onClick={() => dispatch({ type: "next" })}>
                     {h("nextLevel")}
                   </button>
                 )}
@@ -127,7 +117,9 @@ export default function HanoiPlanning({ onComplete, dateOfBirth, level = 1 }: {
               <>
                 <p>{t("strategy.hanoiDesc")}</p>
                 <ul className="list-disc space-y-3 ps-6">
-                  {(["oneDisk", "topDisk", "largerDisk", "practiceRule", "testRule", "scoringRule"] as const)
+                  <li>{h("levelInstruction", { level: levelIndex + 1, disks: HANOI_LEVELS[levelIndex] })}</li>
+                  {levelIndex === 0 && <li>{h("practiceRule")}</li>}
+                  {(["oneDisk", "topDisk", "largerDisk", "scoringRule"] as const)
                     .map((rule) => <li key={rule}>{h(rule)}</li>)}
                 </ul>
               </>
@@ -138,11 +130,12 @@ export default function HanoiPlanning({ onComplete, dateOfBirth, level = 1 }: {
             )}
           </div>
 
-          {phase === "intro" ? (
+          {phase === "intro" && levelIndex === 0 && (
             <button type="button" data-modal-autofocus className={`${goldButton} ${styles.practiceStart}`} onClick={() => dispatch({ type: "practice" })}>
               {t("startPractice")}
             </button>
-          ) : (
+          )}
+          {phase !== "intro" && (
             <div className={styles.play} data-formal={!practice}>
               <HanoiBoard
                 key={practice ? "practice" : levelIndex}
@@ -163,7 +156,7 @@ export default function HanoiPlanning({ onComplete, dateOfBirth, level = 1 }: {
           {practice && (
             <div className={styles.footer}>
               <CognitiveTestReadyButton
-                disabled={phase !== "practiced"}
+                disabled={levelIndex === 0 && phase !== "practiced"}
                 onClick={() => dispatch({ type: "begin", now: performance.now() })}
               >
                 {h("readyToGo")}

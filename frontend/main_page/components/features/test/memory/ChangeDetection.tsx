@@ -19,6 +19,7 @@ import {
   buildChangeDetectionTrials,
   CHANGE_DELAY_MS,
   CHANGE_DETECTION_TRIALS,
+  CHANGE_PRACTICE_TRIALS,
   CHANGE_SAMPLE_MS,
   scoreChangeDetection,
   type ChangeDetectionResult,
@@ -72,8 +73,8 @@ export default function ChangeDetection({ onComplete, dateOfBirth, level = 1 }: 
   const [report, setReport] = useState<ChangeDetectionResult | null>(null);
   const trial = trials[index];
   const isFeedback = stage === "feedback";
-  const practiceDone = practice && isFeedback;
-  const canAdvance = !practice && stage === "probe" && selection !== null;
+  const practiceDone = practice && isFeedback && index + 1 === trials.length;
+  const canAdvance = practice ? isFeedback && !practiceDone : stage === "probe" && selection !== null;
 
   const start = (isPractice: boolean) => {
     formalResponses.current = [];
@@ -97,13 +98,14 @@ export default function ChangeDetection({ onComplete, dateOfBirth, level = 1 }: 
   const advanceRound = () => {
     if (!canAdvance || !selection || roundAdvanced.current) return;
     roundAdvanced.current = true;
-    if (mixed?.answer(selection.answer === trial.hasChange)) return;
-    formalResponses.current.push(selection);
-
-    if (index + 1 === CHANGE_DETECTION_TRIALS) {
-      setReport(scoreChangeDetection(level, formalResponses.current, dateOfBirth));
-      setStage("result");
-      return;
+    if (!practice) {
+      if (mixed?.answer(selection.answer === trial.hasChange)) return;
+      formalResponses.current.push(selection);
+      if (index + 1 === trials.length) {
+        setReport(scoreChangeDetection(level, formalResponses.current, dateOfBirth));
+        setStage("result");
+        return;
+      }
     }
 
     setIndex(index + 1);
@@ -134,8 +136,9 @@ export default function ChangeDetection({ onComplete, dateOfBirth, level = 1 }: 
   }, [stage, trial]);
 
   useLayoutEffect(() => {
-    if (practice || stage !== "probe") return;
+    if (stage !== "probe") return;
     roundAdvanced.current = false;
+    if (practice) return;
 
     const frame = window.requestAnimationFrame(() => {
       responseStart.current = performance.now();
@@ -148,15 +151,15 @@ export default function ChangeDetection({ onComplete, dateOfBirth, level = 1 }: 
 
   useEffect(() => {
     if (stage === "sample" || stage === "probe") promptRef.current?.focus();
-    if (practiceDone) practiceHeading.current?.focus({ preventScroll: true });
-  }, [practiceDone, stage]);
+    if (isFeedback) practiceHeading.current?.focus({ preventScroll: true });
+  }, [isFeedback, stage]);
 
   useEffect(() => {
-    if (canAdvance) nextRef.current?.focus();
-  }, [canAdvance]);
+    if (!practice && canAdvance) nextRef.current?.focus();
+  }, [canAdvance, practice]);
 
-  const total = practice ? 1 : CHANGE_DETECTION_TRIALS;
-  const progress = practice ? Number(practiceDone) : index + 1;
+  const total = practice ? CHANGE_PRACTICE_TRIALS : CHANGE_DETECTION_TRIALS;
+  const progress = practice ? index + Number(isFeedback) : index + 1;
   const isSample = stage === "sample";
   const isDelay = stage === "delay";
   const showProbe = stage === "probe" || isFeedback;
@@ -233,7 +236,7 @@ export default function ChangeDetection({ onComplete, dateOfBirth, level = 1 }: 
         </div>
       )}
 
-      {practice && (
+      {practice && !canAdvance && (
         <div className="mt-auto pt-8 text-center">
           <CognitiveTestReadyButton
             disabled={!practiceDone}
@@ -244,7 +247,7 @@ export default function ChangeDetection({ onComplete, dateOfBirth, level = 1 }: 
         </div>
       )}
 
-      {!practice && showProbe && (
+      {(practice ? canAdvance : showProbe) && (
         <div className="mt-auto pt-8 text-center">
           <button
             ref={nextRef}
