@@ -31,7 +31,7 @@ class EnglishReadingPassageTest(unittest.TestCase):
             for unit in config.COURSE_UNITS
             for lesson in unit["lessons"]
         }
-        for number in ("1.3", "2.1", "2.2", "2.3", "2.4", "2.5", "2.6"):
+        for number in ("1.3", "2.1", "2.2", "2.3", "2.4", "2.5", "2.6", "2.7"):
             with self.subTest(lesson=number):
                 lesson = lessons[number]
                 passage = lesson["passage"]

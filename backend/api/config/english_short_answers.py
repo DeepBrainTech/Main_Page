@@ -20,6 +20,8 @@ CRITERIA = {
     "cost": "Describe what could happen if the decision is wrong.",
     "trip": "Explain what one successful trip demonstrates.",
     "reliability": "Explain what a city must know before relying on the plan.",
+    "observation": "Explain what one salinity measurement can show.",
+    "cause": "Explain why one measurement cannot establish the cause of the change.",
     "strong": "Explain why calling a material strong is insufficient.",
     "forces": "Describe what the author suggests specifying about forces instead.",
     "research": "Explain what geography and research can show.",
@@ -35,6 +37,7 @@ REASONING = {
     "2.2": ("shape", "ocean", "test"),
     "2.3": ("unknown", "cost", "detail"),
     "2.4": ("trip", "reliability", "detail"),
-    "2.5": ("strong", "forces", "detail"),
-    "2.6": ("research", "values", "detail"),
+    "2.5": ("observation", "cause", "detail"),
+    "2.6": ("strong", "forces", "detail"),
+    "2.7": ("research", "values", "detail"),
 }

@@ -98,7 +98,9 @@ def check(user_id, body: ShortAnswer):
     if not api_key or not model:
         raise HTTPException(503, detail="short_answer_unavailable")
     prefix = f"learning:short:v1:{user_id}:{body.lesson}:{body.question}"
-    digest = sha256(" ".join(body.answer.split()).encode("utf-8")).hexdigest()
+    # Lesson numbers can be reassigned when the curriculum changes.
+    cache_input = json.dumps([context, " ".join(body.answer.split())], sort_keys=True, ensure_ascii=False)
+    digest = sha256(cache_input.encode("utf-8")).hexdigest()
     cache_key = f"{prefix}:{body.locale}:{digest}"
     try:
         store = writing._session_store()

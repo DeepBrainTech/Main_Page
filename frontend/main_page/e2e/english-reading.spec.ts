@@ -31,7 +31,7 @@ test("every lesson follows the same activity sequence and numbering as 1.1", () 
       expect(sequence(items), lesson.number).toEqual(sequence(expected));
       expect(getReadingQuestionNumbers(items)).toEqual(getReadingQuestionNumbers(expected));
       expect(lesson.evidenceFollowUp?.instructions).toEqual(template.evidenceFollowUp?.instructions);
-      expect(lesson.reflectionActivity?.goals).toHaveLength(6);
+      expect(lesson.reflectionActivity?.goals).toHaveLength(lesson.number === "2.5" ? 5 : 6);
       expect(lesson.pathB?.authorPosition?.excerpt?.quote).toBeTruthy();
       expect(lesson.pathB?.compareRelationship?.sentenceStarter).toBeTruthy();
       expect(lesson.pathB?.initialEssayIntro?.paragraphs.length ?? 3).toBe(3);
@@ -115,7 +115,7 @@ test("Learning Hub counts lessons once across paths without showing flash cards"
   rows[0].completed.push("A", "B");
   rows[1].completed.push("B");
   await page.reload();
-  await expect(progress).toHaveAttribute("aria-valuenow", "22");
+  await expect(progress).toHaveAttribute("aria-valuenow", "20");
   await expect(page.getByRole("heading", { name: t.flashCards.title })).toHaveCount(0);
   await expect(page.getByRole("button", { name: t.flashCards.start })).toHaveCount(0);
 });
@@ -1012,7 +1012,7 @@ test("English course opens only the first free lesson and current lesson practic
   await expect(practice.getByText("1 / 17", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Start Quiz" })).toHaveCount(0);
   await page.getByRole("button", { name: t.unitTwoHeading }).click();
-  await expect(page.getByRole("list", { name: t.unitTwoHeading }).getByRole("button", { disabled: true })).toHaveCount(6);
+  await expect(page.getByRole("list", { name: t.unitTwoHeading }).getByRole("button", { disabled: true })).toHaveCount(7);
   await expect(page.getByText(t.readingUnlockAll)).toHaveCount(0);
   await page.getByRole("button", { name: t.unlockBannerButton, exact: true }).click();
   const dialog = page.getByRole("dialog", { name: t.unlockDialog.title });
@@ -1103,8 +1103,8 @@ test("after Unit 1 the unlock banner opens the course options and a confirmed pu
   await expect(circle).toHaveCSS("border-top", "2px solid rgb(21, 128, 61)");
   expect(await circle.evaluate(node => parseFloat(getComputedStyle(node).borderTopLeftRadius))).toBeGreaterThanOrEqual(14);
   await banner.locator("img").evaluateAll(images => Promise.all(images.map(image => (image as HTMLImageElement).decode())));
-  await expect(page.getByText("9 Lessons", { exact: true })).toBeVisible();
-  await expect(page.getByText("8 Hours", { exact: true })).toBeVisible();
+  await expect(page.getByText("10 Lessons", { exact: true })).toBeVisible();
+  await expect(page.getByText("9 Hours", { exact: true })).toBeVisible();
   const text = banner.getByText(t.readingUnlockAll).locator("../..");
   const block = await text.boundingBox();
   const area = await banner.boundingBox();
@@ -1185,7 +1185,85 @@ test("completed lessons count toward unit progress and the next lesson is select
   await expect(page.getByRole("button", { name: /Reasoning from Samples/ })).toBeDisabled();
   await expect(page.getByText("1 / 6", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: t.readingHub }).click();
-  await expect(page.getByRole("progressbar", { name: new RegExp(t.englishReadingWritingCourseTitle) })).toHaveAttribute("aria-valuenow", "11");
+  await expect(page.getByRole("progressbar", { name: new RegExp(t.englishReadingWritingCourseTitle) })).toHaveAttribute("aria-valuenow", "10");
+});
+
+for (const [locale, copy] of [["en", t], ["zh", zh.learning.home]] as const) {
+  for (const track of ["A", "B"] as const) {
+    test(`${locale}: 2.5 matches 1.1 typography and layout throughout Path ${track}`, async ({ page, isMobile }) => {
+      if (!isMobile && locale === "zh") await page.setViewportSize({ width: 820, height: 1180 });
+      skipPages.add(page);
+      await page.route("https://accounts.google.com/gsi/client**", route =>
+        route.fulfill({ contentType: "application/javascript", body: "" }));
+      await page.route(endpoint, route => route.fulfill({ json: units.map(unit => ({ ...unit, locked: false })) }));
+      const errors: string[] = [];
+      page.on("pageerror", error => errors.push(error.message));
+      page.on("console", message => {
+        if (message.type() === "error") errors.push(message.text());
+      });
+      const capture = async (lesson: string) => {
+        await page.goto("/" + locale + path);
+        await page.getByRole("button", { name: lesson }).click();
+        await startSection(page, 0, copy);
+        await page.getByText(track === "A" ? copy.learningPathAButton : copy.learningPathBButton, { exact: true }).click();
+        const next = page.getByRole("button", { name: copy.lessonNextStep, exact: true });
+        await next.click();
+        await next.click();
+        await expect(page.getByRole("button", { name: copy.lessonCoverStart, exact: true })).toBeVisible();
+        return page.evaluate(async ({ start, advance, finish }) => {
+          await document.fonts.ready;
+          const screens = [];
+          for (let i = 0; i < 80; i++) {
+            const root = document.querySelector<HTMLElement>("[data-fullscreen-lesson]")!;
+            const buttons = Array.from(root.querySelectorAll("button"));
+            const action = buttons.find(button => [start, advance, finish].includes(button.innerText));
+            if (!action || action.disabled) throw new Error("Blocked at screen " + i);
+            const heading = root.querySelector("h2")?.textContent;
+            // Repeated rows vary with the vocabulary and assessment content.
+            const styles = new Set<string>();
+            for (const el of root.querySelectorAll<HTMLElement>("h1,h2,h3,h4,p,button,label,textarea,input,[contenteditable],td,th,li,blockquote,form,section,header,footer,span,div")) {
+              if (!el.getClientRects().length) continue;
+              if (el.matches("span,div") && !Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent?.trim())) continue;
+              const s = getComputedStyle(el);
+              styles.add([el.tagName, s.fontFamily, s.fontSize, s.fontWeight, s.lineHeight, s.letterSpacing, s.color,
+                s.display, s.textAlign, s.padding, s.marginTop, s.marginBottom, s.gap].join("|"));
+            }
+            const { scrollWidth, clientWidth } = document.documentElement;
+            screens.push({ heading, styles: [...styles].sort(), scrollWidth, clientWidth });
+            if (action.innerText === finish) return screens;
+            action.click();
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          }
+          throw new Error("Did not reach the final assessment");
+        }, { start: copy.lessonCoverStart, advance: copy.lessonNextStep, finish: copy.lessonFinish });
+      };
+      const baseline = await capture(copy.englishLessonTitles["1_1"]);
+      await completedLessons(page, "1.1", "1.2", "1.3", "2.1", "2.2", "2.3", "2.4");
+      const salt = await capture(copy.englishLessonTitles["2_5"]);
+      expect(baseline).toHaveLength(track === "A" ? 46 : 62);
+      expect(salt).toHaveLength(baseline.length);
+      for (const [index, screen] of salt.entries()) {
+        const reference = baseline[index];
+        const context = `Screen ${index + 1}: ${screen.heading}`;
+        expect(screen.styles, context).toEqual(reference.styles);
+        expect(screen.scrollWidth, context).toBeLessThanOrEqual(screen.clientWidth);
+        expect(reference.scrollWidth, context).toBeLessThanOrEqual(reference.clientWidth);
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+}
+
+test("Salt in the Sea precedes the renumbered Unit 2 lessons", async ({ page }) => {
+  await completedLessons(page, "1.1", "1.2", "1.3", "2.1", "2.2", "2.3", "2.4");
+  await page.route(endpoint, route => route.fulfill({ json: units.map(unit => ({ ...unit, locked: false })) }));
+  await page.goto("/en" + path);
+  await expect(page.locator("section:has(h1) h2 + p")).toHaveText("2.5 Salt in the Sea");
+  await expect(page.getByRole("button", { name: /Hard but Not Unbreakable/ })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /Canada’s Pacific Province/ })).toBeDisabled();
+  await page.getByRole("button", { name: /Salt in the Sea/ }).click();
+  await startSection(page, 0);
+  await expect(page.getByRole("form", { name: "2.5 Salt in the Sea" })).toBeVisible();
 });
 
 test("paid Chinese overview keeps Unit 2 locked until Unit 1 is complete", async ({ page, isMobile }) => {
@@ -1194,7 +1272,7 @@ test("paid Chinese overview keeps Unit 2 locked until Unit 1 is complete", async
   await page.goto("/zh" + path);
   const home = zh.learning.home;
   await page.getByRole("button", { name: home.unitTwoHeading }).click();
-  await expect(page.getByRole("list", { name: home.unitTwoHeading }).getByRole("button", { disabled: true })).toHaveCount(6);
+  await expect(page.getByRole("list", { name: home.unitTwoHeading }).getByRole("button", { disabled: true })).toHaveCount(7);
   await expect(page.locator("section:has(h1) h2 + p")).toHaveText("1.1 " + home.englishLessonTitles["1_1"]);
   await completedLessons(page, "1.1", "1.2", "1.3");
   await page.reload();

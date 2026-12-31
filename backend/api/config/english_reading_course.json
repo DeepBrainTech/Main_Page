@@ -5766,6 +5766,806 @@
       {
         "number": "2.5",
         "titleKey": "2_5",
+        "subtitle": "Small Differences, Moving Oceans",
+        "target": "I can explain how adding or removing water changes the saltiness of seawater, why one measurement cannot show the cause of a change, why temperature and salt both affect how water moves, and why scientists should admit when evidence is unclear.",
+        "durationA": "51–55 minutes",
+        "firstReadingQuestion": "What does the author believe about how scientists should choose their measurements?",
+        "secondReadingFocus": {
+          "highlight": "Highlight sentences that show why one reading is not enough.",
+          "underline": "Underline examples of things that make seawater fresher or saltier."
+        },
+        "thirdReadingFocus": "Think about how the fresh patch near the coast, the storm, and the Weddell Sea support the author’s main message.",
+        "wordBank": [
+          {
+            "term": "Dilute",
+            "meaning": "To make a liquid weaker or less salty by adding water to it",
+            "chinese": "稀释 (xī shì)"
+          },
+          {
+            "term": "Salinity",
+            "meaning": "How much salt is in water",
+            "chinese": "盐度 (yán dù)"
+          },
+          {
+            "term": "Evaporation",
+            "meaning": "When liquid water changes into a gas and goes into the air",
+            "chinese": "蒸发 (zhēng fā)"
+          },
+          {
+            "term": "Sea ice",
+            "meaning": "Ice that forms when ocean water freezes",
+            "chinese": "海冰 (hǎi bīng)"
+          },
+          {
+            "term": "Weddell Sea",
+            "meaning": "A part of the ocean near Antarctica",
+            "chinese": "威德尔海 (wēi dé ěr hǎi)"
+          },
+          {
+            "term": "Antarctica",
+            "meaning": "The very cold continent around the South Pole",
+            "chinese": "南极洲 (nán jí zhōu)"
+          }
+        ],
+        "vocabularyQuestions": [
+          {
+            "term": "Patch",
+            "sentence": "“Sometimes scientists find a patch of seawater that is unusually fresh, and they want to know where the fresh water came from.”",
+            "question": "What does “patch” mean here?",
+            "options": [
+              "A small piece of cloth that covers a hole.",
+              "A small area of land where vegetables grow.",
+              "A small area that is different from what is around it.",
+              "A computer update that fixes a problem."
+            ],
+            "feedbackCorrect": "A patch of seawater is a small area of water that is different from the water around it. “Patch” can also mean a piece of cloth, a garden area, or a computer update, but those meanings do not fit seawater.",
+            "feedbackIncorrect": "Read the whole sentence. The patch is “unusually fresh,” so it is different from the water near it. Which meaning describes a small area that is different from what is around it?",
+            "correctIndex": 2
+          },
+          {
+            "term": "Fresh",
+            "sentence": "“Evaporation removes water and leaves the salt behind, so the remaining water becomes saltier, while rain and rivers add fresh water and make it less salty.”",
+            "question": "What does “fresh” mean here?",
+            "options": [
+              "Recently made and not yet old.",
+              "Clean, cool, and pleasant, like air.",
+              "Rude and too bold toward other people.",
+              "Containing little or no salt."
+            ],
+            "feedbackCorrect": "The clue is “less salty.” Fresh water has little or no salt. “Fresh” can also describe new food or clean air, but those meanings do not fit seawater.",
+            "feedbackIncorrect": "Look at the last part of the sentence: “make it less salty.” What kind of water do rain and rivers add to the sea?",
+            "correctIndex": 3
+          },
+          {
+            "term": "Explanation",
+            "sentence": "“Both explanations seem reasonable, but one salinity reading cannot decide between them.”",
+            "question": "What does “explanations” mean here?",
+            "options": [
+              "Directions that tell people how to use something.",
+              "Reasons that show why something happened.",
+              "Parts of a book that give extra information.",
+              "Excuses that people give after making a mistake."
+            ],
+            "feedbackCorrect": "The two explanations in paragraph 1 are heavy rain and melting ice. Each one gives a reason why the water became fresher.",
+            "feedbackIncorrect": "Reread the first part of paragraph 1. The author gives two ideas about why the water is fresh. What word describes ideas that tell why something happened?",
+            "correctIndex": 1
+          },
+          {
+            "term": "Remove",
+            "sentence": "“The saltiness of seawater changes when fresh water is added or when water is removed.”",
+            "question": "What does “removed” mean here?",
+            "options": [
+              "Taken away so that less is left.",
+              "Taken off, as when you remove a coat.",
+              "Dismissed from a job or position of power.",
+              "Moved to a new home or place to live."
+            ],
+            "feedbackCorrect": "When water is removed, less water is left, so the same amount of salt makes the water saltier. “Remove” can also mean to take off clothing or to dismiss a person from a job.",
+            "feedbackIncorrect": "Read the third sentence of paragraph 2. Evaporation “removes water and leaves the salt behind.” What happens to the water?",
+            "correctIndex": 0
+          },
+          {
+            "term": "Point to",
+            "sentence": "“Timing and location can point to one cause without proving it.”",
+            "question": "What does “point to” mean here?",
+            "options": [
+              "To use a finger to show where something is.",
+              "To show that one explanation is completely true.",
+              "To make one explanation seem more likely.",
+              "To blame a person for making a mistake."
+            ],
+            "feedbackCorrect": "Timing and location can make one cause seem likely, but the sentence says they do not prove it. The next sentences give an example of rain after a storm.",
+            "feedbackIncorrect": "Look at the words “without proving it.” Which meaning describes a clue that makes one answer seem likely but does not prove it?",
+            "correctIndex": 2
+          },
+          {
+            "term": "Depth",
+            "sentence": "“Samples taken farther from shore and at different depths would show whether the fresh water follows the path of a river or covers a wide area.”",
+            "question": "What does “depths” mean here?",
+            "options": [
+              "How strong or serious a feeling is.",
+              "How much knowledge someone has about a subject.",
+              "How far a shelf or box goes from front to back.",
+              "How far a place is below the surface."
+            ],
+            "feedbackCorrect": "Samples at different depths come from different distances below the surface of the sea. “Depth” can also describe feelings, knowledge, or the size of a box, but those meanings do not fit water samples.",
+            "feedbackIncorrect": "Look at the words “farther from shore.” Shore shows distance across the sea. What other kind of distance would matter if scientists take samples from the surface and from deeper water?",
+            "correctIndex": 3
+          },
+          {
+            "term": "Single",
+            "sentence": "“No single reading answers the question, but together the readings can make one explanation much stronger than the others.”",
+            "question": "What does “single” mean here?",
+            "options": [
+              "Only one, not joined with any others.",
+              "Not married and not in a relationship.",
+              "Made for one person, as in a bed.",
+              "Good for travel in one direction only."
+            ],
+            "feedbackCorrect": "Here, “single” means one reading taken alone. The author says that readings together can make an explanation stronger than any one reading can. “Single” can also mean not married or made for one person.",
+            "feedbackIncorrect": "Look at the words after the comma: “together the readings.” What is the opposite of “together”?",
+            "correctIndex": 0
+          },
+          {
+            "term": "Sink",
+            "sentence": "“In the Weddell Sea near Antarctica, freezing makes the surface water so cold and salty that it sinks to the ocean floor and then spreads around the world.”",
+            "question": "What does “sinks” mean here?",
+            "options": [
+              "Becomes weaker in health or spirit.",
+              "Goes down through water toward the bottom.",
+              "Falls in value, such as a price.",
+              "Gets hit into a hole, as a ball in golf."
+            ],
+            "feedbackCorrect": "Cold, salty surface water is heavy, so it moves down toward the ocean floor. “Sink” can also mean to become weaker or to fall in value, but those meanings do not fit water.",
+            "feedbackIncorrect": "Look at the words “to the ocean floor.” Which meaning describes heavy water moving down to the bottom of the sea?",
+            "correctIndex": 1
+          },
+          {
+            "term": "Unclear",
+            "sentence": "“When the evidence is still unclear, admitting it prevents a guess from becoming an accepted fact.”",
+            "question": "What does “unclear” mean here?",
+            "options": [
+              "Not easy to see through, as with cloudy water.",
+              "Not honest, because facts are being hidden.",
+              "Not certain, and not easy to understand fully.",
+              "Not complete, with some work still to do."
+            ],
+            "feedbackCorrect": "Evidence that is unclear does not show for certain what happened. Then scientists cannot be sure of the cause. Cloudy water is another meaning, but it does not fit the word “evidence.”",
+            "feedbackIncorrect": "Reread the end of paragraph 6. A hundred readings from one spot may not explain why. What word describes evidence that does not give a certain answer?",
+            "correctIndex": 2
+          },
+          {
+            "term": "Admit",
+            "sentence": "“When the evidence is still unclear, admitting it prevents a guess from becoming an accepted fact.”",
+            "question": "What does “admitting” mean here?",
+            "options": [
+              "Letting a person come into a place.",
+              "Accepting a student into a school or hospital.",
+              "Giving permission for something to happen.",
+              "Saying honestly that something is true."
+            ],
+            "feedbackCorrect": "Here, admitting means saying honestly that the evidence is still unclear. This stops a guess from being treated as a fact. “Admit” can also mean to let someone enter, as in a school.",
+            "feedbackIncorrect": "Look at what the scientist says openly: that “the evidence is still unclear.” Which meaning is about saying honestly that something is true?",
+            "correctIndex": 3
+          }
+        ],
+        "vocabularyMatching": {
+          "terms": [
+            "Patch",
+            "Explanation",
+            "Remove",
+            "Depth"
+          ],
+          "definitions": [
+            "A reason that shows why something happened",
+            "A small area that is different from what is around it",
+            "How far down something is from the surface",
+            "To take away so that less is left"
+          ],
+          "correctDefinitionIndices": [
+            1,
+            0,
+            3,
+            2
+          ]
+        },
+        "beforeReading": {
+          "intro": "Scientists often measure how salty the sea is. The saltiness of seawater is not the same everywhere.",
+          "scenario": "A research team measures the water near a coast. One patch is much less salty than the water around it. A heavy storm passed through two days ago, and a river also flows into the sea close to the patch.",
+          "question": "What should the team do next?",
+          "options": [
+            "Decide that the storm caused the patch, because the change appeared soon after the heavy rain.",
+            "Take more measurements, because more than one possible cause could explain the same patch.",
+            "Decide that the river caused the patch, because rivers bring more fresh water than rain does.",
+            "Stop measuring, because one reading is enough to show where the fresh water came from."
+          ],
+          "correctIndex": 1,
+          "correctFeedback": "One reading can show that the water is fresh, but it cannot show why. More measurements can test the different possible causes.",
+          "incorrectFeedback": "Look at the situation again. There is a storm, and there is also a river. Can one reading show which of them caused the patch?",
+          "initialPrompt": "What do you think scientists should check before they decide where the fresh water came from?",
+          "initialSentenceRange": "1–2",
+          "sentenceStarter": "I think scientists should check..."
+        },
+        "centralIdeaTask": {
+          "translationKey": "lessonByNumber.2_5.centralTask"
+        },
+        "centralIdea": {
+          "instruction": "Complete the statement in your own words:",
+          "statement": "“A single measurement can show __________. To find the cause, scientists should also __________.”",
+          "sentenceRange": "2–3",
+          "tip": "Think about the whole passage, not just one example. Complete both parts of the statement. Make sure each blank states an idea, not a name or a number.",
+          "example": "“A single measurement can show that the water is fresh. To find the cause, scientists should also take different measurements that test each possible cause, and they should admit when the evidence is still unclear.”"
+        },
+        "centralIdeaQuestion": {
+          "term": "Central idea",
+          "question": "Which statement best expresses the central idea of the passage?",
+          "options": [
+            "Seawater becomes fresher mainly because of rain, so scientists should measure rainfall before they study any other cause.",
+            "A large number of readings from one place will explain why the water changed, so scientists should collect as many readings as possible.",
+            "Water moves through the ocean because of its saltiness alone, so scientists only need to measure salt to predict where water will go.",
+            "To explain a change in seawater, scientists need different measurements that test possible causes, and they should admit when the answer is still unclear."
+          ],
+          "correctIndex": 3,
+          "requireCheck": true,
+          "feedbackCorrect": "Paragraphs 1 to 4 show how different measurements can separate possible causes. Paragraphs 5 and 6 show that scientists must measure everything that affects the water and must admit when the evidence is still unclear.",
+          "feedbackIncorrect": "Think about the whole passage, not just one example.",
+          "feedbackIncorrectPrompts": {
+            "heading": "Ask yourself:",
+            "items": [
+              "Why can one reading not show the cause of fresh water?",
+              "What can samples from different places and depths show?",
+              "Return to the first and last paragraphs."
+            ]
+          }
+        },
+        "evidencePrompts": [
+          {
+            "title": "Identify the Limit of a First Result",
+            "prompt": "Copy and paste the sentence that explains why scientists need more evidence to determine which explanation accounts for the fresh patch of water.",
+            "check": {
+              "expectedAnswer": "Both explanations seem reasonable, but one salinity reading cannot decide between them.",
+              "feedback": "This sentence shows that a single measurement may support more than one possible explanation. Scientists need additional evidence to determine the cause of the fresh patch."
+            }
+          },
+          {
+            "title": "Find a Way to Compare Causes",
+            "prompt": "Copy and paste the sentence that explains how new locations and levels in the sea would help scientists compare two possible causes.",
+            "check": {
+              "expectedAnswer": "Samples taken farther from shore and at different depths would show whether the fresh water follows the path of a river or covers a wide area.",
+              "feedback": "This sentence shows how different measurements can separate two causes. A river and a wide area of rain would leave different patterns in the samples."
+            }
+          },
+          {
+            "title": "Find an Example of Water on the Move",
+            "prompt": "Copy and paste the sentence that gives a place where changes at the surface lead to water traveling across the planet.",
+            "check": {
+              "expectedAnswer": "In the Weddell Sea near Antarctica, freezing makes the surface water so cold and salty that it sinks to the ocean floor and then spreads around the world.",
+              "feedback": "This sentence shows that temperature and salt together decide whether water sinks and travels. This is why scientists must measure everything that affects movement."
+            }
+          },
+          {
+            "title": "Identify the Problem With Repeating",
+            "prompt": "Copy and paste the sentence that shows why many results from one location may still leave a question unanswered.",
+            "check": {
+              "expectedAnswer": "A hundred readings from the same spot may prove that the water became fresher, but they may not explain why.",
+              "feedback": "Many readings from one spot can show that something changed, but they cannot always show the cause. This is why each measurement should test a possible cause."
+            }
+          }
+        ],
+        "evidenceMatching": {
+          "terms": [
+            "1. Heavy rain might have diluted the seawater, or nearby ice might have melted into it.",
+            "2. Samples repeated in the days after the storm would show whether the fresh water disappears.",
+            "3. Colder, saltier water is heavier and sinks, while warmer, fresher water is lighter and stays near the surface.",
+            "4. For this reason, good scientists choose each measurement to test a possible cause."
+          ],
+          "definitions": [
+            "A. Both temperature and salt affect how seawater moves.",
+            "B. Scientists should collect information that helps answer an unsolved question.",
+            "C. More than one possible cause can explain the same change in seawater.",
+            "D. Comparing results over time helps scientists understand how a change develops."
+          ],
+          "correctDefinitionIndices": [
+            2,
+            3,
+            0,
+            1
+          ],
+          "title": "Connect Evidence to Ideas",
+          "instruction": "Match each example with the idea it supports.",
+          "columnHeadings": {
+            "terms": "Example From the Passage",
+            "definitions": "Idea"
+          },
+          "feedbackCorrect": "Each example shows how scientists use their knowledge and carefully chosen measurements to explain changes in seawater.",
+          "feedbackIncorrect": "Think about whether each sentence describes possible causes, changes over time, factors that affect water movement, or the purpose of collecting data."
+        },
+        "evidenceFollowUp": {
+          "title": "Follow-Up",
+          "instructions": [
+            "Explain how it supports the central idea. Include one detail from the passage."
+          ],
+          "sentenceRange": "2–3",
+          "tip": "Follow three steps: name the example, say what it shows, and then connect it to the central idea. Use the word “because” for the third step. Copy one detail from the passage, such as a place, a number, or a kind of measurement.",
+          "sentenceStarter": "“The author uses the example of __________ to show that __________. This supports the central idea because __________.”",
+          "example": "“The author explains that both heavy rain and melting ice can make seawater fresher. This supports the central idea because scientists need additional measurements to determine which event caused the change.”"
+        },
+        "connectIdeasIntro": {
+          "heading": {
+            "translationKey": "lessonByNumber.2_5.connectTitle"
+          },
+          "paragraphs": [
+            {
+              "translationKey": "lessonByNumber.2_5.connect1"
+            },
+            {
+              "translationKey": "lessonByNumber.2_5.connect2"
+            }
+          ]
+        },
+        "connectPrompts": [
+          {
+            "question": "According to the passage, which actions should the team take? Select all that apply.",
+            "options": [
+              "Take samples farther from shore and at different depths to learn whether the fresh water follows the river or covers a wide area.",
+              "Report that rain is the cause, because the passage says rain becomes the most likely cause when a storm comes before the change.",
+              "Take samples again in the days after the storm to learn whether the fresh water disappears.",
+              "Take many more readings from the same spot, because the passage says more data lead to a clear answer.",
+              "Choose the next measurement to test the other possible causes, such as the flooded river and the current.",
+              "Ignore the current, because the passage says only rain and melting ice can make seawater fresher."
+            ],
+            "correctAnswer": [
+              0,
+              2,
+              4
+            ],
+            "feedbackCorrect": "The passage says that samples from different places and depths can show whether the fresh water follows a river or covers a wide area, and that repeated samples can show whether it disappears. It also says the next measurement should test other possibilities, not only confirm that the water is fresh.",
+            "feedbackIncorrect": "Review paragraphs 3, 4, and 6. Which actions test other possible causes? Which actions stop at one cause too early or only repeat the same reading?"
+          },
+          {
+            "title": "Compare Two Scientists",
+            "scenario": {
+              "intro": "Two scientists are discussing a patch of fresh water found near a coast after a storm. Each scientist has taken one measurement near the shore. There is no ice nearby, but a river flows into the sea close to the patch.",
+              "statements": [
+                {
+                  "speaker": "Scientist 1 says:",
+                  "quote": "“The patch appeared right after the storm, so rain caused it. We can write our report now.”"
+                },
+                {
+                  "speaker": "Scientist 2 says:",
+                  "quote": "“The storm makes rain a likely cause, but the river or a current could also have added fresh water. We should take more samples before we decide.”"
+                }
+              ]
+            },
+            "question": "According to the passage, which statement best compares the two scientists?",
+            "options": [
+              "Scientist 2 is better supported, because the passage says timing and location can point to one cause without proving it, so other possibilities should be tested.",
+              "Scientist 1 is better supported, because the passage says rain becomes the most likely cause after a storm, so no other measurement is needed.",
+              "Both scientists are equally supported, because the passage says rain and rivers both add fresh water, so either cause can be reported as certain.",
+              "Scientist 2 is better supported, because the passage says one reading near the shore cannot show that the water is fresh, so the patch may not be real."
+            ],
+            "correctAnswer": 0,
+            "feedbackCorrect": "The passage says rain is the most likely cause in this situation, but a river or a current could also play a part. Scientist 2 treats the storm as a clue, not as proof, and plans measurements that test the other causes.",
+            "feedbackIncorrect": "Reread paragraphs 3 and 4. Which scientist treats the storm as a clue, and which treats it as proof? Check each option for details that the passage does not say."
+          },
+          {
+            "title": "Examine the Limits of One Place",
+            "excerpt": {
+              "intro": "Read the following excerpt from the passage:",
+              "quote": "“A hundred readings from the same spot may prove that the water became fresher, but they may not explain why.”"
+            },
+            "question": "Which statement about this excerpt is supported by the passage?",
+            "options": [
+              "The passage says readings from one spot are not useful, because they cannot show that the water changed.",
+              "The passage says scientists should keep taking readings from the same spot, because more data always explain why.",
+              "The passage says the readings can show that the water changed, but a measurement that tests a cause is needed to explain why.",
+              "The passage says the readings prove that rain caused the change, because they were all taken in the same place."
+            ],
+            "correctAnswer": 2,
+            "feedbackCorrect": "The excerpt says that the readings may prove the water became fresher but may not explain why. The author then says that good scientists choose each measurement to test a possible cause.",
+            "feedbackIncorrect": "Reread paragraph 6. What can the hundred readings show, and what can they not show? Which options say more than the passage says, and which options reverse a detail?"
+          },
+          {
+            "title": "Temperature and Salt",
+            "excerpt": {
+              "intro": "Read the following excerpt from the passage:",
+              "quote": "“Knowing where the water came from does not tell us where it will go next, because the weight of seawater depends on its temperature as well as its salt. Colder, saltier water is heavier and sinks, while warmer, fresher water is lighter and stays near the surface.”"
+            },
+            "question": "Which conclusion is best supported by this excerpt?",
+            "options": [
+              "The passage says that two patches of water with the same saltiness will always move in the same way.",
+              "The passage says that knowing a patch of water’s saltiness is not enough to tell whether it will sink or stay near the surface.",
+              "The passage says that a scientist who knows where a fresh patch came from can predict exactly where it will go next.",
+              "The passage says that warm, salty water is the heaviest seawater, because salt makes water heavier than cold does."
+            ],
+            "correctAnswer": 1,
+            "feedbackCorrect": "The passage says the weight of seawater depends on its temperature as well as its salt. Saltiness alone does not tell scientists whether water will sink or stay near the surface.",
+            "feedbackIncorrect": "Reread paragraph 5. Which options leave out temperature, and which options change what the passage says about heavy and light water?"
+          },
+          {
+            "title": "Interpret the Final Sentence",
+            "excerpt": {
+              "intro": "Read the following excerpt from the passage:",
+              "quote": "“When the evidence is still unclear, admitting it prevents a guess from becoming an accepted fact.”"
+            },
+            "question": "According to the passage, which action best shows a scientist admitting that the evidence is unclear?",
+            "options": [
+              "A scientist writes that rain caused the fresh patch, because rain is the most likely cause, and plans to correct the report later if needed.",
+              "A scientist reports that two causes are possible and stops measuring, because the passage says more data are useful only for open questions.",
+              "A scientist repeats the same reading from one spot and reports that the cause is now clear, because the readings all agree.",
+              "A scientist reports that the patch is fresh, says the cause is still unclear, and lists the measurements that could test each possible cause."
+            ],
+            "correctAnswer": 3,
+            "feedbackCorrect": "The passage says admitting that evidence is unclear stops a guess from becoming an accepted fact. The scientist reports what is known, says what is not known, and plans measurements to test the possible causes.",
+            "feedbackIncorrect": "Reread paragraph 6. Which options treat a guess as a fact, and which option stops measuring while the question is still open?"
+          }
+        ],
+        "interpretation": {
+          "title": "Explain Your Reasoning",
+          "instruction": "Why does the author say that one measurement is not enough to show where fresh water came from?",
+          "statement": "Use information from the passage to support your explanation.",
+          "sentenceRange": "2–4",
+          "tip": "Explain two things: what one measurement can show, and what it cannot show. Use a detail from the passage, such as the storm, the river, or the samples taken at different depths. Use the word “because” to connect your ideas.",
+          "example": "“One reading can show that the water is fresh, but it cannot show why. Rain, melting ice, a flooded river, or a current from another area could each make the water fresher. For example, samples taken farther from shore and at different depths would show whether the fresh water follows a river or covers a wide area. Because of this, scientists need several measurements that test different causes.”"
+        },
+        "interpretationWritingPrompt": {
+          "feedbackEndpoint": "/api/user/learning/english-reading-writing/interpretation-feedback?lesson=2.5",
+          "wordRange": [
+            120,
+            180
+          ],
+          "criteria": [
+            {
+              "title": "A clear main idea",
+              "description": "Explain why scientists should choose each measurement to test a possible cause."
+            },
+            {
+              "title": "At least two examples",
+              "description": "Use evidence from the passage, such as the fresh patch after the storm, the samples taken at different depths, the Weddell Sea, or the hundred readings from one spot."
+            },
+            {
+              "title": "An explanation of reasoning",
+              "description": "Describe what one measurement can show and what it cannot show."
+            },
+            {
+              "title": "An interpretation",
+              "description": "Explain how your examples support the author’s argument."
+            }
+          ],
+          "writingSupport": [
+            {
+              "title": "My Main Idea",
+              "sentence": "Scientists should choose each measurement to test a possible cause because __________."
+            },
+            {
+              "title": "Example 1",
+              "sentence": "The author describes __________. This shows that __________."
+            },
+            {
+              "title": "Example 2",
+              "sentence": "Another example is __________. This shows that __________."
+            },
+            {
+              "title": "My Interpretation",
+              "sentence": "Together, these examples show that scientists should __________."
+            }
+          ],
+          "rubric": [
+            {
+              "title": "Understanding of Scientific Reasoning",
+              "meets": "Accurately explains what one measurement can show and why scientists need measurements that test possible causes.",
+              "developing": "Explains one idea accurately but misses an important relationship.",
+              "needsSupport": "Shows limited or inaccurate understanding."
+            },
+            {
+              "title": "Supporting Evidence",
+              "meets": "Uses at least two relevant examples from the passage accurately.",
+              "developing": "Uses one relevant example, or two with limited accuracy.",
+              "needsSupport": "Gives no relevant examples or uses evidence inaccurately."
+            },
+            {
+              "title": "Reasoning",
+              "meets": "Clearly explains how the examples support the author’s argument.",
+              "developing": "Partly explains how the evidence connects to the central idea.",
+              "needsSupport": "Does not explain how the evidence supports the interpretation."
+            }
+          ],
+          "feedbackExamples": {
+            "Developing Response": "You correctly used the fresh patch after the storm as an example. Your explanation would be stronger if you said why rain alone does not prove the cause. Review paragraph 3 and explain what other causes could also add fresh water.",
+            "Meets Expectations": "Your response explains why scientists should choose each measurement to test a possible cause. You used two relevant examples and connected them to the author’s argument."
+          },
+          "intro": {
+            "heading": {
+              "translationKey": "lessonByNumber.2_5.interpretationHeading"
+            },
+            "paragraphs": [
+              {
+                "translationKey": "lessonByNumber.2_5.interpretation1"
+              },
+              {
+                "translationKey": "lessonByNumber.2_5.interpretation2"
+              }
+            ]
+          },
+          "quote": "“For this reason, good scientists choose each measurement to test a possible cause.”",
+          "question": "What does this statement show about how scientists should study a change in the sea?",
+          "instructions": [
+            "Explain how measurements, careful reasoning, and honesty about unclear evidence help scientists find the cause.",
+            "Use at least two examples from the passage to support your explanation."
+          ],
+          "tip": "Plan before you write. Write one sentence for your main idea. Then add two examples from the passage and explain what each one shows. Use the word “because” to connect your examples to the author’s argument. Check that your response is between 120 and 180 words before you submit."
+        },
+        "reflection": "Now that you have completed the lesson, would you change or add to your original answer?",
+        "reflectionSentenceRange": "2–3",
+        "reflectionActivity": {
+          "originalQuestion": "What do you think scientists should check before they decide where the fresh water came from?",
+          "tip": "Name one idea or example from the passage that affected your thinking. Use the words “before” and “after” to show how your thinking changed or stayed the same. Explain your reason with “because.”",
+          "sentenceStarter": "At first, I thought __________. After reading the passage, I now think __________ because __________.",
+          "goals": [
+            {
+              "id": "goal1",
+              "label": {
+                "translationKey": "lessonByNumber.2_5.pathAGoals.goal1"
+              }
+            },
+            {
+              "id": "goal2",
+              "label": {
+                "translationKey": "lessonByNumber.2_5.pathAGoals.goal2"
+              }
+            },
+            {
+              "id": "goal3",
+              "label": {
+                "translationKey": "lessonByNumber.2_5.pathAGoals.goal3"
+              }
+            },
+            {
+              "id": "goal4",
+              "label": {
+                "translationKey": "lessonByNumber.2_5.pathAGoals.goal4"
+              }
+            },
+            {
+              "id": "goal5",
+              "label": {
+                "translationKey": "lessonByNumber.2_5.pathAGoals.goal5"
+              }
+            }
+          ]
+        },
+        "pathB": {
+          "essayComparison": {
+            "intro": {
+              "heading": {
+                "translationKey": "lessonComparisonIntro.heading"
+              },
+              "paragraphs": [
+                {
+                  "translationKey": "lessonByNumber.2_5.compare1"
+                },
+                {
+                  "translationKey": "lessonByNumber.2_5.compare2"
+                },
+                {
+                  "translationKey": "lessonByNumber.2_5.compare3"
+                }
+              ]
+            },
+            "selfAssessmentGoals": [
+              {
+                "id": "goal1",
+                "label": {
+                  "translationKey": "lessonByNumber.2_5.pathBGoals.goal1"
+                }
+              },
+              {
+                "id": "goal2",
+                "label": {
+                  "translationKey": "lessonByNumber.2_5.pathBGoals.goal2"
+                }
+              },
+              {
+                "id": "goal3",
+                "label": {
+                  "translationKey": "lessonByNumber.2_5.pathBGoals.goal3"
+                }
+              },
+              {
+                "id": "goal4",
+                "label": {
+                  "translationKey": "lessonByNumber.2_5.pathBGoals.goal4"
+                }
+              },
+              {
+                "id": "goal5",
+                "label": {
+                  "translationKey": "lessonByNumber.2_5.pathBGoals.goal5"
+                }
+              },
+              {
+                "id": "goal6",
+                "label": {
+                  "translationKey": "lessonByNumber.2_5.pathBGoals.goal6"
+                }
+              }
+            ]
+          },
+          "initialEssayIntro": {
+            "heading": {
+              "translationKey": "initialEssay.beforeReading"
+            },
+            "paragraphs": [
+              {
+                "translationKey": "lessonByNumber.2_5.essay1"
+              },
+              {
+                "translationKey": "lessonByNumber.2_5.essay2"
+              },
+              {
+                "translationKey": "initialEssay.compare"
+              }
+            ]
+          },
+          "duration": "80–99 minutes",
+          "initial": "The more information people collect, the easier it is to find the right answer.",
+          "examples": "school projects, science experiments, online searches, or everyday decisions",
+          "authorPosition": {
+            "question": "Which statement best describes the author’s position?",
+            "options": [
+              "Scientists should take many readings from one spot, because repeating a measurement will explain what caused a change.",
+              "Scientists should accept the most likely cause, because timing and location are enough to prove what happened.",
+              "Scientists should choose measurements that test possible causes and say honestly when the answer is still unclear.",
+              "Scientists should measure only the salt in seawater, because salt alone shows where the water will move next."
+            ],
+            "correctAnswer": 2,
+            "feedbackCorrect": "The author says that good scientists choose each measurement to test a possible cause and admit when the evidence is still unclear.",
+            "feedbackIncorrect": "Return to the last paragraph. What should each measurement do? What should scientists do when the evidence is still unclear?",
+            "reviewInstruction": "Think about the whole passage, not only this sentence. Choose the answer that best matches what the author argues.",
+            "excerpt": {
+              "quote": "“When the evidence is still unclear, admitting it prevents a guess from becoming an accepted fact.”"
+            }
+          },
+          "authorEvidenceExamples": [
+            {
+              "translationKey": "lessonByNumber.2_5.authorEvidence1"
+            },
+            {
+              "translationKey": "lessonByNumber.2_5.authorEvidence2"
+            },
+            {
+              "translationKey": "lessonByNumber.2_5.authorEvidence3"
+            },
+            {
+              "translationKey": "lessonByNumber.2_5.authorEvidence4"
+            }
+          ],
+          "authorResponseKey": "lessonByNumber.2_5.authorResponse",
+          "reasoningExplanationSentenceRange": "2–3",
+          "compareRelationship": {
+            "title": "Explain the Relationship",
+            "instruction": "Describe one similarity or difference between your argument and the author's.",
+            "sentenceRange": "2–3",
+            "tip": "Look at the main argument you copied in Activity 7.1 and the author’s position in Activity 7.2. Decide what is the same and what is different. Use “both” to show a similarity and “but” or “however” to show a difference.",
+            "sentenceStarter": "“My argument [agrees / disagrees / partly agrees] with the author’s position because __________. One similarity or difference is __________.”",
+            "example": "“My argument partly agrees with the author’s position because I also believe that information helps people find answers. However, I focused on collecting as much information as possible, while the author explains that new measurements help most when they test a possible cause.”"
+          },
+          "compareReasoning": {
+            "title": "Compare the Reasoning",
+            "intro": {
+              "heading": "Go Beyond the Examples",
+              "text": "Two writers may use similar examples but explain them differently. Strong arguments require clear reasoning that connects evidence to a claim."
+            },
+            "excerpt": {
+              "intro": "Read the following sentences from the passage:",
+              "quote": "“Samples repeated in the days after the storm would show whether the fresh water disappears. No single reading answers the question, but together the readings can make one explanation much stronger than the others.”"
+            },
+            "question": "What makes the author’s reasoning effective in this example?",
+            "options": [
+              "The author gives an example of a useful sample and then explains why several readings together are stronger than one.",
+              "The author shows that one careful reading can prove the cause, so scientists can stop measuring early.",
+              "The author proves that rain causes every fresh patch, so scientists can ignore the other explanations.",
+              "The author argues that all explanations are equally strong, so new measurements cannot separate them."
+            ],
+            "correctAnswer": 0,
+            "feedbackCorrect": "The author connects a specific example to a larger point. One reading cannot answer the question, but several readings together can make one explanation stronger.",
+            "feedbackIncorrect": "Look at the words “no single reading” and “together.” What can several readings do that one reading cannot do?"
+          },
+          "comparisonWritingPrompt": {
+            "feedbackEndpoint": "/api/user/learning/english-reading-writing/comparison-feedback?lesson=2.5",
+            "wordRange": [
+              150,
+              200
+            ],
+            "criteria": [
+              {
+                "title": "Comparison of Claims",
+                "description": "How your position agrees or disagrees with the author’s."
+              },
+              {
+                "title": "Comparison of Evidence",
+                "description": "Specific examples from your essay and the passage."
+              },
+              {
+                "title": "Comparison of Reasoning",
+                "description": "How each text connects evidence to its main argument."
+              },
+              {
+                "title": "Reflection",
+                "description": "One idea you would keep, reconsider, or strengthen."
+              }
+            ],
+            "writingSupport": [
+              {
+                "title": "Compare the Claims",
+                "sentence": "“In my original essay, I argued that __________. The author, however, argues that __________.”"
+              },
+              {
+                "title": "Compare the Evidence",
+                "sentence": "“I supported my position using __________, while the author used __________.”"
+              },
+              {
+                "title": "Compare the Reasoning",
+                "sentence": "“The author’s example shows __________. My example supports my argument by __________.”"
+              },
+              {
+                "title": "Reflect on Your Writing",
+                "sentence": "“After comparing the two texts, I would __________ because __________.”"
+              }
+            ],
+            "rubric": [
+              {
+                "title": "Comparison of Claims",
+                "meets": "Accurately explains a similarity and a difference between the arguments.",
+                "developing": "Identifies a similarity or difference but explains it only a little.",
+                "needsSupport": "Does not clearly compare the arguments."
+              },
+              {
+                "title": "Comparison of Evidence",
+                "meets": "Uses specific examples from both texts and explains how they support the claims.",
+                "developing": "Identifies examples but explains their relevance only a little.",
+                "needsSupport": "Does not identify relevant evidence from both texts."
+              },
+              {
+                "title": "Comparison of Reasoning",
+                "meets": "Clearly compares how both texts connect evidence to their arguments.",
+                "developing": "Partly explains how the evidence supports the arguments.",
+                "needsSupport": "Does not explain the relationship between evidence and claims."
+              },
+              {
+                "title": "Reflection",
+                "meets": "Identifies a specific part of the original essay to keep, reconsider, or improve, and explains why.",
+                "developing": "Identifies a possible change but gives limited reasons.",
+                "needsSupport": "Does not identify a meaningful reflection."
+              }
+            ],
+            "feedbackExamples": {
+              "Developing Response": "You correctly said that your argument partly agrees with the author about collecting information. To strengthen your comparison, explain how the evidence in your essay differs from the author’s example of the hundred readings. Think about how each example supports its main claim.",
+              "Meets Expectations": "Your comparison clearly identifies similarities and differences between your argument and the author’s. You used examples from both texts and explained how they support each claim. Your reflection names a specific way to strengthen your essay."
+            },
+            "title": "Build Your Comparison",
+            "passageTitle": "Salt in the Sea: Small Differences, Moving Oceans",
+            "question": "How do your argument, evidence, and reasoning compare with the author’s?",
+            "instructions": [
+              "Explain at least one similarity and one difference.",
+              "Describe what you would keep, change, or strengthen in your original essay."
+            ],
+            "tip": "Before you write, look back at your answers in Activities 7.3, 7.4, and 7.5. Plan one or two sentences for each part: claims, evidence, reasoning, and reflection. Use words such as “while,” “both,” and “however” to compare your writing with the author's. Check that your response is between 150 and 200 words before you submit."
+          },
+          "comparison": "How do your argument, evidence, and reasoning compare with the author’s? Explain at least one similarity and one difference. Describe what you would keep, change, or strengthen in your original essay."
+        },
+        "passage": [
+          "Sometimes scientists find a patch of seawater that is unusually fresh, and they want to know where the fresh water came from. Heavy rain might have diluted the seawater, or nearby ice might have melted into it. Both explanations seem reasonable, but one salinity reading cannot decide between them. Scientists therefore need measurements that can separate the possible causes.",
+          "The saltiness of seawater changes when fresh water is added or when water is removed. On average, one kilogram of seawater contains about 35 grams of salt. Evaporation removes water and leaves the salt behind, so the remaining water becomes saltier, while rain and rivers add fresh water and make it less salty. Freezing works differently: new sea ice pushes most of its salt out into the water around it, and when the ice later melts, it releases fresher water.",
+          "Timing and location can point to one cause without proving it. Imagine that water near a coast becomes fresher right after a storm and that there is no ice nearby. In this case, rain becomes the most likely cause. However, a flooded river or a current carrying water from another area could also play a part, so the next measurement should test these other possibilities instead of simply confirming that the water is fresh.",
+          "Good measurements can separate these explanations. Samples taken farther from shore and at different depths would show whether the fresh water follows the path of a river or covers a wide area. Samples repeated in the days after the storm would show whether the fresh water disappears. No single reading answers the question, but together the readings can make one explanation much stronger than the others.",
+          "Knowing where the water came from does not tell us where it will go next, because the weight of seawater depends on its temperature as well as its salt. Colder, saltier water is heavier and sinks, while warmer, fresher water is lighter and stays near the surface. In the Weddell Sea near Antarctica, freezing makes the surface water so cold and salty that it sinks to the ocean floor and then spreads around the world. To predict how water will move, scientists must measure everything that affects it, not only its salt.",
+          "More data are useful only when they answer a question that is still open. A hundred readings from the same spot may prove that the water became fresher, but they may not explain why. For this reason, good scientists choose each measurement to test a possible cause. When the evidence is still unclear, admitting it prevents a guess from becoming an accepted fact."
+        ]
+      },
+      {
+        "number": "2.6",
+        "titleKey": "2_6",
         "subtitle": "The Lesson of Topaz",
         "target": "I can explain why one property, such as hardness, cannot describe a whole material, why color can be misleading, and why the way a material will be used decides which property matters most.",
         "durationA": "45–65 minutes",
@@ -6010,7 +6810,7 @@
           "sentenceStarter": "I think a person should know..."
         },
         "centralIdeaTask": {
-          "translationKey": "lessonByNumber.2_5.centralTask"
+          "translationKey": "lessonByNumber.2_6.centralTask"
         },
         "centralIdea": {
           "instruction": "Complete the statement in your own words:",
@@ -6116,14 +6916,14 @@
         },
         "connectIdeasIntro": {
           "heading": {
-            "translationKey": "lessonByNumber.2_5.connectTitle"
+            "translationKey": "lessonByNumber.2_6.connectTitle"
           },
           "paragraphs": [
             {
-              "translationKey": "lessonByNumber.2_5.connect1"
+              "translationKey": "lessonByNumber.2_6.connect1"
             },
             {
-              "translationKey": "lessonByNumber.2_5.connect2"
+              "translationKey": "lessonByNumber.2_6.connect2"
             }
           ]
         },
@@ -6233,7 +7033,7 @@
           "example": "“The word “strong” does not say which force a material can survive. Topaz resists scratches, but it can break after a sharp knock. The author suggests naming the forces a material can survive, because a pendant and a gardener's ring face very different forces.”"
         },
         "interpretationWritingPrompt": {
-          "feedbackEndpoint": "/api/user/learning/english-reading-writing/interpretation-feedback?lesson=2.5",
+          "feedbackEndpoint": "/api/user/learning/english-reading-writing/interpretation-feedback?lesson=2.6",
           "wordRange": [
             120,
             180
@@ -6301,14 +7101,14 @@
           },
           "intro": {
             "heading": {
-              "translationKey": "lessonByNumber.2_5.interpretationHeading"
+              "translationKey": "lessonByNumber.2_6.interpretationHeading"
             },
             "paragraphs": [
               {
-                "translationKey": "lessonByNumber.2_5.interpretation1"
+                "translationKey": "lessonByNumber.2_6.interpretation1"
               },
               {
-                "translationKey": "lessonByNumber.2_5.interpretation2"
+                "translationKey": "lessonByNumber.2_6.interpretation2"
               }
             ]
           },
@@ -6330,37 +7130,37 @@
             {
               "id": "goal1",
               "label": {
-                "translationKey": "lessonByNumber.2_5.pathAGoals.goal1"
+                "translationKey": "lessonByNumber.2_6.pathAGoals.goal1"
               }
             },
             {
               "id": "goal2",
               "label": {
-                "translationKey": "lessonByNumber.2_5.pathAGoals.goal2"
+                "translationKey": "lessonByNumber.2_6.pathAGoals.goal2"
               }
             },
             {
               "id": "goal3",
               "label": {
-                "translationKey": "lessonByNumber.2_5.pathAGoals.goal3"
+                "translationKey": "lessonByNumber.2_6.pathAGoals.goal3"
               }
             },
             {
               "id": "goal4",
               "label": {
-                "translationKey": "lessonByNumber.2_5.pathAGoals.goal4"
+                "translationKey": "lessonByNumber.2_6.pathAGoals.goal4"
               }
             },
             {
               "id": "goal5",
               "label": {
-                "translationKey": "lessonByNumber.2_5.pathAGoals.goal5"
+                "translationKey": "lessonByNumber.2_6.pathAGoals.goal5"
               }
             },
             {
               "id": "goal6",
               "label": {
-                "translationKey": "lessonByNumber.2_5.pathAGoals.goal6"
+                "translationKey": "lessonByNumber.2_6.pathAGoals.goal6"
               }
             }
           ]
@@ -6373,13 +7173,13 @@
               },
               "paragraphs": [
                 {
-                  "translationKey": "lessonByNumber.2_5.compare1"
+                  "translationKey": "lessonByNumber.2_6.compare1"
                 },
                 {
-                  "translationKey": "lessonByNumber.2_5.compare2"
+                  "translationKey": "lessonByNumber.2_6.compare2"
                 },
                 {
-                  "translationKey": "lessonByNumber.2_5.compare3"
+                  "translationKey": "lessonByNumber.2_6.compare3"
                 }
               ]
             },
@@ -6387,37 +7187,37 @@
               {
                 "id": "goal1",
                 "label": {
-                  "translationKey": "lessonByNumber.2_5.pathBGoals.goal1"
+                  "translationKey": "lessonByNumber.2_6.pathBGoals.goal1"
                 }
               },
               {
                 "id": "goal2",
                 "label": {
-                  "translationKey": "lessonByNumber.2_5.pathBGoals.goal2"
+                  "translationKey": "lessonByNumber.2_6.pathBGoals.goal2"
                 }
               },
               {
                 "id": "goal3",
                 "label": {
-                  "translationKey": "lessonByNumber.2_5.pathBGoals.goal3"
+                  "translationKey": "lessonByNumber.2_6.pathBGoals.goal3"
                 }
               },
               {
                 "id": "goal4",
                 "label": {
-                  "translationKey": "lessonByNumber.2_5.pathBGoals.goal4"
+                  "translationKey": "lessonByNumber.2_6.pathBGoals.goal4"
                 }
               },
               {
                 "id": "goal5",
                 "label": {
-                  "translationKey": "lessonByNumber.2_5.pathBGoals.goal5"
+                  "translationKey": "lessonByNumber.2_6.pathBGoals.goal5"
                 }
               },
               {
                 "id": "goal6",
                 "label": {
-                  "translationKey": "lessonByNumber.2_5.pathBGoals.goal6"
+                  "translationKey": "lessonByNumber.2_6.pathBGoals.goal6"
                 }
               }
             ]
@@ -6428,10 +7228,10 @@
             },
             "paragraphs": [
               {
-                "translationKey": "lessonByNumber.2_5.essay1"
+                "translationKey": "lessonByNumber.2_6.essay1"
               },
               {
-                "translationKey": "lessonByNumber.2_5.essay2"
+                "translationKey": "lessonByNumber.2_6.essay2"
               },
               {
                 "translationKey": "initialEssay.compare"
@@ -6459,19 +7259,19 @@
           },
           "authorEvidenceExamples": [
             {
-              "translationKey": "lessonByNumber.2_5.authorEvidence1"
+              "translationKey": "lessonByNumber.2_6.authorEvidence1"
             },
             {
-              "translationKey": "lessonByNumber.2_5.authorEvidence2"
+              "translationKey": "lessonByNumber.2_6.authorEvidence2"
             },
             {
-              "translationKey": "lessonByNumber.2_5.authorEvidence3"
+              "translationKey": "lessonByNumber.2_6.authorEvidence3"
             },
             {
-              "translationKey": "lessonByNumber.2_5.authorEvidence4"
+              "translationKey": "lessonByNumber.2_6.authorEvidence4"
             }
           ],
-          "authorResponseKey": "lessonByNumber.2_5.authorResponse",
+          "authorResponseKey": "lessonByNumber.2_6.authorResponse",
           "reasoningExplanationSentenceRange": "2–3",
           "compareRelationship": {
             "title": "Explain the Relationship",
@@ -6503,7 +7303,7 @@
             "feedbackIncorrect": "Look at the word “however.” What stays the same in the two sentences, and what is different?"
           },
           "comparisonWritingPrompt": {
-            "feedbackEndpoint": "/api/user/learning/english-reading-writing/comparison-feedback?lesson=2.5",
+            "feedbackEndpoint": "/api/user/learning/english-reading-writing/comparison-feedback?lesson=2.6",
             "wordRange": [
               150,
               200
@@ -6595,8 +7395,8 @@
         ]
       },
       {
-        "number": "2.6",
-        "titleKey": "2_6",
+        "number": "2.7",
+        "titleKey": "2_7",
         "subtitle": "A Landscape Shaped by Barriers and Passage",
         "target": "I can explain how geography limits where a road can be built, why research cannot make the final choice, why some losses cannot be solved with money, and why public discussion must guide road decisions.",
         "durationA": "45–65 minutes",
@@ -6834,7 +7634,7 @@
           "sentenceStarter": "I think planners should think about..."
         },
         "centralIdeaTask": {
-          "translationKey": "lessonByNumber.2_6.centralTask"
+          "translationKey": "lessonByNumber.2_7.centralTask"
         },
         "centralIdea": {
           "instruction": "Complete the statement in your own words:",
@@ -6939,20 +7739,20 @@
         },
         "connectIdeasIntro": {
           "heading": {
-            "translationKey": "lessonByNumber.2_6.connectTitle"
+            "translationKey": "lessonByNumber.2_7.connectTitle"
           },
           "paragraphs": [
             {
-              "translationKey": "lessonByNumber.2_6.connect1"
+              "translationKey": "lessonByNumber.2_7.connect1"
             },
             {
-              "translationKey": "lessonByNumber.2_6.connect2"
+              "translationKey": "lessonByNumber.2_7.connect2"
             },
             {
-              "translationKey": "lessonByNumber.2_6.connect3"
+              "translationKey": "lessonByNumber.2_7.connect3"
             },
             {
-              "translationKey": "lessonByNumber.2_6.connect4"
+              "translationKey": "lessonByNumber.2_7.connect4"
             }
           ]
         },
@@ -7062,7 +7862,7 @@
           "example": "“Geography and research show what is possible, risky, or costly, but they cannot decide what is fair. For example, experts can measure the costs of two routes, but they cannot say how much extra money a clean river is worth. A road across First Nations land also raises questions about rights, not just payment. Because of this, the people who are affected must help make the final choice.”"
         },
         "interpretationWritingPrompt": {
-          "feedbackEndpoint": "/api/user/learning/english-reading-writing/interpretation-feedback?lesson=2.6",
+          "feedbackEndpoint": "/api/user/learning/english-reading-writing/interpretation-feedback?lesson=2.7",
           "wordRange": [
             120,
             180
@@ -7130,14 +7930,14 @@
           },
           "intro": {
             "heading": {
-              "translationKey": "lessonByNumber.2_6.interpretationHeading"
+              "translationKey": "lessonByNumber.2_7.interpretationHeading"
             },
             "paragraphs": [
               {
-                "translationKey": "lessonByNumber.2_6.interpretation1"
+                "translationKey": "lessonByNumber.2_7.interpretation1"
               },
               {
-                "translationKey": "lessonByNumber.2_6.interpretation2"
+                "translationKey": "lessonByNumber.2_7.interpretation2"
               }
             ]
           },
@@ -7159,37 +7959,37 @@
             {
               "id": "goal1",
               "label": {
-                "translationKey": "lessonByNumber.2_6.pathAGoals.goal1"
+                "translationKey": "lessonByNumber.2_7.pathAGoals.goal1"
               }
             },
             {
               "id": "goal2",
               "label": {
-                "translationKey": "lessonByNumber.2_6.pathAGoals.goal2"
+                "translationKey": "lessonByNumber.2_7.pathAGoals.goal2"
               }
             },
             {
               "id": "goal3",
               "label": {
-                "translationKey": "lessonByNumber.2_6.pathAGoals.goal3"
+                "translationKey": "lessonByNumber.2_7.pathAGoals.goal3"
               }
             },
             {
               "id": "goal4",
               "label": {
-                "translationKey": "lessonByNumber.2_6.pathAGoals.goal4"
+                "translationKey": "lessonByNumber.2_7.pathAGoals.goal4"
               }
             },
             {
               "id": "goal5",
               "label": {
-                "translationKey": "lessonByNumber.2_6.pathAGoals.goal5"
+                "translationKey": "lessonByNumber.2_7.pathAGoals.goal5"
               }
             },
             {
               "id": "goal6",
               "label": {
-                "translationKey": "lessonByNumber.2_6.pathAGoals.goal6"
+                "translationKey": "lessonByNumber.2_7.pathAGoals.goal6"
               }
             }
           ]
@@ -7202,13 +8002,13 @@
               },
               "paragraphs": [
                 {
-                  "translationKey": "lessonByNumber.2_6.compare1"
+                  "translationKey": "lessonByNumber.2_7.compare1"
                 },
                 {
-                  "translationKey": "lessonByNumber.2_6.compare2"
+                  "translationKey": "lessonByNumber.2_7.compare2"
                 },
                 {
-                  "translationKey": "lessonByNumber.2_6.compare3"
+                  "translationKey": "lessonByNumber.2_7.compare3"
                 }
               ]
             },
@@ -7216,37 +8016,37 @@
               {
                 "id": "goal1",
                 "label": {
-                  "translationKey": "lessonByNumber.2_6.pathBGoals.goal1"
+                  "translationKey": "lessonByNumber.2_7.pathBGoals.goal1"
                 }
               },
               {
                 "id": "goal2",
                 "label": {
-                  "translationKey": "lessonByNumber.2_6.pathBGoals.goal2"
+                  "translationKey": "lessonByNumber.2_7.pathBGoals.goal2"
                 }
               },
               {
                 "id": "goal3",
                 "label": {
-                  "translationKey": "lessonByNumber.2_6.pathBGoals.goal3"
+                  "translationKey": "lessonByNumber.2_7.pathBGoals.goal3"
                 }
               },
               {
                 "id": "goal4",
                 "label": {
-                  "translationKey": "lessonByNumber.2_6.pathBGoals.goal4"
+                  "translationKey": "lessonByNumber.2_7.pathBGoals.goal4"
                 }
               },
               {
                 "id": "goal5",
                 "label": {
-                  "translationKey": "lessonByNumber.2_6.pathBGoals.goal5"
+                  "translationKey": "lessonByNumber.2_7.pathBGoals.goal5"
                 }
               },
               {
                 "id": "goal6",
                 "label": {
-                  "translationKey": "lessonByNumber.2_6.pathBGoals.goal6"
+                  "translationKey": "lessonByNumber.2_7.pathBGoals.goal6"
                 }
               }
             ]
@@ -7257,13 +8057,13 @@
             },
             "paragraphs": [
               {
-                "translationKey": "lessonByNumber.2_6.essay1"
+                "translationKey": "lessonByNumber.2_7.essay1"
               },
               {
-                "translationKey": "lessonByNumber.2_6.essay2"
+                "translationKey": "lessonByNumber.2_7.essay2"
               },
               {
-                "translationKey": "lessonByNumber.2_6.essay3"
+                "translationKey": "lessonByNumber.2_7.essay3"
               }
             ]
           },
@@ -7288,19 +8088,19 @@
           },
           "authorEvidenceExamples": [
             {
-              "translationKey": "lessonByNumber.2_6.authorEvidence1"
+              "translationKey": "lessonByNumber.2_7.authorEvidence1"
             },
             {
-              "translationKey": "lessonByNumber.2_6.authorEvidence2"
+              "translationKey": "lessonByNumber.2_7.authorEvidence2"
             },
             {
-              "translationKey": "lessonByNumber.2_6.authorEvidence3"
+              "translationKey": "lessonByNumber.2_7.authorEvidence3"
             },
             {
-              "translationKey": "lessonByNumber.2_6.authorEvidence4"
+              "translationKey": "lessonByNumber.2_7.authorEvidence4"
             }
           ],
-          "authorResponseKey": "lessonByNumber.2_6.authorResponse",
+          "authorResponseKey": "lessonByNumber.2_7.authorResponse",
           "reasoningExplanationSentenceRange": "1–2",
           "compareRelationship": {
             "title": "Explain the Relationship",
@@ -7332,7 +8132,7 @@
             "feedbackIncorrect": "Reread paragraph 3. What does the author say experts can do, and what does the author say they cannot do? Check each option for details that the passage does not say."
           },
           "comparisonWritingPrompt": {
-            "feedbackEndpoint": "/api/user/learning/english-reading-writing/comparison-feedback?lesson=2.6",
+            "feedbackEndpoint": "/api/user/learning/english-reading-writing/comparison-feedback?lesson=2.7",
             "wordRange": [
               150,
               200

@@ -138,8 +138,11 @@ class ReadingProgressTest(PortalCase):
         self.request("GET", self.root + "/1.2", 403)
 
     def test_server_grading_required_and_completed_path_never_relocks(self):
-        self.sign_in()
-        for first, second, lesson in [("A", "B", "1.1"), ("B", "A", "1.2")]:
+        user = self.sign_in()
+        user.membership_plan = "premium"
+        self.db.commit()
+        for position, lesson in enumerate(LESSONS):
+            first, second = ("B", "A") if position % 2 else ("A", "B")
             for index, path in enumerate([first, second]):
                 revision = index * 3
                 self.put("start", path, revision, lesson=lesson)

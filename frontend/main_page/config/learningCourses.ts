@@ -8,7 +8,7 @@ export const LEARNING_COURSES = [
     id: "english_reading_writing",
     category: "language",
     titleKey: "englishReadingWritingCourseTitle",
-    totalLessons: 9,
+    totalLessons: 10,
     href: "/learning/english-reading-writing",
   },
 ] as const;

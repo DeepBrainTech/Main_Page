@@ -66,6 +66,14 @@ class ShortAnswerTests(PortalCase):
                         if question == "connect.0":
                             self.assertEqual(context["matching"], lesson["evidenceMatching"]["terms"])
 
+    def test_reassigned_lesson_number_does_not_reuse_feedback(self):
+        self.provider(prediction=True, risk=True, detail=True)
+        self.grade()
+        original_key = self.store.get.call_args.args[0]
+        with patch.dict(COURSE_UNITS[0]["lessons"][0], passage=["A different reading."]):
+            self.grade()
+        self.assertNotEqual(original_key, self.store.get.call_args.args[0])
+
     def test_local_checks_do_not_call_provider(self):
         lesson = COURSE_UNITS[0]["lessons"][0]
         for text, issue in [

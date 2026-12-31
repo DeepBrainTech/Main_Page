@@ -2212,10 +2212,14 @@
             "2": "Evaluate Reasoning"
           },
           "2_5": {
+            "1": "Plan the Measurements",
+            "2": "Evaluate Scientific Decisions"
+          },
+          "2_6": {
             "1": "Choose a Stone for a Ring",
             "2": "Evaluate Reasoning"
           },
-          "2_6": {
+          "2_7": {
             "1": "Plan a Fair Route",
             "2": "Evaluate Planning Decisions"
           }
@@ -2602,6 +2606,50 @@
           }
         },
         "2_5": {
+          "centralTask": "Your task is to decide what the author wants readers to understand about how scientists find the cause of a change in the sea.",
+          "connectTitle": "Plan the Measurements",
+          "connect1": "A research team finds a patch of fresh water near a coast two days after a storm. There is no ice nearby.",
+          "connect2": "A river flows into the sea close to the patch, and a current also brings water from another area.",
+          "interpretationHeading": "Show What You Have Learned",
+          "interpretation1": "You have explored the central idea, found evidence, and examined how scientists should look for the cause of a change in the sea.",
+          "interpretation2": "Now bring your ideas together.",
+          "essay1": "People often collect information before they answer a question or make a decision. But does more information always lead to a better answer?",
+          "essay2": "Before reading today’s passage, think about how information helps people find answers.",
+          "compare1": "Before reading, you wrote an essay about whether collecting more information makes it easier to find the right answer.",
+          "compare2": "You have now studied how the author builds an argument with examples and reasoning.",
+          "compare3": "In this section, you will compare the two.",
+          "authorEvidence1": "Rain and melting ice as two possible causes of a fresh patch.",
+          "authorEvidence2": "The samples from different places, depths, and days.",
+          "authorEvidence3": "The cold, salty water that sinks in the Weddell Sea.",
+          "authorEvidence4": "The hundred readings from the same spot.",
+          "authorResponse": {
+            "explainReasoning": {
+              "tip": "Choose one phrase from the sentences above, such as “no single reading” or “together,” and explain why it matters. Then say what the author wants the reader to understand."
+            },
+            "supportingEvidence": {
+              "tip": "You may choose the two possible causes of the fresh patch, the samples from different places and depths, the Weddell Sea, or the hundred readings from the same spot."
+            },
+            "identifyImprovement": {
+              "example": "“In my original essay, I said that more information makes it easier to find the right answer. I could improve my explanation by adding an example, such as the hundred readings from the same spot, to show that the kind of information matters too.”"
+            }
+          },
+          "pathAGoals": {
+            "goal1": "Explain how adding or removing water changes the saltiness of seawater.",
+            "goal2": "Explain why one measurement cannot show the cause of a change.",
+            "goal3": "Explain how samples from different places and times can separate possible causes.",
+            "goal4": "Explain why temperature and salt both affect how water moves.",
+            "goal5": "Explain why scientists should admit when evidence is unclear."
+          },
+          "pathBGoals": {
+            "goal1": "Develop a clear argument about whether more information makes it easier to find the right answer.",
+            "goal2": "Support my argument with specific examples and reasoning.",
+            "goal3": "Identify the author’s central argument and supporting evidence.",
+            "goal4": "Compare similarities and differences between my argument and the author’s.",
+            "goal5": "Explain how evidence supports an argument in both texts.",
+            "goal6": "Find ways to strengthen my writing after reading another perspective."
+          }
+        },
+        "2_6": {
           "centralTask": "Your task is to decide what the author wants readers to understand about judging materials.",
           "connectTitle": "Choose a Stone for a Ring",
           "connect1": "A jeweler is choosing a topaz stone for a ring.",
@@ -2646,7 +2694,7 @@
             "goal6": "Identify ways to strengthen my original writing after examining another perspective."
           }
         },
-        "2_6": {
+        "2_7": {
           "centralTask": "Your task is to decide what the author wants readers to understand about choosing where to build a road.",
           "connectTitle": "Plan a Fair Route",
           "connect1": "A province plans a highway through a valley. Route X is shorter, but it crosses an area that provides clean water for a town.",
@@ -2950,8 +2998,9 @@
         "2_2": "Plates in Motion",
         "2_3": "Floating Mountains of Ice",
         "2_4": "Towing Ice to Thirsty Shores",
-        "2_5": "Hard but Not Unbreakable",
-        "2_6": "Canada’s Pacific Province"
+        "2_5": "Salt in the Sea",
+        "2_6": "Hard but Not Unbreakable",
+        "2_7": "Canada’s Pacific Province"
       },
       "courseCategoriesLabel": "Filter courses by subject",
       "courseCategories": {
