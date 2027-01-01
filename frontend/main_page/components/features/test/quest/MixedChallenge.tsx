@@ -66,6 +66,7 @@ export default function MixedChallenge({ stage, onFinish, onClose }: Props) {
     onFinish({
       stars, total: groups.length, correct: results.filter(value => value === 1).length, averageMs: null,
       presentation: {
+        subtitle: <p className="text-center">{groups.map(item => t(item.game.title)).join(" · ")}</p>,
         summary: [
           [t("quest.challenge.score"), percent(overall)],
           [t("quest.challenge.completed"), `${results.length} / ${groups.length}`],

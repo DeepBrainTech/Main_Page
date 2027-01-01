@@ -84,9 +84,11 @@ export default function LondonPlanning({ onComplete, dateOfBirth, level = 1 }: {
     <CognitiveTestFrame title={t("strategy.londonTitle")} current={practice ? 0 : Math.min(results.length + 1, problems.length)}
       total={problems.length} practice={practice} onClose={onComplete}>
       <div className={styles.content}>
-        <h2 ref={heading} tabIndex={-1} className="text-xl font-medium outline-none">
-          {phase === "result" ? l("result") : practice ? common("howToPlay") : l("instruction")}
-        </h2>
+        {phase !== "result" && (
+          <h2 ref={heading} tabIndex={-1} className="text-xl font-medium outline-none">
+            {practice ? common("howToPlay") : l("instruction")}
+          </h2>
+        )}
         {phase === "result" ? (
           <LondonResultPanel level={currentLevel} results={results} dateOfBirth={dateOfBirth} onComplete={onComplete}
             onNext={quest || currentLevel === 3 ? undefined : () => {

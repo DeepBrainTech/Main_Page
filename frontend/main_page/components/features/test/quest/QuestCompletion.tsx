@@ -51,6 +51,8 @@ export default function QuestCompletion({ stage, score, onSave, onClose, onNext,
     ...(score.slowest == null ? [] : [{ label: t("slowest"), value: time(score.slowest) }]),
   ];
   const last = stage.number === QUEST_WORLDS.at(-1)?.stages.at(-1)?.number;
+  const level = test("gameHub.level", { level: stage.number });
+  const name = stage.mixed ? test(`quest.stages.${stage.number}`) : test(stage.tasks[0].game.title);
 
   return (
     <Modal fullScreen labelledBy={titleId} onClose={onClose} busy={coins === null && !failed} className={styles.dialog}>
@@ -62,7 +64,7 @@ export default function QuestCompletion({ stage, score, onSave, onClose, onNext,
           <progress value={score.total} max={score.total} aria-label={test("questionProgress", { current: score.total, total: score.total })} />
           <span>{score.total}/{score.total}</span>
         </div>
-        <ResultCard titleId={titleId} title={test("gameHub.level", { level: stage.number })} stars={score.stars}
+        <ResultCard titleId={titleId} title={`${level} · ${name}`} stars={score.stars}
           {...(score.presentation ?? {
             summary: summary.map(({ label, value }) => [label, value]),
             details: details.map(({ label, value }) => [label, value]),

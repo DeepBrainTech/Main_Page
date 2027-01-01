@@ -62,9 +62,11 @@ export default function RoutePlanning({ onComplete, dateOfBirth, level = 1 }: {
     <CognitiveTestFrame title={t("strategy.routeTitle")} current={practice ? 0 : Math.min(results.length + 1, total)}
       total={total} practice={practice} onClose={onComplete}>
       <div className={styles.content}>
-        <h2 ref={heading} tabIndex={-1} className="text-xl font-medium outline-none">
-          {phase === "result" ? r("result") : showGraph ? r("graphTitle") : common("howToPlay")}
-        </h2>
+        {phase !== "result" && (
+          <h2 ref={heading} tabIndex={-1} className="text-xl font-medium outline-none">
+            {showGraph ? r("graphTitle") : common("howToPlay")}
+          </h2>
+        )}
         {phase === "intro" && (
           <>
             <p>{t("strategy.routeDesc")}</p>

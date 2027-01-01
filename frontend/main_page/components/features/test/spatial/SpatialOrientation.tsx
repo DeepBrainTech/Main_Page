@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { TestLevel } from "../testGames";
 import CognitiveTestFrame from "../test-ui/CognitiveTestFrame";
+import CognitiveTestReadyButton from "../test-ui/CognitiveTestReadyButton";
 import ReasoningResult from "../test-ui/ReasoningResult";
 import { fullScreenGoldButtonClass, fullScreenMainButtonClass, fullScreenReadyButtonClass } from "../test-ui/testTheme";
 import OrientationBoard from "./OrientationBoard";
@@ -27,13 +28,25 @@ function AnswerFeedback({ answer }: { answer: Answer }) {
   );
 }
 
-function Introduction({ onPractice }: { onPractice: () => void }) {
+function Introduction({ level, onStart }: { level: TestLevel; onStart: () => void }) {
   const t = useTranslations("test");
   const game = useTranslations("gameDetails");
   const [pointing, setPointing] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<Answer | null>(null);
   const target = t(`orientation.${example.target}`);
+
+  if (level !== 1) {
+    return (
+      <div className={styles.task}>
+        <h2 className="text-xl font-medium">{game("howToPlay")}</h2>
+        <p>{t(`orientation.levels.${level}`)}</p>
+        <p>{t("orientation.intro")}</p>
+        <p>{t("orientation.direction")}</p>
+        <CognitiveTestReadyButton onClick={onStart}>{t("reaction.readyButton")}</CognitiveTestReadyButton>
+      </div>
+    );
+  }
 
   function selectDirection(value: number) {
     setSelected(value);
@@ -66,7 +79,7 @@ function Introduction({ onPractice }: { onPractice: () => void }) {
             onClick={() => setFeedback(response(example, selected, null))}>
             {t("orientation.checkMyAnswer")}
           </button>
-          <button type="button" className={nextClass} disabled={selected === null} onClick={onPractice}>
+          <button type="button" className={nextClass} disabled={selected === null} onClick={onStart}>
             {t("startPractice")}
           </button>
         </div>
@@ -178,7 +191,7 @@ export default function SpatialOrientation({ onComplete, level = 1, dateOfBirth 
   const t = useTranslations("test");
   const [questions] = useState(() => drawQuestions(level));
   const practiceCount = !mixed && level === 1 ? practiceQuestions.length : 0;
-  const [index, setIndex] = useState(practiceCount ? -1 : 0);
+  const [index, setIndex] = useState(mixed ? 0 : -1);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [active, setActive] = useState(true);
   const practice = index < practiceCount;
@@ -206,7 +219,7 @@ export default function SpatialOrientation({ onComplete, level = 1, dateOfBirth 
     <CognitiveTestFrame title={t("gameHub.spatialOrientation")} practice={practice} total={10}
       current={practice ? 0 : Math.min(answers.length + 1, 10)} contentClassName={styles.content} onClose={onComplete}>
       {index < 0 ? (
-        <Introduction onPractice={() => setIndex(0)} />
+        <Introduction level={level} onStart={() => setIndex(0)} />
       ) : current ? (
         <Trial key={index} question={current} practiceNumber={practice ? index + 1 : undefined} onNext={advance} />
       ) : (

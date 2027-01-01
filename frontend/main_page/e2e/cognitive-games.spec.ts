@@ -78,7 +78,8 @@ test("all cognitive games launch directly from their category", async ({ page })
 
         await expect(launchButton).toContainText(messages.gameHub.playNow);
         await launchButton.click();
-        if (planning || game === messages.gameHub.construction || game === messages.gameHub.mentalRotation ||
+        await expect(page.getByRole("dialog").getByRole("progressbar")).toHaveAttribute("data-practice", "true");
+        if (planning || game === messages.gameHub.spatialOrientation || game === messages.gameHub.construction || game === messages.gameHub.mentalRotation ||
             game === messages.focus.schulteTitle) {
           const dialog = page.getByRole("dialog", { name: game });
           await expect(dialog.getByRole("heading", { name: en.gameDetails.howToPlay })).toBeVisible();
@@ -273,7 +274,7 @@ test("Spatial Orientation keeps the Level 1 layout through practice and ten scor
 });
 
 for (const level of [2, 3]) {
-  test(`Spatial Orientation Level ${level} opens directly with a fixed layout`, async ({ page, isMobile }) => {
+  test(`Spatial Orientation Level ${level} waits for readiness then uses a fixed layout`, async ({ page, isMobile }) => {
     if (!isMobile) await page.setViewportSize({ width: 820, height: 1180 });
     await page.goto("/zh/test");
     await page.getByRole("button", { name: zh.test.quest.practice, exact: true }).click();
@@ -287,6 +288,10 @@ for (const level of [2, 3]) {
     await launch.click();
     const dialog = page.getByRole("dialog", { name: hub.spatialOrientation });
     const map = dialog.getByRole("img", { name: zh.test.orientation.map });
+    await expect(dialog.getByRole("heading", { name: zh.gameDetails.howToPlay })).toBeVisible();
+    await expect(map).toHaveCount(0);
+    await expect(dialog.getByRole("button", { name: zh.test.startPractice })).toHaveCount(0);
+    await dialog.getByRole("button", { name: zh.test.reaction.readyButton }).click();
     const positions = () => map.locator("span").evaluateAll(items => items.map(item => item.getAttribute("style")));
     await expect(map.locator("span")).toHaveCount(level + 4);
     const layout = await positions();
@@ -374,6 +379,30 @@ for (const [category, game] of [
     }
   });
 }
+
+test("Schulte Grid requires one 2x2 practice and names the game after three scored grids", async ({ page, isMobile }) => {
+  const copy = isMobile ? zh : en;
+  const { quest, gameHub, focus, reaction } = copy.test;
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(isMobile ? "/zh/test" : "/en/test", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: quest.practice, exact: true }).click();
+  await page.getByRole("button", { name: new RegExp(`^${copy.dimensions.focus}`) }).click();
+  await page.getByRole("button", { name: gameHub.playGame.replace("{game}", focus.schulteTitle) }).click();
+  const dialog = page.getByRole("dialog");
+  const ready = dialog.getByRole("button", { name: reaction.readyButton });
+  const solve = async (size: number) => {
+    const grid = dialog.locator(`[data-size="${size}"][data-complete="false"]`);
+    await expect(grid.getByRole("button")).toHaveCount(size ** 2);
+    for (let i = 1; i <= size ** 2; i++) {
+      await grid.getByRole("button", { name: String(i), exact: true }).click();
+    }
+  };
+  await expect(ready).toBeDisabled();
+  await solve(2);
+  await ready.click();
+  for (let i = 0; i < 3; i++) await solve(3);
+  await expect(dialog.locator("[data-test-result] h2")).toHaveText(focus.schulteTitle);
+});
 
 test("London requires practice, counts illegal attempts and advances at the move limit", async ({ page }) => {
   const copy = messages.strategy.london;
@@ -988,7 +1017,7 @@ test("Choice Reaction retries a false start and scores the selected level", asyn
   await expect(launch).toBeFocused();
 });
 
-test("Sternberg accepts revised answers and waits for Next without a deadline", async ({ page }) => {
+test("Sternberg accepts revised answers and waits for Next without a deadline", async ({ page, isMobile }) => {
   test.setTimeout(60_000);
   await page.goto("/en/test");
   await page.getByRole("button", { name: messages.quest.practice, exact: true }).click();
@@ -1134,7 +1163,17 @@ test("Sternberg accepts revised answers and waits for Next without a deadline", 
   await expect(dialog.getByRole("img", { name: "3 stars out of 3" })).toBeVisible();
   await dialog.getByText(messages.quest.result.details, { exact: true }).click();
   await expect(dialog.getByText("10 of 10").first()).toBeVisible();
-  await dialog.getByRole("button", { name: messages.memory.sternbergDone, exact: true }).click();
+  const done = dialog.getByRole("button", { name: messages.memory.sternbergDone, exact: true });
+  await expect(done).toBeEnabled();
+  if (isMobile) {
+    await done.click();
+  } else {
+    await dialog.getByRole("button", { name: messages.memory.sternbergPlayLevel.replace("{level}", "1") }).click();
+    await expect(dialog.getByRole("heading", { name: en.gameDetails.howToPlay })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: messages.startPractice })).toBeVisible();
+    await expect(dialog.locator("[data-sternberg-stimulus]")).toHaveCount(0);
+    await dialog.getByRole("button", { name: messages.gameHub.backToGames }).click();
+  }
   await expect(launchButton).toBeFocused();
 });
 

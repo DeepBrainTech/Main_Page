@@ -98,6 +98,14 @@ export default function SternbergMemoryScanning({
     setStage("memorize");
   };
 
+  const prepareLevel = (nextLevel: SternbergLevel) => {
+    setLevel(nextLevel);
+    setResult(null);
+    setTrials([]);
+    setPractice(true);
+    setStage("intro");
+  };
+
   const selectAnswer = (answer: boolean) => {
     const startedAt = probeStartedAt.current;
     const rtMs = startedAt === null ? null : performance.now() - startedAt;
@@ -156,6 +164,7 @@ export default function SternbergMemoryScanning({
   }, [practice, showProbe]);
 
   useEffect(() => {
+    if (stage === "intro" && document.activeElement === document.body) practiceHeading.current?.focus();
     if (stage === "memorize" || stage === "probe") promptRef.current?.focus();
     if (stage === "answered") (practice ? practiceHeading : continueRef).current?.focus();
   }, [practice, stage]);
@@ -284,7 +293,7 @@ export default function SternbergMemoryScanning({
             level={level}
             result={result}
             results={storedResults?.results ?? { [level]: result }}
-            onStartLevel={start}
+            onStartLevel={prepareLevel}
             onClose={onComplete}
           />
         </div>

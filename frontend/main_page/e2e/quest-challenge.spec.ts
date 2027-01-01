@@ -40,6 +40,7 @@ async function selectStage(page: Page, stage: number, random?: number) {
 for (const [world, stage, title] of [
   [5, 30, en.test.strategy.hanoiTitle],
   [5, 32, en.test.gameHub.mentalRotation],
+  [6, 40, en.test.gameHub.spatialOrientation],
   [6, 41, en.test.strategy.londonTitle],
 ] as const) {
   test(`World ${world} stage ${stage} waits for readiness before starting ${title}`, async ({ page }) => {
@@ -148,6 +149,9 @@ test("World 4 reaction games share one score and reward", async ({ page }) => {
     await page.clock.runFor(750);
   }
   await expect(dialog.getByText(quest.challenge.score)).toBeVisible();
+  const result = dialog.locator("[data-test-result]");
+  await expect(result.locator("h2")).toHaveText(`Level 24 · ${quest.stages["24"]}`);
+  await expect(result).toContainText(`${en.test.gameHub.reactionClick} · ${reaction.choiceTitle}`);
   await expect(dialog.getByText(/^0:5\d$/)).toBeVisible();
   await expect(dialog.getByText("100%", { exact: true }).first()).toBeVisible();
   await dialog.getByRole("button", { name: quest.result.details }).click();
@@ -183,7 +187,7 @@ test("Flanker shows the age group only in details and omits difficulty", async (
   await dialog.getByRole("button", { name: reaction.readyButton }).click();
   for (let i = 0; i < 15; i++) await left.click();
   const result = dialog.locator("[data-test-result]");
-  await expect(result.getByRole("heading", { name: "Level 1", exact: true })).toBeVisible();
+  await expect(result.getByRole("heading", { name: `Level 1 · ${en.test.focus.flankerTitle}`, exact: true })).toBeVisible();
   const age = result.getByText(memory.ageGroupLabel);
   await expect(age).toBeHidden();
   await result.getByRole("button", { name: quest.result.details }).click();
